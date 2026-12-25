@@ -11,6 +11,7 @@ let state = {
   installed:
     !!display && (display.matches || !!(navigator as Navigator & { standalone?: boolean }).standalone),
   installable: false,
+  percent: 0,
   phase: 'saving' as 'saving' | 'ready' | 'unavailable' | 'retry' | 'preview',
 }
 function change(patch: Partial<typeof state>) {
@@ -41,6 +42,10 @@ async function prepare() {
 }
 
 if (phone) {
+  navigator.serviceWorker?.addEventListener('message', (event) => {
+    if (event.data?.type === 'boardwise-progress' && state.phase === 'saving')
+      change({ percent: event.data.percent })
+  })
   addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault()
     promptInstall = e as Prompt
@@ -78,7 +83,9 @@ export function PhoneInstall({ compact = false }: { compact?: boolean }) {
           {offline
             ? 'Ready offline'
             : phase === 'saving'
-              ? 'Saving for offline play…'
+              ? state.percent
+                ? 'Saving offline · ' + state.percent + '%'
+                : 'Saving for offline play…'
               : phase === 'unavailable'
                 ? 'Offline storage unavailable'
                 : phase === 'preview'

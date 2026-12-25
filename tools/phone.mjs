@@ -64,15 +64,34 @@ const assets = fs
   .sort()
 const worker = fs.readFileSync('mobile/offline.js', 'utf8')
 const revision = createHash('sha256').update(worker)
+// Combine the small files into a single request for high-latency mobile networks.
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.md': 'text/plain; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.woff2': 'font/woff2',
+}
+const packed = []
+const files = []
 let bytes = 0
 for (const file of assets) {
   const content = fs.readFileSync(target(file))
+  const mime = types[path.extname(file)]
+  if (mime && content.length < 48000) packed.push([file, mime, content.toString('base64')])
+  else files.push([file, content.length, createHash('sha256').update(content).digest('hex')])
   revision.update(file).update(content)
   bytes += content.length
 }
 const id = revision.digest('hex').slice(0, 20)
+const bundle = Buffer.from(JSON.stringify(packed))
+const bundleName = 'offline-' + id + '.json'
+fs.writeFileSync(target(bundleName), bundle)
+const inventory = { bundle: bundleName, packed: packed.map(([file]) => file), files }
 fs.writeFileSync(
   target('sw.js'),
-  worker.replace('__REVISION__', id).replace('/*FILES*/', JSON.stringify(assets)),
+  worker.replace('__REVISION__', id).replace("'__INVENTORY__'", JSON.stringify(inventory)),
 )
 console.log(`Offline version ${id}, ${assets.length} files, ${(bytes / 1e6).toFixed(2)} MB`)

@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "npm run build && electron . --bw-test=dev",
     "phone:build": "node tools/phone.mjs",
-    "phone:test": "node tests/mobile-store.mjs && node tests/phone.mjs && node tests/mobile-engine.mjs && node tests/phone-drag.mjs",
+    "phone:test": "node tests/mobile-store.mjs && node tests/phone.mjs && node tests/mobile-engine.mjs && node tests/phone-drag.mjs && node tests/phone-retry.mjs",
     "phone:preview": "vite preview --outDir phone-dist --host 127.0.0.1 --port 4178 --strictPort --base /Boardwise/",
     "build": "node tools/assets.mjs && vite build --base=./",
     "typecheck": "tsc --noEmit",
