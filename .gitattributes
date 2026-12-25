@@ -2,6 +2,7 @@
 engine/** -text
 vendor/** -text
 *.ico binary
+*.icns binary
 *.wasm binary
 *.png binary
 *.ogg binary

@@ -19,11 +19,9 @@ An offline chess tutor for Windows with short board challenges, a local opponent
 
 ## Why I built it
 
-I want to beat my cousin at chess. He’s good. I was still trying to figure out what **Rd7** meant.
+My cousin calls himself a grandmaster. I built Boardwise because I want to beat him.
 
-I’d read an explanation, look back at the board and forget which square I was supposed to be watching. What helped was a tiny warm-up where I could tap a square, see what happened and try again. I wanted a whole chess course that felt like that.
-
-That’s also why there’s a button called **Play my cousin**. It gives us a board we can share, keeps the hints away during the game, and lets me go back afterwards to the moment I missed something.
+I’ll keep track of my progress here in this repository until I become a grandmaster myself.
 
 ## Try a move right here
 

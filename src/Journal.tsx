@@ -842,10 +842,13 @@ function Preferences() {
             <details>
               <summary>Where are my games saved?</summary>
               <p>
-                Boardwise saves your progress in your Windows profile. To export just one game, open Review
-                and choose Files.
+                Boardwise saves your progress on this device. To export just one game, open Review and choose
+                Files.
               </p>
-              <small className="settings-path">{info.data}\boardwise.sqlite</small>
+              <small className="settings-path">
+                {info.data}
+                {info.data.startsWith('/') ? '/' : '\\'}boardwise.sqlite
+              </small>
             </details>
             <details>
               <summary>Credits and limitations</summary>

@@ -253,7 +253,7 @@ function LocalCodex({ request, onReply }: { request: Request; onReply: OnReply }
       <small>{path || 'Choose a folder for your position.'}</small>
       {path && /onedrive/i.test(path) && (
         <small>
-          Windows may sync this folder through OneDrive. Choose another folder to keep it off OneDrive.
+          OneDrive may sync this folder. Choose another folder to keep it off OneDrive.
         </small>
       )}
       <button

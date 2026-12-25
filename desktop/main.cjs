@@ -28,7 +28,7 @@ const data = testName
 fs.mkdirSync(path.join(data, 'Browser'), { recursive: true })
 app.setPath('userData', data)
 app.setPath('sessionData', path.join(data, 'Browser'))
-app.setAppUserModelId('local.boardwise.desktop')
+if (process.platform === 'win32') app.setAppUserModelId('local.boardwise.desktop')
 app.enableSandbox()
 
 const base = path.resolve(__dirname, '..')
@@ -137,7 +137,10 @@ function start() {
       /* User can choose an alternate Documents folder in Coach. */
     }
   }
-  Menu.setApplicationMenu(null)
+  const mac = process.platform === 'darwin'
+  Menu.setApplicationMenu(
+    mac ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null,
+  )
   const ses = session.defaultSession
   ses.setPermissionRequestHandler((_contents, _permission, grant) => grant(false))
   ses.setPermissionCheckHandler(() => false)
@@ -153,7 +156,7 @@ function start() {
     show: false,
     title: 'Boardwise',
     backgroundColor: '#f6f8fa',
-    icon: path.join(base, 'build', 'icon.ico'),
+    icon: mac ? undefined : path.join(base, 'build', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       sandbox: true,
