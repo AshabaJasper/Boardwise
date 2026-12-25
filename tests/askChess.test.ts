@@ -186,16 +186,36 @@ test('Definitions, endings, help and honest unknown routing', () => {
   assert.match(askChess(draw, 'Is this game over?').title, /Stalemate/)
 })
 
-test('Every SAN move in the course resolves to the exact UCI move and never applies it', () => {
+test('Every course move matches its preview and the owl’s notation shortcut before and after play', () => {
   for (const l of lessons) {
     const b = new Chess(l.fen)
     for (const s of l.steps) {
       const before = b.fen()
       const move = b.moves({ verbose: true }).find((m) => m.lan === s.move)!
       const tip = askChess(b, 'What if ' + move.san + '?')
-      assert.equal(tip.move, s.move, l.title + ' ' + move.san)
+      const context = l.title + ' ' + move.san
+      const arrows = [move.from + move.to]
+      const rank = move.from[1]
+      if (move.isKingsideCastle()) arrows.push('h' + rank + 'f' + rank)
+      if (move.isQueensideCastle()) arrows.push('a' + rank + 'd' + rank)
+      const destinations = arrows.map((a) => a.slice(2))
+      assert.equal(tip.move, s.move, context)
+      assert.deepEqual(tip.arrows, arrows, context)
+      assert.deepEqual(tip.highlights, destinations, context)
+      const read = (position: Chess) => {
+        const answer = askChess(position, 'What does ' + move.san + ' mean?')
+        assert.equal(answer.title, 'Reading ' + move.san, context)
+        assert.deepEqual(answer.arrows, arrows, context)
+        assert.deepEqual(answer.highlights, destinations, context)
+        for (const sq of destinations) assert(answer.text.includes(sq), context + ' ' + sq)
+      }
+      // For back-to-back Rxd7 captures, “What does Rxd7 mean?” refers to the
+      // last move. The "What if" check above always tests the next move.
+      read(new Chess(before))
       assert.equal(b.fen(), before)
       b.move(s.move)
+      read(b)
+      assert.equal(b.fen(), move.after)
     }
   }
 })

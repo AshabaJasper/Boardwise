@@ -1,5 +1,5 @@
 import { Chess, SQUARES, type Color, type Move, type PieceSymbol, type Square } from 'chess.js'
-import { illegal } from '../tutor.js'
+import { coachFact, moveClues, type Clues } from './coachFacts'
 
 export type Challenge = {
   prompt: string
@@ -109,8 +109,21 @@ function reason(b: Chess, answer: Move, s: Square) {
     const { dx, dy } = distances(from, s)
     if (dx === dy) return s + ' is diagonal from ' + from + '. A rook stays in one row or column.'
   }
-  const fact = illegal(b.fen(), from, s)
+  const fact = coachFact(b, 'illegal', from + s).text
   return fact.includes(s) ? fact : s + ' does not work. ' + fact
+}
+
+// The inline owl and full coach must teach the same move on the same board.
+export function challengeClues(
+  b: Chess,
+  question: Challenge,
+  answer?: { square: string; correct: boolean },
+): Clues {
+  if (!answer) return { highlights: question.highlights }
+  if (!question.from) return { highlights: [answer.square] }
+  if (!answer.correct) return coachFact(b, 'illegal', question.from + answer.square)
+  const move = b.moves({ square: question.from as Square, verbose: true }).find((m) => m.to === answer.square)
+  return move ? moveClues(move) : { highlights: [answer.square] }
 }
 
 function movement(b: Chess, answer: Move, wrong: Square[]): Challenge {
@@ -127,7 +140,7 @@ function movement(b: Chess, answer: Move, wrong: Square[]): Challenge {
         ? 'Both squares ahead are clear, so the pawn can take two steps from its starting row.'
         : 'The square straight ahead is empty.',
   }
-  const success = to + ' works. ' + explanations[type] + (b.isCheck() ? ' The check is gone.' : '')
+  const success = to + ' works. ' + explanations[type] + (b.isCheck() ? ' That would end the check.' : '')
   return {
     prompt:
       'Which of these squares can ' +

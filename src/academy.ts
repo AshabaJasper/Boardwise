@@ -184,6 +184,18 @@ export function obstacle(fen: string, u: string) {
 export function aid(fen: string, u: string, level: number, first: string) {
   const from = u.slice(0, 2) as Square
   const name = pieceNames[new Chess(fen).get(from)!.type]
+  function reveal() {
+    const m = replay(fen, [u]).history({ verbose: true })[0]
+    const action =
+      m.isKingsideCastle() || m.isQueensideCastle()
+        ? ' The rook moves automatically.'
+        : m.promotion
+          ? ' Choose a ' + pieceNames[m.promotion] + '.'
+          : m.isEnPassant()
+            ? ' The pawn on ' + m.to[0] + m.from[1] + ' comes off.'
+            : ''
+    return 'Move the ' + name + ' from ' + from + ' to ' + m.to + ' (' + m.san + ').' + action
+  }
   const words =
     level === 1
       ? first
@@ -192,7 +204,11 @@ export function aid(fen: string, u: string, level: number, first: string) {
         : level === 3
           ? 'Trace the arrow from ' + from + ' to ' + u.slice(2, 4) + '.'
           : level >= 4
-            ? 'Play ' + replay(fen, [u]).history()[0] + ' (' + u + '). Try it on the board.'
+            ? reveal()
             : ''
-  return { words, highlights: level >= 2 ? [from] : [], arrows: level >= 3 ? [u.slice(0, 4)] : [] }
+  return {
+    words,
+    highlights: level >= 2 ? [from] : (words.match(/\b[a-h][1-8]\b/g) ?? []),
+    arrows: level >= 3 ? [u.slice(0, 4)] : [],
+  }
 }

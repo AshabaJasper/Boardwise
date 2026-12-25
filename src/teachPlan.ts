@@ -6,11 +6,17 @@ type Question = {
   prompt: string
   options: { square: string; why: string; correct: boolean }[]
   hint: string
+  // Before the answer, show only the subject of this question. Draw a line
+  // after success only when it illustrates a real move or attack.
+  focus: Square[]
+  arrow?: string
 }
+type Illustration = { from: Square } | Pick<Question, 'focus' | 'arrow'>
 export type TeachPlan = {
   idea: string
   task: string
   focus: string[]
+  taskFocus: string[]
   arrows: string[]
   choices?: Question
   after: string
@@ -26,6 +32,10 @@ const dy = (a: string, z: string) => Math.abs(+a[1] - +z[1])
 const distance = (a: string, z: string) => Math.max(dx(a, z), dy(a, z))
 const one = (s: string) => s.match(/^[^.!?]+[.!?]?/)?.[0].trim() || ''
 const unique = (a: string[]) => [...new Set(a)]
+// Literal addresses in a task or explanation also need a marker, even when
+// they're a blocker, a capture victim or a threat rather than a destination.
+// The relationships between those squares always come from the position.
+const namedSquares = (text: string) => text.match(/[a-h][1-8]\b/g) || []
 
 // The first few questions teach how to read the pieces and board before asking
 // the learner to make a move. None of these mini-questions names the destination.
@@ -36,12 +46,13 @@ type Opening = [
   hint: string,
   answers: [Square, string][],
   effect: string,
+  illustration: Illustration,
 ]
 const first: Record<string, Opening> = {
   d4d7: [
     'A rook looks like a castle tower and slides straight along a row or column.',
     'Move your rook from d4 to d7.',
-    'Which square is one step up the rook’s column?',
+    'Which square is one step toward row 8 on the rook’s column?',
     'Keep the letter d and count up one number.',
     [
       ['d5', 'The letter stays d and the number goes up from 4 to 5.'],
@@ -49,6 +60,7 @@ const first: Record<string, Opening> = {
       ['e4', 'That is one step sideways along row 4.'],
     ],
     'Your rook slid from d4 through empty d5 and d6 to d7, where it now controls row 7.',
+    { from: 'd4' },
   ],
   b3f3: [
     'A rook can take an enemy piece by sliding straight onto its square.',
@@ -61,6 +73,7 @@ const first: Record<string, Opening> = {
       ['b4', 'The letter b stays the same, so that is the same column.'],
     ],
     'Your rook crossed row 3 from b3 to f3 and took the black knight by landing on its square.',
+    { from: 'b3' },
   ],
   c1h6: [
     'The bishop has a slit in its hat and slides diagonally, from corner to corner.',
@@ -73,6 +86,7 @@ const first: Record<string, Opening> = {
       ['d1', 'That square is beside the bishop on the same row.'],
     ],
     'The bishop travelled diagonally from c1 to h6 and captured the pawn without changing square colour.',
+    { from: 'c1' },
   ],
   d1a4: [
     'A queen combines a rook’s straight lines with a bishop’s diagonals.',
@@ -85,6 +99,7 @@ const first: Record<string, Opening> = {
       ['d2', 'The letter stays d, so that is straight ahead.'],
     ],
     'The queen moved diagonally from d1 to a4 and now attacks the black king on e8.',
+    { from: 'd1' },
   ],
   a4a6: [
     'The queen can change direction when she begins a new turn.',
@@ -97,6 +112,7 @@ const first: Record<string, Opening> = {
       ['c7', 'The pawn left c7 and stepped onto the diagonal.'],
     ],
     'Your queen moved straight from a4 to a6 and captured the knight.',
+    { from: 'a4' },
   ],
   g1f3: [
     'The horse-shaped knight jumps two squares one way and one to the side.',
@@ -109,6 +125,7 @@ const first: Record<string, Opening> = {
       ['h2', 'That is one step diagonally, and your pawn is there.'],
     ],
     'The knight jumped from g1 to f3 over its own pawns and now watches the centre.',
+    { from: 'g1' },
   ],
   e2e4: [
     'A pawn can take two steps on its first move if both squares are empty.',
@@ -121,18 +138,20 @@ const first: Record<string, Opening> = {
       ['f3', 'This is a diagonal, so the pawn needs something to take there.'],
     ],
     'The white pawn went from e2 through e3 to e4 in one turn and must now walk one step at a time.',
+    { from: 'e2' },
   ],
   e4e5: [
     'Your pawn has already used its first turn, so it can only walk one square forward.',
     'Move the white pawn forward one more square.',
     'Which black pawn shares a column with yours?',
-    'Follow the letter e toward the top of the board.',
+    'Follow the letter e toward row 8.',
     [
       ['e6', 'Both pawns are on the e-column and face each other.'],
       ['b6', 'That pawn is across the board on the b-column.'],
       ['f6', 'The f-column is next door and this square is empty.'],
     ],
     'Your pawn advanced from e4 to e5 and now faces the black pawn on e6, so neither can walk forward.',
+    { focus: ['e4'] },
   ],
   d4e5: [
     'A pawn walks straight ahead but takes a piece one step diagonally forward.',
@@ -145,6 +164,7 @@ const first: Record<string, Opening> = {
       ['e4', 'That is beside the pawn, on the same row.'],
     ],
     'Your pawn moved diagonally from d4 to e5 and took the knight even though the way ahead was blocked.',
+    { focus: ['d4'] },
   ],
   e1d2: [
     'A king may take a single step in any direction if no enemy attacks its landing square.',
@@ -157,18 +177,20 @@ const first: Record<string, Opening> = {
       ['e4', 'A king cannot walk two columns in a single step.'],
     ],
     'Your king stepped from e1 to d2, safely beyond the reach of both the black king and rook.',
+    { from: 'c4' },
   ],
   c2f2: [
     'Letters name columns and numbers name rows, even when the board is turned around.',
     'Take one black piece with your rook.',
     'Which square shares a column with the black pawn?',
-    'Read the pawn’s letter and look for the same letter below it.',
+    'Find the same letter one row closer to row 1.',
     [
       ['f6', 'The pawn on f7 and the empty square f6 share the f-column.'],
       ['e7', 'That keeps the same row, one column away.'],
       ['g7', 'That is alongside the pawn on row 7.'],
     ],
     'Your rook travelled straight from c2 to f2 and took the first black piece along that row.',
+    { focus: ['f7'] },
   ],
 }
 
@@ -193,25 +215,32 @@ function specialQuestion(id: string, ply: number): Question | undefined {
       'Start on e1 and go one step towards h1.',
       [
         ['f1', 'The king crosses f1. After castling, the rook will stand there.'],
-        ['f2', 'That’s one row too high. The king stays on row 1 when castling.'],
+        ['f2', 'That’s on row 2. The king stays on row 1 when castling.'],
         ['h1', 'The rook starts on h1. The king stops before it gets that far.'],
       ],
+      { from: 'e1' },
     )
   if (id === 'c03-l02')
-    return question('Which square on row 1 does Black’s rook attack?', 'Trace straight down from b8.', [
-      ['b1', 'Black attacks b1. Only the rook will cross that square, so the king can still castle.'],
-      ['a1', 'That’s your rook. Follow the column beside it down from b8.'],
-      ['d1', 'The king will cross d1 safely. Black’s rook is two columns away.'],
-    ])
+    return question(
+      'Which square on row 1 does Black’s rook attack?',
+      'Trace the b-column from b8.',
+      [
+        ['b1', 'Black attacks b1. Only the rook will cross that square, so the king can still castle.'],
+        ['a1', 'That’s your rook. Follow the column beside it from b8.'],
+        ['d1', 'The king will cross d1 safely. Black’s rook is two columns away.'],
+      ],
+      { from: 'b8' },
+    )
   if (id === 'bw-transit')
     return question(
       'Which square would put the king in danger as it crosses?',
-      'Follow the black rook down the f-column.',
+      'Follow the black rook along the f-column.',
       [
         ['f1', 'The rook on f8 attacks f1, so the king cannot cross it. Try the other side.'],
         ['d1', 'The king can cross d1 safely. Check the route towards the other rook.'],
         ['b1', 'The king never reaches b1 when castling. Check the two squares beside the king.'],
       ],
+      { from: 'f8' },
     )
   if (id === 'c03-l03')
     return question(
@@ -220,8 +249,9 @@ function specialQuestion(id: string, ply: number): Question | undefined {
       [
         ['d6', 'Black crossed d6. Your pawn can land there to capture the pawn beside it.'],
         ['d5', 'Black stopped on d5. Find the empty square it passed on the way.'],
-        ['f6', 'Your pawn attacks f6 too, but Black moved down the d-column.'],
+        ['f6', 'Your pawn attacks f6 too, but Black moved along the d-column.'],
       ],
+      { from: 'e5' },
     )
   if (id === 'bw-window' && !ply)
     return question(
@@ -230,8 +260,9 @@ function specialQuestion(id: string, ply: number): Question | undefined {
       [
         ['c6', 'You could capture on c6 now. Let’s see what happens if you wait.'],
         ['c5', 'The pawn stopped on c5. For this capture, aim at the square it passed.'],
-        ['e6', 'Black moved down the c-column. No pawn passed through e6.'],
+        ['e6', 'Black moved along the c-column. No pawn passed through e6.'],
       ],
+      { from: 'd5' },
     )
   if (id === 'bw-window' && ply === 2)
     return question(
@@ -242,6 +273,7 @@ function specialQuestion(id: string, ply: number): Question | undefined {
         ['e6', 'No pawn passed through e6. Remember which column Black’s pawn used.'],
         ['c7', 'Black’s pawn started on c7. Which square did it pass?'],
       ],
+      { focus: ['c5'] },
     )
   if (id === 'c03-l04')
     return question(
@@ -262,6 +294,7 @@ function specialQuestion(id: string, ply: number): Question | undefined {
         ['h7', 'That’s the black king. Look for the second target on the same row.'],
         ['b1', 'That’s your own rook. Look for a black piece on row 7.'],
       ],
+      { focus: ['f7'] },
     )
   if (id === 'c03-l05' && ply === 2)
     return question(
@@ -270,7 +303,7 @@ function specialQuestion(id: string, ply: number): Question | undefined {
       [
         ['h7', 'The king left h7. Your knight can now take the other target.'],
         ['g7', 'The king is on g7 now. Which square did it leave?'],
-        ['h8', 'The king moved sideways. Look one row lower on that column.'],
+        ['h8', 'The king moved sideways. Stay on row 7.'],
       ],
     )
 }
@@ -278,11 +311,10 @@ function specialQuestion(id: string, ply: number): Question | undefined {
 export function specialCorrection(l: Lesson, ply: number, attempt: string): string | undefined {
   const from = attempt.slice(0, 2)
   const to = attempt.slice(2, 4)
-  if (l.id === 'c03-l03') {
+  if (l.id === 'c03-l03' && from === 'e5') {
     if (to === 'd5') return 'Your pawn can’t move sideways onto d5. Land on the empty square d6 instead.'
     if (to === 'f6') return 'Black passed on the d-column. Try the other diagonal from e5.'
-    if (from === 'e5' && to === 'e6')
-      return 'Going straight lets Black’s pawn escape. Take it now with a diagonal step.'
+    if (to === 'e6') return 'Going straight lets Black’s pawn escape. Take it now with a diagonal step.'
   }
   if (l.id === 'bw-window') {
     if (ply === 0 && attempt === 'd5c6')
@@ -407,12 +439,38 @@ const lessons: Record<string, string> = {
   'bw-rally': 'After a setback, look for checks before assuming the game is lost.',
   'bw-loss': 'Replay the moment when a threat could still be prevented.',
   'bw-repertoire': 'An opening is easier to remember when you understand the job of each move.',
-  'bw-club-test': 'Test each sacrifice against an opponent who might refuse the offer.',
+  'bw-club-test': 'Open a path for your bishop before trying a sacrifice later in the game.',
 }
 
-function question(prompt: string, hint: string, answers: [Square, string][]): Question {
+// The first "How it works" view of a challenge must illustrate the idea
+// without marking the required piece or any accepted destination.
+const challengeFocus: Record<string, Square[]> = {
+  'bw-board-test': ['f7'],
+  'bw-safety-test': ['h4'],
+  'bw-promote-test': ['a8', 'h8'],
+  'bw-dead-test': ['b1'],
+  'bw-opening-test': ['e5'],
+  'bw-overload-test': ['d8'],
+  'bw-mate-test': ['e1'],
+  'bw-plans-test': ['d4'],
+  'bw-plan-test': ['a7', 'e8'],
+  'bw-race-test': ['h7'],
+  'bw-calc-test': ['e2', 'e1'],
+  'bw-club-test': ['f1'],
+}
+
+function question(
+  prompt: string,
+  hint: string,
+  answers: [Square, string][],
+  illustration: Illustration = { focus: [] },
+): Question {
   const options = answers.map(([square, why], i) => ({ square, why, correct: i === 0 }))
-  return { prompt, hint, options: options.sort((a, z) => a.square.localeCompare(z.square)) }
+  const guide: Pick<Question, 'focus' | 'arrow'> =
+    'from' in illustration
+      ? { focus: [illustration.from], arrow: illustration.from + answers[0][0] }
+      : illustration
+  return { prompt, hint, ...guide, options: options.sort((a, z) => a.square.localeCompare(z.square)) }
 }
 function describe(b: Chess, s: Square) {
   const p = b.get(s)
@@ -420,9 +478,15 @@ function describe(b: Chess, s: Square) {
 }
 function spot(b: Chess, target: Square, avoid: Set<string>, checking = false): Question {
   const unit = b.get(target)!
+  const attackedKing = checking && !avoid.has(king(b, b.turn())) ? king(b, b.turn()) : undefined
   const others = SQUARES.filter((s) => {
     const u = b.get(s)
-    return s !== target && !avoid.has(s) && (!u || u.type !== unit.type || u.color !== unit.color)
+    return (
+      s !== target &&
+      s !== attackedKing &&
+      !avoid.has(s) &&
+      (!u || u.type !== unit.type || u.color !== unit.color)
+    )
   }).sort((a, z) => Number(!!b.get(z)) - Number(!!b.get(a)) || distance(target, a) - distance(target, z))
   const label = describe(b, target)
   const answer: [Square, string] = [
@@ -443,6 +507,7 @@ function spot(b: Chess, target: Square, avoid: Set<string>, checking = false): Q
       ? 'Trace the attack back from your king.'
       : 'Check the piece’s shape and colour, then read the column and row.',
     [answer, ...wrong],
+    attackedKing ? { focus: [attackedKing], arrow: target + attackedKing } : undefined,
   )
 }
 
@@ -452,8 +517,15 @@ function reach(b: Chess, from: Square, avoid: Set<string>): Question | undefined
   const p = b.get(from)!
   const squares = SQUARES.filter((s) => s !== from && !avoid.has(s) && b.get(s)?.color !== p.color)
   const attacks = (s: Square) => b.attackers(s, p.color).includes(from)
+  // A king can attack an unsafe square and a pinned piece can still attack.
+  // Avoid illustrating either as a possible move for the learner. Pawns are
+  // asked about their diagonals explicitly, including empty squares.
+  const legal =
+    p.color === b.turn() && p.type !== 'p'
+      ? new Set(b.moves({ square: from, verbose: true }).map((m) => m.to))
+      : undefined
   const target = squares
-    .filter(attacks)
+    .filter((s) => attacks(s) && (!legal || legal.has(s)))
     .sort((a, z) => Number(!!b.get(z)) - Number(!!b.get(a)) || distance(a, from) - distance(z, from))[0]
   if (!target) return
   const wrong = squares
@@ -467,14 +539,14 @@ function reach(b: Chess, from: Square, avoid: Set<string>): Question | undefined
       y = dy(s, from)
     if ('rbq'.includes(p.type) && ((p.type !== 'r' && x === y) || (p.type !== 'b' && (!x || !y)))) {
       const n = distance(from, s)
-      const block = SQUARES.find(
+      const block = SQUARES.filter(
         (a) =>
           a !== from &&
           a !== s &&
           b.get(a) &&
           distance(a, s) + distance(from, a) === n &&
           dx(from, a) * y === dy(from, a) * x,
-      )
+      ).sort((a, z) => distance(from, a) - distance(from, z))[0]
       if (block)
         return (
           'The ' +
@@ -498,18 +570,35 @@ function reach(b: Chess, from: Square, avoid: Set<string>): Question | undefined
     if (p.type === 'k') return s + ' is more than one step from the king.'
     return 'From ' + from + ' to ' + s + ' would take the ' + type + ' off its line.'
   }
-  const answer = target + ' is within reach of the ' + type + ' on ' + from + '.'
-  return question('Which of these squares does the ' + type + ' on ' + from + ' attack?', rule[p.type], [
-    [target, answer],
-    [wrong[0], correction(wrong[0])],
-    [wrong[1], correction(wrong[1])],
-  ])
+  const answer =
+    'The ' +
+    type +
+    ' on ' +
+    from +
+    ' attacks ' +
+    target +
+    '.' +
+    (p.type === 'p' && !b.get(target) && b.fen().split(' ')[3] !== target
+      ? ' An empty diagonal usually isn’t a legal move.'
+      : '')
+  return question(
+    'Which of these squares does the ' + type + ' on ' + from + ' attack?',
+    rule[p.type],
+    [
+      [target, answer],
+      [wrong[0], correction(wrong[0])],
+      [wrong[1], correction(wrong[1])],
+    ],
+    { from },
+  )
 }
 function notice(b: Chess, avoid: Set<string>, preferred: Square, test: boolean) {
   const us = b.turn(),
     them = opposite(us)
   const checkers = b.attackers(king(b, us), them)
-  if (checkers.length === 1 && !avoid.has(checkers[0])) return spot(b, checkers[0], avoid, true)
+  const checker = checkers.find((s) => !avoid.has(s))
+  if (checker) return spot(b, checker, avoid, true)
+  if (checkers.length && !avoid.has(preferred)) return spot(b, preferred, avoid)
   const army = SQUARES.filter((s) => b.get(s) && !avoid.has(s))
   const priority = (s: Square) => {
     const pc = b.get(s)!
@@ -541,6 +630,8 @@ function predict(b: Chess, move: Move): Question {
   ]
   for (const s of candidates.slice(0, 2)) {
     const feedback = one(illegal(b.fen(), from, s))
+      .replace(/^Your own /, colour[color] + '’s ')
+      .replace(/\b[Yy]our king\b/, colour[color] + '’s king')
     answers.push([s, feedback.includes('highlighted') ? rule[piece] : feedback])
   }
   const hint =
@@ -548,8 +639,12 @@ function predict(b: Chess, move: Move): Question {
       ? 'A king can travel two squares when it castles along a safe route.'
       : b.isCheck()
         ? 'The move must also get the king out of check.'
-        : rule[piece]
-  return question('Where could ' + label + ' on ' + from + ' go in reply?', hint, answers)
+        : piece === 'p' && !move.captured
+          ? move.isBigPawn()
+            ? 'A pawn can advance two squares straight ahead on its first move if both are empty.'
+            : 'A pawn can advance one square straight ahead if it is empty.'
+          : rule[piece]
+  return question('Where could ' + label + ' on ' + from + ' go in reply?', hint, answers, { from })
 }
 
 function effect(b: Chess, m: Move, opening: boolean) {
@@ -568,7 +663,7 @@ function effect(b: Chess, m: Move, opening: boolean) {
   const travel = colour[color] + '’s ' + pieceNames[piece] + ' moved from ' + from + ' to ' + to
   let after = ''
   if (checkers.length) {
-    afterFocus.push(enemy)
+    afterFocus.push(enemy, ...checkers)
     for (const s of checkers) afterArrows.push(s + enemy)
   }
   if (opening && first[path]) after = first[path][5]
@@ -635,7 +730,7 @@ function effect(b: Chess, m: Move, opening: boolean) {
     const all = b
       .board()
       .flat()
-      .filter((u) => u && b.attackers(u.square, color).includes(to))
+      .filter((u) => u && u.type !== 'k' && b.attackers(u.square, color).includes(to))
     const attacked = all.find((u) => u && u.color !== color)
     const protectedPiece =
       all.find((u) => u && u.color === color && b.isAttacked(u.square, b.turn())) ||
@@ -705,8 +800,8 @@ const tasks: Record<string, string[]> = {
     'Play O-O by castling toward the rook on h1.',
   ],
   'c04-l05': [
-    'Start the pattern with a queen check from f6.',
-    'Follow the king down one row with check.',
+    'Move your queen to f6 with check.',
+    'Follow the king to row 5 with check.',
     'Return the queen to the first checking square.',
     'Repeat your second check.',
     'Give the first check one more time.',
@@ -724,7 +819,7 @@ const tasks: Record<string, string[]> = {
   'c07-l02': [
     'Check along row 6 while the rook on a5 guards row 5.',
     'Use the rook on a5 to give the next check.',
-    'Finish with the rook that is farther from the top row.',
+    'Finish with the rook farther from row 8.',
   ],
   'c08-l02': [
     'Push the pawn in front of your queen two squares.',
@@ -746,7 +841,7 @@ const tasks: Record<string, string[]> = {
     'Trade the central pawns by taking on e5.',
     'Take the bishop back with your queen.',
     'Bring out a bishop and aim it at f7.',
-    'Find a queen move that attacks b7 and f7 together.',
+    'Attack b7 with your queen and support the bishop on c4.',
     ...operaFinish,
   ],
   'bw-safety-test': ['Move your king to safety on row 2.'],
@@ -833,7 +928,7 @@ function ideaFor(l: Lesson, b: Chess, m: Move, i: number, auto: boolean) {
       ' before watching the reply.'
     )
   }
-  if (!i || l.test) return lessons[l.id] || one(l.intro)
+  if (!i) return Object.hasOwn(lessons, l.id) ? lessons[l.id] : one(l.intro)
   if (b.isCheck()) return 'Your king is under attack, so a safe reply comes before any other plan.'
   if (m.isKingsideCastle() || m.isQueensideCastle())
     return 'Castling can shelter the king and bring a rook toward the centre in one turn.'
@@ -843,7 +938,7 @@ function ideaFor(l: Lesson, b: Chess, m: Move, i: number, auto: boolean) {
   if (m.san.endsWith('+')) return 'A check can buy time because the other side must answer it immediately.'
   if (m.piece === 'p') return 'Every pawn step changes which squares it watches diagonally.'
   if (m.piece === 'k') return 'Count the squares both kings control before taking another step.'
-  return lessons[l.id] || one(l.intro)
+  return Object.hasOwn(lessons, l.id) ? lessons[l.id] : one(l.intro)
 }
 
 export function teachPlan(l: Lesson, moves: string[]): TeachPlan {
@@ -855,15 +950,23 @@ export function teachPlan(l: Lesson, moves: string[]): TeachPlan {
     opening = openings.has(l.id)
   const prior = prev ? effect(b, prev, opening) : { after: '', afterFocus: [], afterArrows: [] }
   if (l.id === 'bw-window' && prev) {
-    if (i === 1) prior.after = 'Moving from f2 to f3 used your one chance to capture on c6.'
+    if (i === 1) prior.after = 'Moving from f2 to f3 let the chance to capture on c6 expire.'
     if (i === 2)
       prior.after =
         'Black’s last move was a king step from h8 to h7, so the double pawn move no longer counts.'
     if (i === 3)
       prior.after = 'Your pawn went straight from d5 to d6 because the chance to capture on c6 had passed.'
   }
+  prior.afterFocus = unique([...prior.afterFocus, ...namedSquares(prior.after)])
   if (!step)
-    return { idea: one(l.takeaway), task: 'What made that move work?', focus: [], arrows: [], ...prior }
+    return {
+      idea: one(l.takeaway),
+      task: 'What made that move work?',
+      focus: [],
+      taskFocus: [],
+      arrows: [],
+      ...prior,
+    }
   const m = new Chess(b.fen()).move(step.move)
   const intro = opening ? first[m.from + m.to] : undefined
   const special = !step.auto && specialQuestion(l.id, i)
@@ -872,32 +975,29 @@ export function teachPlan(l: Lesson, moves: string[]): TeachPlan {
   const k = king(b, b.turn())
   const checking = b.attackers(k, opposite(b.turn())).filter((s) => !exclude.has(s) && !exclude.has(k))
   const arrows = checking.map((s) => s + k)
-  if (opening && !l.test) {
-    const examples: Record<string, string[]> = {
-      d4d7: ['d4d2', 'd4f4'],
-      b3f3: ['b3b5', 'b3a3'],
-      c1h6: ['c1b2'],
-      d1a4: ['d1d3'],
-    }
-    arrows.push(...(examples[m.lan] || []))
-  } else if (!arrows.length && !l.test && !step.auto && !special) {
-    const danger = b.attackers(m.from, opposite(b.turn())).find((s) => !exclude.has(s))
-    const support = b.attackers(m.from, b.turn()).find((s) => !exclude.has(s))
-    if (danger || support) arrows.push((danger || support)! + m.from)
-  }
-  const focus = unique([
-    ...(checking.length ? [k] : []),
-    ...(l.test ? [k, king(b, opposite(b.turn()))] : [m.from]),
-  ]).filter((s) => !exclude.has(s))
   const choices = intro
-    ? question(intro[2], intro[3], intro[4])
+    ? question(intro[2], intro[3], intro[4], intro[6])
     : step.auto
       ? predict(b, m)
       : special || notice(b, exclude, m.from, !!l.test)
   const turn = l.steps.slice(0, i).filter((s) => !s.auto).length
   const idea = intro?.[0] || ideaFor(l, b, m, i, step.auto)
+  const named = namedSquares(idea)
+  const subject = named.length
+    ? named
+    : !i && l.test && Object.hasOwn(challengeFocus, l.id)
+      ? challengeFocus[l.id]
+      : l.test
+        ? [k, king(b, opposite(b.turn()))]
+        : [m.from]
+  const focus = unique([...subject, ...(b.isCheck() ? [k] : [])]).filter((s) => !exclude.has(s))
   const task =
     intro?.[1] ||
     (step.auto ? 'Predict a reply for ' + colour[b.turn()] + '.' : tasks[l.id]?.[turn] || step.prompt)
-  return { idea, task, focus, arrows, choices, ...prior }
+  const taskFocus = unique([
+    ...(!l.test ? [m.from] : []),
+    ...(checking.length ? [k] : []),
+    ...namedSquares(task),
+  ]).filter((sq) => !m.isEnPassant() || sq !== m.to[0] + m.from[1])
+  return { idea, task, focus, taskFocus, arrows, choices, ...prior }
 }

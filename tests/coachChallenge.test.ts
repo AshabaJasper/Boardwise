@@ -1,13 +1,52 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Chess, type Square } from 'chess.js'
-import { challenge, type Challenge } from '../src/coachChallenge'
+import { challenge, challengeClues, type Challenge } from '../src/coachChallenge'
+import { lessons } from '../src/academy'
 import bank from '../content/puzzles.json'
 import kh7 from '../content/kh7.json'
 
 const rookFen = '6k1/8/8/8/3R4/8/8/6K1 w - - 0 1'
 const escapeFen = '6k1/3R4/8/8/8/8/8/6K1 b - - 1 1'
 const right = (c: Challenge) => c.options.find((o) => o.correct)!.square
+
+test('Every lesson quiz points to its subject, then explains each answer on the same board', () => {
+  for (const lesson of lessons) {
+    const board = new Chess(lesson.fen)
+    for (let ply = 0; ply <= lesson.steps.length; ply++) {
+      if (ply) board.move(lesson.steps[ply - 1].move)
+      const fen = board.fen()
+      const question = challenge(board)
+      const start = challengeClues(board, question)
+      if (question.from) assert.deepEqual(start.highlights, [question.from])
+      for (const option of question.options) {
+        const info = challengeClues(board, question, option)
+        const label = lesson.id + ' ply ' + ply + ' ' + option.square + ' ' + option.why
+        if (!question.from || option.correct) {
+          assert.deepEqual(info.highlights, [option.square], label)
+          assert.deepEqual(info.arrows || [], question.from ? [question.from + option.square] : [], label)
+        }
+        if (question.from) {
+          const legal = board.moves({ square: question.from as Square, verbose: true })
+          assert.equal(
+            legal.some((m) => m.to === option.square),
+            option.correct,
+            label,
+          )
+          if (!option.correct) assert(!info.arrows?.includes(question.from + option.square), label)
+        }
+        const marks = new Set(info.highlights)
+        marks.add(option.square)
+        for (const arrow of info.arrows || []) {
+          marks.add(arrow.slice(0, 2))
+          marks.add(arrow.slice(2))
+        }
+        for (const square of option.why.match(/\b[a-h][1-8]\b/g) || []) assert(marks.has(square), label)
+      }
+      assert.equal(board.fen(), fen)
+    }
+  }
+})
 
 function check(b: Chess, spoilerFree = false) {
   const before = b.fen()

@@ -60,6 +60,12 @@
 .board.board-visuals .sq.checked {
   background: radial-gradient(circle, #ffd4ad 12%, #ee7862 64%, #ce493d 100%);
 }
+.board.board-visuals .sq.retry-square {
+  box-shadow: inset 0 0 0 var(--edge) var(--danger);
+}
+.pane:has(> .lesson-watch) > :not(.lesson-watch) {
+  display: none;
+}
 .board.board-visuals .sq.warning,
 .board.board-visuals[data-mood='again'] .sq {
   --mark: var(--danger);

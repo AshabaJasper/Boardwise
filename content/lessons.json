@@ -10,7 +10,7 @@
           {
             "move": "d4d7",
             "prompt": "Select the rook on d4, then select d7.",
-            "hint": "Keep the same letter. From d4, count three squares up toward Black.",
+            "hint": "Keep the letter d. From d4, count three rows toward row 8.",
             "why": "Your rook moved three squares in one turn. From d7 it now looks across the seventh row.",
             "auto": false
           }
@@ -150,7 +150,7 @@
           {
             "move": "e1d2",
             "prompt": "Move your king one safe step diagonally towards Black.",
-            "hint": "Compare d2 and f2. The black rook on f8 attacks straight down column f.",
+            "hint": "Compare d2 and f2. The black rook on f8 attacks along column f.",
             "why": "Your king is safe on d2. The black king on c4 could reach d3 in one step, so d3 would be dangerous.",
             "auto": false
           }
@@ -165,7 +165,7 @@
     "lessons": [
       {
         "title": "Walk out of check",
-        "intro": "Your king is under attack down the h-file. Every legal reply must end the check immediately.",
+        "intro": "Your king is under attack along the h-file. Every legal reply must end the check immediately.",
         "fen": "4k2r/8/8/8/8/8/5PP1/7K w - - 0 1",
         "steps": [
           {
@@ -220,7 +220,7 @@
             "move": "a1a8",
             "prompt": "Give checkmate with the rook in one move.",
             "hint": "Follow the open a-file to Black’s back rank.",
-            "why": "The rook controls f8, g8 and h8. Black’s own pawns occupy every square in front. Nothing can take the rook or block it.",
+            "why": "The rook checks along row 8. Black’s pawns block the exits on row 7. Nothing can capture the rook or block the check.",
             "auto": false
           }
         ],
@@ -235,7 +235,7 @@
           {
             "move": "e7c7",
             "prompt": "Move the queen to c7 and count Black’s options.",
-            "hint": "Stay on rank 7. Stop one square directly above your own king.",
+            "hint": "Stay on row 7. Stop in the same column as your king on c6.",
             "why": "The queen covers a7, b7 and b8. It misses a8, so Black is safe but cannot move. That is stalemate.",
             "auto": false
           }
@@ -288,7 +288,7 @@
           {
             "move": "e1c1",
             "prompt": "Castle toward the rook on a1.",
-            "hint": "Move the king two squares left, from e1 to c1.",
+            "hint": "Move the king from e1 through d1 to c1.",
             "why": "The king crosses d1 and reaches c1 safely. The rook crosses the attacked b1 square to reach d1.",
             "auto": false
           }
@@ -336,7 +336,7 @@
           {
             "move": "f7f8n",
             "prompt": "Promote with check and attack the queen at the same time.",
-            "hint": "Jump from f8 in an L to h7 and to d7. Choose the knight, marked N.",
+            "hint": "On f8, choose a knight. Its L-shaped jumps will attack h7 and d7.",
             "why": "The knight attacks two targets at once. This is called a fork.",
             "auto": false
           },
@@ -350,7 +350,7 @@
           {
             "move": "f8d7",
             "prompt": "Collect the second target.",
-            "hint": "The new knight can jump two files left and one rank down.",
+            "hint": "From f8, jump two columns toward d and one row toward 7.",
             "why": "Your new knight won Black’s queen, and you still have a rook.",
             "auto": false
           }
@@ -476,7 +476,7 @@
           },
           {
             "move": "f6f5",
-            "prompt": "Follow the king down one rank with check.",
+            "prompt": "Follow the king to row 5 with check.",
             "hint": "Keep your queen on the f-file, level with the king.",
             "why": "The king has to go back to h6.",
             "auto": false
@@ -497,15 +497,15 @@
           },
           {
             "move": "h6h5",
-            "prompt": "Black steps down again.",
+            "prompt": "Black returns to h5.",
             "hint": "",
-            "why": "Black steps down again.",
+            "why": "Black returns to h5.",
             "auto": true
           },
           {
             "move": "f6f5",
             "prompt": "Repeat your second check.",
-            "hint": "Follow the king back down to rank 5.",
+            "hint": "Follow the king back to row 5.",
             "why": "You have left the king only one reply again.",
             "auto": false
           },
@@ -750,9 +750,9 @@
           },
           {
             "move": "h5f3",
-            "prompt": "The queen switches to f3 and aims up the f-file at f7.",
+            "prompt": "The queen switches to f3 and aims along the f-file at f7.",
             "hint": "",
-            "why": "The queen switches to f3 and aims up the f-file at f7.",
+            "why": "The queen switches to f3 and aims along the f-file at f7.",
             "auto": true
           },
           {
@@ -837,7 +837,7 @@
           {
             "move": "d7b8",
             "prompt": "Collect the second target.",
-            "hint": "Jump two files left and one rank up.",
+            "hint": "From d7, jump two columns toward b and one row toward 8.",
             "why": "The queen falls before Black can save her.",
             "auto": false
           }
@@ -853,7 +853,7 @@
           {
             "move": "d4d5",
             "prompt": "Advance a pawn to attack both minor pieces.",
-            "hint": "Find the intersection of the two black pieces’ forward diagonals.",
+            "hint": "Find the square where your pawn would attack both c6 and e6.",
             "why": "On d5 your pawn attacks c6 and e6. Your other pawn guards it.",
             "auto": false
           },
@@ -943,7 +943,7 @@
           {
             "move": "d6b7",
             "prompt": "Collect the queen with your knight.",
-            "hint": "Jump two files left and one rank up from d6.",
+            "hint": "From d6, jump two columns toward b and one row toward 7.",
             "why": "The king needed a move to escape, giving you time to win the queen.",
             "auto": false
           }
@@ -994,7 +994,7 @@
           {
             "move": "e1e8",
             "prompt": "Offer the rook on the back rank with check.",
-            "hint": "Go straight up the e-file. The queen on a4 also reaches e8.",
+            "hint": "Follow the e-file to row 8. The queen on a4 also reaches e8.",
             "why": "The black rook must take yours to stop the check.",
             "auto": false
           },
@@ -1009,7 +1009,7 @@
             "move": "a4e8",
             "prompt": "Recapture on the back rank and check every escape.",
             "hint": "Follow a4–b5–c6–d7–e8.",
-            "why": "The queen controls the eighth rank. Black’s f7, g7 and h7 pawns bar the exits.",
+            "why": "The queen checks along row 8. Black’s f7, g7 and h7 pawns bar the exits.",
             "auto": false
           }
         ],
@@ -1151,7 +1151,7 @@
             "auto": true,
             "prompt": "Black takes your queen.",
             "hint": "",
-            "why": "The h-file is now open. The knight and the pawn on g7 block all three exits to the left."
+            "why": "The h-file is now open. The knight covers g6 and g8, and a black pawn occupies g7."
           },
           {
             "move": "d5h5",
@@ -1394,7 +1394,7 @@
             "move": "e7e6",
             "prompt": "Support d5 with the king’s pawn.",
             "hint": "Advance the e7 pawn one square.",
-            "why": "This is the Queen’s Gambit Declined. The f8 bishop can develop, but the c8 bishop must wait.",
+            "why": "This is the Queen’s Gambit Declined. The f8 bishop has room. The pawn on e6 limits the c8 bishop.",
             "auto": false
           },
           {
@@ -1478,7 +1478,7 @@
           },
           {
             "move": "c8f5",
-            "prompt": "Develop the c8 bishop before playing e6.",
+            "prompt": "Develop the c8 bishop before moving the e-pawn.",
             "hint": "Use the newly opened diagonal to reach f5.",
             "why": "This keeps your light-squared bishop outside the future pawn chain.",
             "auto": false
@@ -1531,7 +1531,7 @@
             "move": "a1d1",
             "prompt": "Choose the open d-file for your rook.",
             "hint": "Slide the rook three squares towards the centre.",
-            "why": "The rook has a clear route up the board. Look beyond the file to rank seven.",
+            "why": "The rook has a clear route along the d-file. Look at the pawns on row 7.",
             "auto": false
           },
           {
@@ -1544,7 +1544,7 @@
           {
             "move": "d1d7",
             "prompt": "Invade the seventh rank and attack pawns on both sides.",
-            "hint": "From d1 go up to the rank occupied by b7 and f7.",
+            "hint": "From d1, follow the d-file to the row shared by b7 and f7.",
             "why": "The rook attacks b7 and f7 at once. The king can protect f7 but is too far from b7.",
             "auto": false
           }
@@ -1604,7 +1604,7 @@
           {
             "move": "d1d8",
             "prompt": "Use the newly opened file immediately.",
-            "hint": "Trace the rook’s path straight up from d1.",
+            "hint": "Trace the rook’s path from d1 toward row 8.",
             "why": "Black opened the file with your rook already there. The pawn wall turns your capture into checkmate.",
             "auto": false
           }
@@ -1633,7 +1633,7 @@
           },
           {
             "move": "a5a6",
-            "prompt": "Run the outside pawn up the a-file.",
+            "prompt": "Advance the outside pawn along the a-file.",
             "hint": "There is no enemy pawn on either the a-file or b-file.",
             "why": "Now you need two moves. Black’s king cannot catch the pawn from g8.",
             "auto": false
@@ -1697,7 +1697,7 @@
           {
             "move": "d6c7",
             "prompt": "Cut diagonally towards a8.",
-            "hint": "Move one file left and one rank towards the promotion rank.",
+            "hint": "Move from d6 to the c-file, one row closer to row 8.",
             "why": "The king is two steps from a8.",
             "auto": false
           },
@@ -1755,7 +1755,7 @@
           {
             "move": "e6f7",
             "prompt": "Outflank the defending king on the other side.",
-            "hint": "Step diagonally towards the right, guarding e8.",
+            "hint": "Step diagonally onto the f-file, guarding e8.",
             "why": "Your king can now escort the pawn all the way home.",
             "auto": false
           },
@@ -1783,7 +1783,7 @@
           {
             "move": "e5e6",
             "prompt": "Move your pawn onto a square protected by the king.",
-            "hint": "Advance up the e-file.",
+            "hint": "Advance along the e-file.",
             "why": "The king on f7 guards e6, e7 and e8.",
             "auto": false
           },
@@ -1834,8 +1834,8 @@
           {
             "move": "e5d5",
             "prompt": "Watch the reply.",
-            "hint": "White tries to walk around the left.",
-            "why": "White tries to walk around the left.",
+            "hint": "White tries to walk around on the d-file.",
+            "why": "White tries to walk around on the d-file.",
             "auto": true
           },
           {
@@ -1870,20 +1870,20 @@
             "move": "e7e8",
             "prompt": "Step back onto the promotion square.",
             "hint": "Keep your king on the e-file.",
-            "why": "White cannot advance the pawn immediately because your king occupies e8.",
+            "why": "Your king guards e7. If White pushes there now, your king can take the pawn.",
             "auto": false
           },
           {
             "move": "d5d6",
             "prompt": "Watch the reply.",
-            "hint": "The white king comes up to support e7.",
-            "why": "The white king comes up to support e7.",
+            "hint": "The white king moves to d6 to support e7.",
+            "why": "The white king moves to d6 to support e7.",
             "auto": true
           },
           {
             "move": "e8d8",
             "prompt": "Face the attacking king once more.",
-            "hint": "Move directly above d6.",
+            "hint": "Stay on row 8. Match the white king’s column and leave one row between the kings.",
             "why": "If the pawn advances, it will do so with check, letting you return to e8.",
             "auto": false
           },
@@ -1927,7 +1927,7 @@
           {
             "move": "f6f7",
             "prompt": "Use your king to control g8 as well as g7.",
-            "hint": "Step up one square, staying on the f-file.",
+            "hint": "Step one square toward row 8, staying on the f-file.",
             "why": "Your king now covers g6, g7 and g8. Black has only one move.",
             "auto": false
           },
@@ -1942,7 +1942,7 @@
             "move": "g2h2",
             "prompt": "Shift the rook onto the edge file for mate.",
             "hint": "Your king can take over the g-file.",
-            "why": "The rook covers the h-file while the white king closes off every escape to the left.",
+            "why": "The rook checks along the h-file while the white king closes every exit on the g-file.",
             "auto": false
           }
         ],
@@ -1985,7 +1985,7 @@
           {
             "move": "a1a7",
             "prompt": "Recapture with check.",
-            "hint": "The entire a-file up to a7 is clear.",
+            "hint": "The way from a1 to Black’s rook on a7 is clear.",
             "why": "You reach a rook and king versus king ending, which you can convert using the box technique.",
             "auto": false
           }
@@ -2060,7 +2060,7 @@
       },
       {
         "title": "The trap on d8",
-        "intro": "Remember the position from the screenshot? In this variation White grabs the rook, checking Black, but the h-file hides a countercheck.",
+        "intro": "White has just taken a rook with check. Look for a way to block and give check along the h-file.",
         "fen": "k2Q3K/pp6/N7/5n2/8/8/b4PPb/7r b - - 0 2",
         "steps": [
           {
@@ -2080,7 +2080,7 @@
           {
             "move": "h1h4",
             "prompt": "Remove the blocker with your rook.",
-            "hint": "The h-file is clear all the way from h1 to h4.",
+            "hint": "Nothing stands between the rook on h1 and the queen on h4.",
             "why": "Your rook checks h8 and guards h7. Both possible escapes to the g-file are covered.",
             "auto": false
           }
@@ -2208,7 +2208,7 @@
           {
             "move": "b3b8",
             "prompt": "Sacrifice the queen to drag the knight off the d-file.",
-            "hint": "Go straight up the b-file. Picture the rook’s route once the knight leaves d7.",
+            "hint": "Follow the b-file to row 8. Picture the rook’s route once the knight leaves d7.",
             "why": "Black must take the checking queen with the knight. The d-file will be completely open.",
             "auto": false
           },
@@ -2232,7 +2232,7 @@
       },
       {
         "title": "The Kh7 challenge",
-        "intro": "Play Black from the original screenshot. Follow this seven-move mating line, picturing the next check and escape before moving.",
+        "intro": "Play Black. Follow this seven-move mating line, picturing the next check and escape before moving.",
         "fen": "k3Q2K/pp6/N2r4/5n2/8/8/b4PPb/7r b - - 0 1",
         "steps": [
           {
@@ -2279,9 +2279,9 @@
           },
           {
             "move": "e8g8",
-            "prompt": "Make a quiet rook move cutting off the g-file above the king.",
+            "prompt": "Move your rook along row 8 to close off the g-file.",
             "hint": "Slide the rook from e8 towards the white king’s side.",
-            "why": "The rook will cover g6, g7 and g8 when White tries to climb out.",
+            "why": "The rook occupies g8 and controls g7 and g6.",
             "auto": false
           },
           {
@@ -2301,13 +2301,13 @@
           {
             "move": "h5h6",
             "prompt": "Watch the reply.",
-            "hint": "White moves one square up the edge.",
-            "why": "White moves one square up the edge.",
+            "hint": "White moves from h5 to h6 along the edge.",
+            "why": "White moves from h5 to h6 along the edge.",
             "auto": true
           },
           {
             "move": "h4f5",
-            "prompt": "Save the attacked knight with check and clear the h-file.",
+            "prompt": "Save the attacked knight with check and free h4 for the rook.",
             "hint": "Return from h4 to the knight’s original square.",
             "why": "The knight checks h6. Only one black piece now stands between the h1 rook and the king.",
             "auto": false
@@ -2322,8 +2322,8 @@
           {
             "move": "h2g1",
             "prompt": "Move the blocking bishop to the first rank to uncover mate.",
-            "hint": "Move the bishop on h2 diagonally down and left.",
-            "why": "The h1 rook checks and covers h6 and h8. The g8 rook cuts off g6, g7 and g8. White cannot capture or block.",
+            "hint": "Move the bishop from h2 diagonally to g1.",
+            "why": "The h1 rook checks along the h-file. The rook on g8 covers g6 and g7, and the bishop on f7 protects g8.",
             "auto": false
           }
         ],

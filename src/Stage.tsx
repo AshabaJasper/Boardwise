@@ -49,6 +49,8 @@ interface Props {
   optionSquares?: string[]
   filmStep?: number
   isLesson?: boolean
+  lessonMove?: string
+  retrySquare?: string
   onSquare?: (sq: string) => boolean
 }
 const reversedSquares = [...SQUARES].reverse()
@@ -202,7 +204,18 @@ export function Stage(props: Props) {
   // En passant lands on an empty square. Only that square is a move target.
   const passing = assist && canMove ? legal.find((m) => m.isEnPassant()) : undefined
   const capturedPawn = passing && passing.to[0] + passing.from[1]
-  const lessonLanding = props.isLesson && passing && activeArrows.includes(passing.lan) ? passing.to : ''
+  const exact = assist && canMove && props.isLesson && props.lessonMove
+  const guidingAnotherPiece = exact && selected && selected !== exact.slice(0, 2)
+  const lessonLanding = exact
+    ? exact.slice(2, 4)
+    : props.isLesson && passing && activeArrows.includes(passing.lan)
+      ? passing.to
+      : ''
+  const replayMoves = watching && last ? [last.from + last.to] : []
+  if (watching && last && (last.isKingsideCastle() || last.isQueensideCastle())) {
+    const row = last.to[1]
+    replayMoves.push(last.isKingsideCastle() ? 'h' + row + 'f' + row : 'a' + row + 'd' + row)
+  }
   function clear() {
     pick('')
     promote([])
@@ -219,7 +232,16 @@ export function Stage(props: Props) {
     togglePen(false)
     draw([])
     watch('idle')
-  }, [pos, props.title, setup, props.choiceMode, answering])
+  }, [pos, cursor, props.title, setup, props.choiceMode, props.locked, answering])
+  // Personal annotations belong to one question. Don't present them as
+  // part of the owl's next hint on the same position.
+  useLayoutEffect(() => {
+    if (props.isLesson) {
+      draw((prior) => (prior.length ? [] : prior))
+      mistake('')
+      warn('')
+    }
+  }, [props.isLesson, props.panelView])
   useLayoutEffect(() => {
     if (!pane.current) return
     pane.current.scrollTop = 0
@@ -231,7 +253,7 @@ export function Stage(props: Props) {
   useLayoutEffect(() => {
     if (assist) current.current = track
   }, [fen, key, cursor, bad, assist, props.title])
-  useEffect(() => props.onSelection?.(from), [from])
+  useLayoutEffect(() => props.onSelection?.(selected), [selected])
   const before = useRef(cursor)
   const audioPrefs =
     studyRoom || p.page === 'coach' || p.page === 'review'
@@ -310,13 +332,13 @@ export function Stage(props: Props) {
     const a = onArrows ? arrows : drawings
     ;(onArrows || draw)(a.includes(u) ? a.filter((v) => v !== u) : [...a.slice(-11), u])
   }
-  const blocked = bad && assist && !answering ? obstacle(pos, bad) : []
+  const blocked = bad && assist && !answering && !props.isLesson ? obstacle(pos, bad) : []
   const overlay = !assist
     ? []
     : watching && last
-      ? [last.lan]
+      ? replayMoves
       : [...activeArrows, ...(answering ? [] : drawings), ...blocked, preview]
-  const replayPath = watching && last ? traceLine(last.lan) : []
+  const replayPath = replayMoves.flatMap(traceLine)
   const turn = shown.turn(),
     rival = turn === 'w' ? 'b' : 'w'
   const checker = !setup && shown.isCheck() ? shown.findPiece({ type: 'k', color: shown.turn() })[0] : ''
@@ -331,13 +353,19 @@ export function Stage(props: Props) {
   )
   const danger = new Set<string>()
   for (const r of routes) {
-    if (watching || r.move === preview || drawings.includes(r.move)) continue
+    if (
+      watching ||
+      r.move === preview ||
+      drawings.includes(r.move) ||
+      (exact && r.move === exact.slice(0, 4))
+    )
+      continue
     const attack = visible[r.from]?.[0] === rival && visible[r.to]?.[0] === turn
     if (blocked.includes(r.move) || r.to === checker || mood === 'again' || (attack && mood !== 'right'))
       danger.add(r.move)
   }
   const jump =
-    assist && !routes.length && !answering && last?.piece === 'n'
+    assist && !routes.length && !answering && !props.isLesson && last?.piece === 'n'
       ? boardRoutes([last.lan], flipped, visible)[0]
       : undefined
   return (
@@ -432,11 +460,17 @@ export function Stage(props: Props) {
                     : last?.to === sq
                       ? last.from
                       : undefined
-                  const target = canMove && !frozen && !competitive && legal.find((m) => m.to === sq)
-                  const passTarget = passing?.to === sq
-                  const threat = assist && attacks && board.isAttacked(sq, rival)
+                  const target =
+                    canMove &&
+                    !guidingAnotherPiece &&
+                    !frozen &&
+                    !competitive &&
+                    legal.find((m) => m.to === sq)
+                  const passTarget =
+                    !guidingAnotherPiece && passing?.to === sq && (!exact || sq === lessonLanding)
+                  const threat = assist && attacks && shown.isAttacked(sq, rival)
                   const hint = watching
-                    ? sq === last?.from || sq === last?.to
+                    ? replayMoves.some((u) => u.slice(0, 2) === sq || u.slice(2) === sq)
                     : assist && activeHighlights.includes(sq)
                   const pin = pins?.find((x) => x.square === sq)
                   const trace = watching
@@ -444,15 +478,16 @@ export function Stage(props: Props) {
                     : assist && trail
                       ? trail.squares.indexOf(sq)
                       : -1
-                  const column = !answering && (props.guide === 'd' || props.guide === 'd7') && sq[0] === 'd'
-                  const row = !answering && (props.guide === '7' || props.guide === 'd7') && sq[1] === '7'
+                  const column =
+                    !watching && !answering && (props.guide === 'd' || props.guide === 'd7') && sq[0] === 'd'
+                  const row =
+                    !watching && !answering && (props.guide === '7' || props.guide === 'd7') && sq[1] === '7'
                   const goal =
-                    sq === lessonLanding ||
-                    (!answering &&
-                      sq === 'd7' &&
-                      (row || column || (props.guided && (from === 'd4' || hint))))
-                  const origin = last?.from === sq
-                  const destination = last?.to === sq
+                    sq === lessonLanding || (!watching && !answering && sq === 'd7' && (row || column))
+                  const showLast = !props.isLesson || watching
+                  const origin = showLast && last?.from === sq
+                  const destination = showLast && last?.to === sq
+                  const retry = assist && !watching && !answering && props.retrySquare === sq && !pin
                   const moving = source && showing !== 'before'
                   const dx = source ? (((idx(source) % 8) - (i % 8)) * 100) / 0.88 : 0
                   const dy = source ? (((idx(source) >> 3) - (i >> 3)) * 100) / 0.88 : 0
@@ -471,6 +506,7 @@ export function Stage(props: Props) {
                         (pin ? ' option ' + pin.number : '') +
                         (pin?.state === 'again' ? ' try again' : pin?.state === 'right' ? ' correct' : '') +
                         (selected === sq ? ' selected' : '') +
+                        (goal ? ' goal' : retry ? ' try again' : hint ? ' highlighted' : '') +
                         (passTarget
                           ? ' land here to capture the pawn on ' + capturedPawn + ' en passant'
                           : '') +
@@ -485,13 +521,14 @@ export function Stage(props: Props) {
                         origin ? 'last origin' : destination ? 'last destination' : '',
                         canMove && !frozen && id?.[0] === turn ? 'movable' : '',
                         hint ? 'hint' : '',
+                        retry ? 'retry-square' : '',
                         danger.size && routes.some((r) => r.to === sq && danger.has(r.move)) ? 'warning' : '',
                         pin ? 'pinned-choice' : '',
                         pin && !answering && sq === props.hoverSquare ? 'hover-choice' : '',
                         pin && id ? 'corner-choice' : '',
                         column || row ? 'axis' : '',
                         goal ? 'goal' : '',
-                        !answering && props.guide === 'R' && id === 'wr' ? 'identify' : '',
+                        !watching && !answering && props.guide === 'R' && id === 'wr' ? 'identify' : '',
                         selected === sq ? 'selected' : '',
                         checker === sq ? 'checked' : '',
                         threat ? 'threat' : '',
@@ -559,7 +596,7 @@ export function Stage(props: Props) {
                           style={{ animationDelay: Math.min(trace * (watching ? 78 : 55), 540) + 'ms' }}
                         />
                       )}
-                      {goal && (props.guided || passTarget) && !pin && !id && (
+                      {goal && !pin && !id && (
                         <span className="goal-label" aria-hidden="true">
                           {sq}
                         </span>
@@ -640,6 +677,7 @@ export function Stage(props: Props) {
             <div className="row">
               {assist &&
                 last &&
+                !answering &&
                 (p.page === 'coach' || (studyRoom && !props.inlineAsk) || p.page === 'review') && (
                   <button
                     onClick={() => {
@@ -733,6 +771,21 @@ export function Stage(props: Props) {
           {props.footer}
         </div>
         <aside className={'pane' + (qa.input ? ' with-owl' : '')} ref={pane}>
+          {watching && last && props.isLesson && (
+            <div className="stack lesson-watch" role="status">
+              <small>Last move · {last.san}</small>
+              <h2>
+                {last.color === 'w' ? 'White' : 'Black'}’s {pieceNames[last.piece]}
+              </h2>
+              {replayMoves.map((u) => (
+                <strong key={u}>
+                  {u.slice(0, 2)} → {u.slice(2)}
+                </strong>
+              ))}
+              {last.isEnPassant() && <span>The pawn on {last.to[0] + last.from[1]} comes off.</span>}
+              {last.promotion && <span>The pawn becomes a {pieceNames[last.promotion]}.</span>}
+            </div>
+          )}
           {qa.page || children}
           {assist && p.page !== 'coach' && !props.inlineAsk && !qa.input && (
             <div className="ask">

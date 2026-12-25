@@ -67,7 +67,7 @@ test('Spot the crossed square, then play the take. Attacking f6 does not permit 
   assert.equal(board.get('d5'), undefined)
   assert.equal(board.get('d6')?.color, 'w')
   assert.match(lessonFeedback(l, true), /e5.*d6.*d5.*very next move/)
-  const [before, travel, after] = lessonFilm(m, step.why)
+  const [before, travel, after] = lessonFilm(m, board)
   assert.match(before.text, /d7.*d5.*d6/)
   assert.deepEqual(travel.arrows, ['e5d6'])
   assert.deepEqual(after.focus, ['d6', 'd5'])
@@ -82,7 +82,7 @@ test('Waiting one move removes the capture even when both pawns stay where they 
   assert.match(specialCorrection(l, 0, 'd5c6')!, /works now/)
   assert(b.moves().includes('dxc6'))
   const decline = b.move('f2f3')
-  const [before, , after] = lessonFilm(decline, '')
+  const [before, , after] = lessonFilm(decline, b)
   assert.match(before.text, /d5.*c6/)
   assert.match(after.text, /f3.*c6/)
   b.move('h8h7')
@@ -104,7 +104,7 @@ test('Castling follows the path of the king and distinguishes a rook crossing an
     const l = lesson(id)
     const b = new Chess(l.fen)
     assert.equal(choice(id).square, crossing)
-    const [before, travel, after] = lessonFilm(b.move(l.steps[0].move), '')
+    const [before, travel, after] = lessonFilm(b.move(l.steps[0].move), b)
     assert.match(before.text, /haven’t moved.*safe/)
     assert.match(travel.text, /king crosses.*rook moves/)
     assert.equal(travel.arrows.length, 2)
@@ -116,13 +116,13 @@ test('Castling follows the path of the king and distinguishes a rook crossing an
 test('Promotion is immediate and the new knight attacks both the king and queen', () => {
   const queen = lesson('c03-l04')
   assert.equal(choice(queen.id).square, 'c7')
-  const [, move, result] = lessonFilm(new Chess(queen.fen).move('c7c8q'), '')
+  const [, move, result] = lessonFilm(new Chess(queen.fen).move('c7c8q'))
   assert.match(move.text, /queen.*c8.*same move/)
   assert.match(result.text, /other side moves next/)
   const fork = lesson('c03-l05')
   const b = replay(fork.fen, ['f7f8n'])
   assert.equal(choice(fork.id).square, 'd7')
-  const effect = lessonFilm(b.history({ verbose: true })[0], '')[2]
+  const effect = lessonFilm(b.history({ verbose: true })[0], b)[2]
   assert.match(effect.title, /knight fork/)
   for (const square of ['h7', 'd7'] as const) {
     assert(b.attackers(square, 'w').includes('f8'))

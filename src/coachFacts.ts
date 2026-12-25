@@ -1,7 +1,37 @@
 import { Chess, SQUARES, type Square, type Color, type Move, type PieceSymbol } from 'chess.js'
 import { illegal } from '../tutor.js'
+import { traceLine } from './trails'
 
 export type Tip = { title: string; text: string; arrows?: string[]; highlights?: string[] }
+export type Clues = Pick<Tip, 'arrows' | 'highlights'>
+
+// An arrow is a pair of squares, never a promotion suffix. Castling moves two pieces.
+export function moveClues(m: Move) {
+  const arrows = [m.from + m.to]
+  if (m.isKingsideCastle() || m.isQueensideCastle()) {
+    const [from, to] = m.isKingsideCastle() ? ['h', 'f'] : ['a', 'd']
+    arrows.push(from + m.from[1] + to + m.to[1])
+  }
+  return { arrows, highlights: arrows.map((a) => a.slice(2)) }
+}
+
+export function coachTrace({ arrows, highlights }: Clues) {
+  return arrows?.length ? [...new Set(arrows.flatMap(traceLine))] : highlights || []
+}
+
+// Only call with legal captures. An en passant target in a FEN can be pinned.
+export const passedPawn = (m: Move) => m.to[0] + m.from[1]
+export function passingCapture(options: Move[]): Tip {
+  const { color, to } = options[0]
+  const from = options.map((m) => m.from).join(' or ')
+  return {
+    title: 'En passant',
+    text: `${side(opposite(color))}’s pawn crossed ${to} and stopped on ${passedPawn(options[0])}. This turn only, move diagonally from ${from} to the empty square ${to} to capture it.`,
+    arrows: options.map((m) => m.lan),
+    highlights: [to],
+  }
+}
+
 type Topic = 'changed' | 'threat' | 'loose' | 'simple' | 'hint' | 'illegal'
 const names = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
 const value = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }
@@ -90,7 +120,7 @@ function describe(m: Move): string {
       '.'
     )
   }
-  const capturedOn = m.isEnPassant() ? m.to[0] + m.from[1] : m.to
+  const capturedOn = m.isEnPassant() ? passedPawn(m) : m.to
   return (
     side(m.color) +
     ' moved the ' +
@@ -107,7 +137,8 @@ function describe(m: Move): string {
 
 function changed(b: Chess, m: Move, simple: boolean): Tip {
   const text = describe(m)
-  const result: Tip = { title: 'Last move', text, arrows: [m.from + m.to], highlights: [m.to] }
+  const result = { title: 'Last move', text, ...moveClues(m) }
+  if (m.isEnPassant()) result.highlights.push(passedPawn(m))
   if (b.isCheck()) {
     const king = kingOf(b, b.turn()),
       attacks = b.attackers(king, m.color)
@@ -116,7 +147,8 @@ function changed(b: Chess, m: Move, simple: boolean): Tip {
       (attacks.length > 1
         ? 'Two pieces now attack the king on ' + king + '.'
         : 'The ' + label(b, attacks[0]) + ' now checks the king on ' + king + '.')
-    result.arrows = attacks.map((s) => s + king)
+    result.arrows.push(...attacks.map((s) => s + king))
+    result.highlights.push(king)
     return result
   }
   if (simple) {
@@ -135,13 +167,14 @@ function changed(b: Chess, m: Move, simple: boolean): Tip {
       .find((s) => s === m.to || !before.attackers(p.square, m.color).includes(s))
     if (!attack) continue
     result.text += ' The ' + label(b, attack) + ' now attacks the ' + names[p.type] + ' on ' + p.square + '.'
-    result.arrows = [attack + p.square]
+    result.arrows.push(attack + p.square)
+    result.highlights.push(p.square)
     return result
   }
   if (m.piece === 'p' && !m.promotion) {
     const attacked = SQUARES.filter((s) => b.attackers(s, m.color).includes(m.to))
     if (attacked.length) result.text += ' That pawn now attacks ' + attacked.join(' and ') + '.'
-    result.highlights = [m.to, ...attacked]
+    result.highlights.push(...attacked)
   } else if (!m.captured && !m.promotion) result.text += ' ' + side(b.turn()) + ' moves next.'
   return result
 }
@@ -211,7 +244,7 @@ function pressure(b: Chess, loose: boolean): Tip {
         king +
         '. The king cannot step there.',
       arrows: [source + near],
-      highlights: [king],
+      highlights: [king, near],
     }
   }
   return {
@@ -247,9 +280,13 @@ function attemptFact(b: Chess, attempt?: string): Tip {
     dest = b.get(to),
     us = b.turn(),
     them = opposite(us)
-  const moves = b.moves({ verbose: true, square: from }).filter((m) => m.to === to)
+  const available = b.moves({ verbose: true, square: from })
+  const passing = available.find((m) => m.isEnPassant() && passedPawn(m) === to)
+  if (passing) return passingCapture([passing])
+  const moves = available.filter((m) => m.to === to)
   if (moves.length) {
-    if (!moves.some((m) => m.lan === u)) {
+    const legal = moves.find((m) => m.lan === u)
+    if (!legal) {
       return {
         title: 'Finish the move',
         text: moves[0].promotion
@@ -266,7 +303,7 @@ function attemptFact(b: Chess, attempt?: string): Tip {
         ' can go to ' +
         to +
         '. A lesson may ask for a different idea. Check its goal and try again.',
-      arrows: [from + to],
+      ...moveClues(legal),
     }
   }
   const tip: Tip = {
@@ -274,10 +311,10 @@ function attemptFact(b: Chess, attempt?: string): Tip {
     text: illegal(b.fen({ forceEnpassantSquare: true }), from, to),
     highlights: [from, to],
   }
-  if (!piece || piece.color !== us || from === to || dest?.color === us) return tip
+  if (!piece || piece.color !== us || from === to) return tip
   const dx = to.charCodeAt(0) - from.charCodeAt(0),
     dy = +to[1] - +from[1]
-  if (piece.type === 'r' && dx && dy) {
+  if (piece.type === 'r' && dx && dy && dest?.color !== us) {
     tip.text =
       'Your rook on ' +
       from +
@@ -287,12 +324,24 @@ function attemptFact(b: Chess, attempt?: string): Tip {
     return tip
   }
   if (piece.type === 'k' && Math.abs(dx) === 2 && !dy) {
-    if (b.isCheck()) return check(b, 'illegal')
+    if (tip.text.includes('out of check')) return check(b, 'illegal')
+    if (tip.text.includes('blocks castling')) {
+      const rook = (dx > 0 ? 'h' : 'a') + from[1]
+      const block = traceLine(from + rook)
+        .slice(1, -1)
+        .find((s) => b.get(s as Square))
+      if (block) tip.highlights = [from, block]
+      return tip
+    }
     const transit = (dx > 0 ? 'f' : 'd') + from[1]
     const danger = [transit as Square, to].find((s) => b.isAttacked(s, them))
-    if (danger && tip.text.includes('attacks')) tip.arrows = [b.attackers(danger, them)[0] + danger]
+    if (danger && tip.text.includes('attacks')) {
+      tip.arrows = [b.attackers(danger, them)[0] + danger]
+      tip.highlights = [from, danger]
+    }
     return tip
   }
+  if (dest?.color === us) return tip
   if (['r', 'b', 'q', 'p'].includes(piece.type) && (!dx || !dy || Math.abs(dx) === Math.abs(dy))) {
     for (let i = 1; i < Math.max(Math.abs(dx), Math.abs(dy)); i++) {
       const sq = (String.fromCharCode(from.charCodeAt(0) + i * Math.sign(dx)) +
@@ -324,6 +373,15 @@ export function coachFact(b: Chess, topic: Topic, attempt?: string): Tip {
   const recent = history.at(-1)
   const last = recent && recent.san !== '--' && b.get(recent.to) ? recent : undefined
   const terminal = ending(b, history)
+  if (terminal && topic === 'changed' && last) {
+    const move = moveClues(last)
+    return {
+      ...terminal,
+      text: describe(last) + ' ' + terminal.text,
+      arrows: [...move.arrows, ...(terminal.arrows || [])],
+      highlights: [...move.highlights, ...(terminal.highlights || [])],
+    }
+  }
   if (terminal) return terminal
   if (topic === 'illegal') return attemptFact(b, attempt)
   const position = b.fen().split(' ').slice(0, 2).join(' ')
@@ -356,7 +414,7 @@ export function coachFact(b: Chess, topic: Topic, attempt?: string): Tip {
         travel +
         'Black’s king on g8 is not in check, but it cannot step onto row 7. The rook attacks that whole row.',
       arrows: ['d7a7', 'd7h7'],
-      highlights: ['d7', 'g8'],
+      highlights: last?.lan === 'd4d7' ? ['d4', 'd7', 'g8'] : ['d7', 'g8'],
     }
   }
   if (topic === 'changed' && last) return changed(b, last, false)

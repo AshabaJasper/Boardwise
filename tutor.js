@@ -245,5 +245,5 @@ export function illegal(fen, from, to) {
   if (danger && type === 'k') return 'The ' + describe(b, danger) + ' covers ' + to + '. A king cannot move into check.';
   if (danger && checked) return 'Your king would still be in check from the ' + describe(b, danger) + '. Answer the check first.';
   if (danger) return 'Moving the ' + name[type] + ' exposes your king to the ' + describe(b, danger) + '. Keep that line blocked.';
-  return 'Try a highlighted destination for the ' + name[type] + '.';
+  return 'Select the ' + name[type] + ' again to see where it can move.';
 }

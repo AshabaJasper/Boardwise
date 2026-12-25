@@ -11,7 +11,7 @@ import './lesson-studio.css'
 import { PlayCircle, BookOpen, CheckCircle2, Zap, CornerDownLeft } from 'lucide-react'
 import { Owl, Verdict, useDigits, TutorAudio, type Mood } from './Feedback'
 import { lessonFeedback } from './lessonFeedback'
-import { traceLine } from './trails'
+import { answerDiagram, diagram, moveDiagram, resultDiagram, references, type Diagram } from './lessonCues'
 import { X, MessageCircle } from 'lucide-react'
 import { recall } from './recall'
 import { useEffect, useState, useMemo } from 'react'
@@ -28,7 +28,7 @@ import {
 import { explain } from '../tutor.js'
 import { Stage } from './Stage'
 import { useDesk } from './desk'
-import { chapters, lessons, replay, aid, accepted, obstacle, record, canEarn, type Attempt } from './academy'
+import { chapters, lessons, replay, aid, accepted, record, canEarn, type Attempt } from './academy'
 import { Puzzles, Lab, Study } from './Practice'
 import { RookGuide, PiecePattern, type Part } from './FirstMove'
 import Language from './Language'
@@ -73,18 +73,6 @@ export function Hints({ level, hint }: { level: number; hint: (n: number) => voi
 
 type Warmup = NonNullable<ReturnType<typeof teachPlan>['choices']>
 type Option = Warmup['options'][number]
-
-function Idea({ label, children }: { label: string; children: string }) {
-  return (
-    <details className="lesson-idea">
-      <summary>
-        <BookOpen size={16} />
-        {label}
-      </summary>
-      <p>{children}</p>
-    </details>
-  )
-}
 
 function Spot({
   diagram,
@@ -205,7 +193,8 @@ function Learn() {
     cursor = t.cursor ?? i,
     step = l.steps[i],
     complete = !step
-  const current = replay(l.fen, moves),
+  const lineKey = moves.join(' ')
+  const current = useMemo(() => replay(l.fen, moves), [l, lineKey]),
     pos = current.fen()
   const atHead = cursor === i,
     next = nextLesson(p, l)
@@ -219,12 +208,21 @@ function Learn() {
   const [clue, clueOn] = useState(false)
   const [hover, over] = useState('')
   const [frame, film] = useState(-1)
-  const [reading, read] = useState<{ text: string; meaning: string }>()
+  const [reading, read] = useState<import('./Language').Part>()
+  const [detail, showDetail] = useState<'answer' | 'prior' | 'idea'>()
   const [pulse, animate] = useState(0)
   const refresh = () => animate((n) => n + 1)
-  const plan = useMemo(() => teachPlan(l, moves), [l, moves.join(' ')])
-  const last = current.history({ verbose: true }).at(-1)
-  const frames = last ? lessonFilm(last, plan.after) : []
+  const plan = useMemo(() => teachPlan(l, moves), [l, lineKey])
+  const last = useMemo(() => current.history({ verbose: true }).at(-1), [current])
+  const showingFilm = frame >= 0
+  const frames = useMemo(
+    () => (last && showingFilm ? lessonFilm(last, current) : []),
+    [last, current, showingFilm],
+  )
+  const history = useMemo(
+    () => (atHead ? undefined : teachPlan(l, moves.slice(0, cursor))),
+    [atHead, l, cursor, lineKey],
+  )
   const scene = frames[frame]
   const quiz = l.quiz || recall[l.id]
   const [question, correct, other] = quiz || []
@@ -239,10 +237,12 @@ function Learn() {
     !course && atHead && !i && !scene,
     !p.prefs.moveFirst && !t.spot && !t.skipped && !t.feedback && !t.hint,
   )
-  const inLesson = atHead && !course && !scene && !lead.active && !practiceOpen
+  const inLesson = atHead && !course && !scene && !lead.active && !practiceOpen && !detail
+  const decoding = !!(reading || part)
   const spotting = !!(
     inLesson &&
     q &&
+    !decoding &&
     (step?.auto || !(p.prefs.moveFirst || l.test)) &&
     !selected &&
     !chosen?.correct &&
@@ -261,7 +261,7 @@ function Learn() {
     over('')
     advance(move.lan, true)
   }
-  const checking = inLesson && complete && !!quiz && !solvedQuiz
+  const checking = inLesson && !decoding && complete && !!quiz && !solvedQuiz
   const chooseQuiz = (v: string) => {
     save({ quizAnswer: v })
     cue(v === correct ? 'complete' : 'retry', p.prefs)
@@ -283,7 +283,7 @@ function Learn() {
   }
   useDigits(spotting ? 3 : tappable ? quickMoves.length : checking ? 2 : 0, digit)
   useEffect(() => {
-    if (!inLesson || !(solvedQuiz || (step?.auto && chosen?.correct))) return
+    if (!inLesson || decoding || !(solvedQuiz || (step?.auto && chosen?.correct))) return
     const key = (e: KeyboardEvent) => {
       if (
         e.key !== 'Enter' ||
@@ -312,6 +312,7 @@ function Learn() {
     set({ train: { ...p.train, learn: { ...t, id: l.id, ...v } }, ...extra })
   function open(id: string, practice = false, restart = false) {
     show(false)
+    showDetail(undefined)
     setPractice(false)
     film(-1)
     select('')
@@ -325,7 +326,7 @@ function Learn() {
   function mark(outcome: Attempt['outcome']) {
     return [...p.attempts, record(p.attempts, 'lesson', l.id, [chapter.name], outcome)]
   }
-  function miss(u: string, feedback: string, illegal = false) {
+  function miss(u: string, feedback: string) {
     cue('retry', p.prefs)
     clueOn(false)
     over('')
@@ -337,7 +338,7 @@ function Learn() {
         feedback,
         missed: true,
         attempt: u,
-        lines: illegal ? obstacle(pos, u) : [],
+        lines: [],
       },
       extra,
     )
@@ -352,11 +353,11 @@ function Learn() {
       miss(
         u,
         specialCorrection(l, i, u) ||
-          (quick
+          (quick || step.move.length === 5 || u.slice(2, 4) === step.move.slice(2, 4)
             ? quickReason(pos, u, step)
             : first
               ? u.startsWith('d4')
-                ? 'Your rook can go there. This time, follow the arrow to the gold square.'
+                ? 'Your rook can go there. Select it again to see the route to d7.'
                 : 'That’s the king. Try the castle-shaped rook.'
               : (b.isCheckmate()
                   ? 'You found mate! This exercise follows a different plan. '
@@ -443,9 +444,10 @@ function Learn() {
   useEffect(() => {
     setPart('')
     read(undefined)
+    showDetail(undefined)
     over('')
     clueOn(false)
-  }, [l.id, course, i, cursor])
+  }, [l.id, course, lineKey, cursor])
   useEffect(() => {
     if (selected) {
       setPart('')
@@ -469,7 +471,9 @@ function Learn() {
   const readMove =
     cursor > 0 && (!first || !atHead) ? (
       <Language
+        key={l.id + '-' + cursor}
         lessonId={l.id}
+        repeated={(atHead ? current : replay(l.fen, moves.slice(0, cursor))).isThreefoldRepetition()}
         fen={replay(l.fen, moves.slice(0, cursor - 1)).fen()}
         move={moves[cursor - 1]}
         onPart={(pt) => {
@@ -479,12 +483,6 @@ function Learn() {
         }}
       />
     ) : null
-  const intro =
-    l.id === 'c01-l04' && last?.lan === 'c7c6'
-      ? 'The king is safe again. Follow the diagonal from your queen to the king.'
-      : !i || !plan.after
-        ? plan.idea
-        : plan.after
   const selectVerb = phone ? 'Tap' : 'Click'
   const task = first ? selectVerb + (picked ? ' the gold square.' : ' the white rook.') : plan.task
   const pass = choices.find((m) => m.lan === step.move && m.isEnPassant())
@@ -533,89 +531,44 @@ function Learn() {
           state: o === chosen ? ('again' as const) : undefined,
         }))
       : undefined
-  const lastPath = last?.lan || ''
-  let focus: string[] = [],
-    arrows: string[] = [],
-    path: string[] = [],
-    tone: Mood = mood
-  if (scene) {
-    focus = scene.focus
-    arrows = scene.arrows
-    path = scene.path
-    tone = frame === 2 ? 'right' : 'ready'
-  } else if (inLesson && !part) {
-    if (reading && last) {
-      const symbol = reading.text
-      const target = reading.meaning.includes('start') ? last.from : last.to
-      focus = [target]
-      if (/^[a-h]$/.test(symbol)) path = Array.from('12345678', (r) => symbol + r)
-      else if (/^[1-8]$/.test(symbol)) path = Array.from('abcdefgh', (f) => f + symbol)
-      else if (symbol === 'x') {
-        arrows = [lastPath]
-        path = traceLine(lastPath)
-        focus = [last.isEnPassant() ? last.to[0] + last.from[1] : last.to]
-      } else if (symbol === '+' || symbol === '#') {
-        arrows = plan.afterArrows.slice(1)
-        path = arrows.flatMap(traceLine)
-      } else path = focus
-      tone = 'ready'
-    } else if (complete) {
-      arrows = plan.afterArrows
-      path = traceLine(lastPath)
-      focus = plan.afterFocus.slice(1)
-      if (!solvedQuiz) tone = 'ready'
-    } else if (takingPass) {
-      arrows = [pass.lan]
-      path = [pass.from, pass.to]
-      tone = 'ready'
-    } else if (failed && pass) {
-      // A sideways retry arrow would point straight at the wrong square.
-      focus = [pass.from]
-      tone = 'ready'
-    } else if (failed) {
-      arrows = t.lines?.length ? t.lines : [t.attempt]
-      path = arrows.flatMap(traceLine)
-      focus = [t.attempt?.slice(2, 4)]
-    } else if (spotting && missed && chosen) {
-      focus = [chosen.square]
-      path = focus
-      const origin = isReply
-        ? step.move.slice(0, 2)
-        : q?.prompt.match(/on ([a-h][1-8])/i)?.[1] ||
-          (chapter === chapters[0] && !l.test ? step.move.slice(0, 2) : '')
-      if (origin && origin !== chosen.square) {
-        arrows = [origin + chosen.square]
-        path = traceLine(arrows[0])
-      }
-    } else if (guided && showArrow) {
-      arrows = ['d4d7']
-      path = traceLine('d4d7')
-      focus = ['d4', 'd7']
-      tone = 'ready'
-    } else if (h?.words) {
-      arrows = h.arrows
-      focus = h.highlights
-      path = arrows.length ? arrows.flatMap(traceLine) : focus
-      tone = 'ready'
-    } else if (tappable) {
-      focus = [step.move.slice(0, 2)]
-      tone = 'ready'
-    } else if (answered && chosen) {
-      const start = isReply
-        ? step.move.slice(0, 2)
-        : q?.prompt.match(/on ([a-h][1-8])/i)?.[1] ||
-          (chapter === chapters[0] && !l.test ? step.move.slice(0, 2) : '')
-      focus = [chosen.square]
-      if (start && start !== chosen.square) {
-        arrows = [start + chosen.square]
-        path = traceLine(arrows[0])
-      } else path = focus
-    } else if (!selected) {
-      arrows = spotting && chapter !== chapters[0] ? plan.arrows : []
-      focus = l.test && !current.isCheck() ? [] : plan.focus
-      path = arrows.length ? arrows.flatMap(traceLine) : focus
-    }
+  const start = step?.move.slice(0, 2)
+  const namedGoal = !!step && plan.taskFocus.includes(step.move.slice(2, 4))
+  const wrongPiece = !!(selected && selected !== start && (pass || t.hint >= 2 || namedGoal))
+  const detailTitle = answered ? 'Why that square?' : last ? 'What changed?' : 'How it works'
+  const openDetail = () => {
+    showDetail(answered ? 'answer' : last ? 'prior' : 'idea')
+    over('')
+    refresh()
   }
+  function illustration(): Diagram {
+    if (scene) return scene
+    if (reading) return reading
+    if (part) return diagram()
+    if (history) return resultDiagram(history)
+    if (detail === 'prior') return resultDiagram(plan)
+    if (complete) return resultDiagram(plan, response || question)
+    if (detail === 'idea') return diagram(plan.focus)
+    if (q && (detail === 'answer' || (isReply && answered))) return answerDiagram(q)
+    if (spotting && q) return diagram(clue ? [...q.focus, ...references(q.hint)] : q.focus)
+    if (!inLesson || isReply) return diagram()
+    // The move question has replaced Spot. Never carry its answer, or a
+    // hypothetical line from an incorrect attempt, into the new position.
+    if (showArrow || takingPass || t.hint >= 3) return moveDiagram(step.move)
+    if (wrongPiece) return diagram([start])
+    if (h?.words) return diagram(h.highlights.length ? h.highlights : l.test ? [] : [start])
+    if (tappable)
+      return diagram([start, ...plan.taskFocus.filter((s) => !quickMoves.some((m) => m.to === s))])
+    if (pass || guided) return diagram([start])
+    if (selected && selected !== start) return diagram()
+    if (namedGoal) return moveDiagram(step.move)
+    return diagram(plan.taskFocus, plan.arrows)
+  }
+  const { focus, arrows, path, move } = illustration()
+  const tone = (
+    scene ? frame === 2 : (complete && solvedQuiz) || (isReply && answered) || detail === 'answer'
+  )
+    ? 'right'
+    : 'ready'
   const showStep = () => {
     cue('step', p.prefs)
     clueOn(false)
@@ -672,7 +625,19 @@ function Learn() {
       flip={l.fen.split(' ')[1] === 'b'}
       isLesson
       filmStep={frame}
-      locked={!!scene || course || isReply || !atHead || complete}
+      locked={!!scene || !!detail || !!reading || course || isReply || !atHead || complete}
+      lessonMove={move}
+      retrySquare={
+        failed &&
+        t.attempt?.slice(2, 4) !== step?.move.slice(2, 4) &&
+        !move &&
+        !decoding &&
+        !scene &&
+        inLesson &&
+        !t.hint
+          ? t.attempt?.slice(2, 4)
+          : undefined
+      }
       hideMoves={!!scene || course}
       onMove={advance}
       onCursor={(j) => save({ cursor: j })}
@@ -680,9 +645,8 @@ function Learn() {
         miss(
           u,
           first && u[0] !== u[2] && u[1] !== u[3] && u.startsWith('d4')
-            ? 'A rook can’t move diagonally. ' + selectVerb + ' the rook again and follow the straight arrow.'
+            ? 'A rook can’t move diagonally. ' + selectVerb + ' the rook again to see the straight arrow.'
             : specialCorrection(l, i, u) || reason,
-          true,
         )
       }
       inlineAsk={course || !!scene}
@@ -694,6 +658,7 @@ function Learn() {
       guide={first && inLesson ? part : ''}
       onSelection={select}
       onSquare={(s) => {
+        if (!inLesson || reading) return false
         if (tappable) {
           const n = quickMoves.findIndex((m) => m.to === s)
           if (n >= 0) {
@@ -717,7 +682,9 @@ function Learn() {
       onHoverSquare={over}
       hoverSquare={hover}
       pins={pins}
-      panelView={[course, frame, spotting, t.spot, t.quizAnswer, t.hint, t.feedback].join('-')}
+      panelView={[course, frame, detail, decoding, spotting, t.spot, t.quizAnswer, t.hint, t.feedback].join(
+        '-',
+      )}
       arrows={arrows}
       highlights={focus}
       trail={{ squares: path, mood: tone, id: i + '-' + pulse + '-' + Number(spotting) + '-' + selected }}
@@ -740,15 +707,30 @@ function Learn() {
             <h2>Look back</h2>
             <TutorAudio />
           </div>
-          <p>{cursor === 0 ? l.intro : l.steps[cursor - 1].why}</p>
+          {!reading && <p>{cursor === 0 ? l.intro : history?.after}</p>}
           {readMove}
           <button className="primary" onClick={() => save({ cursor: i })}>
             Return to lesson
           </button>
           <button onClick={() => review(l.fen, moves, cursor)}>Explore here</button>
         </div>
+      ) : detail ? (
+        <div className="stack bw-lesson owl-lesson lesson-focus">
+          <div className="owl-heading">
+            <Owl mood={detail === 'answer' ? 'right' : 'ready'} />
+            <h2>{detailTitle}</h2>
+          </div>
+          <p>{detail === 'answer' ? chosen?.why : detail === 'prior' ? plan.after : plan.idea}</p>
+          <button className="primary" onClick={() => showDetail(undefined)}>
+            Back to lesson <ArrowRight />
+          </button>
+        </div>
       ) : (
-        <div className={'stack bw-lesson owl-lesson' + (scene ? '' : ' lesson-focus')} key={l.id + '-' + i}>
+        <div
+          data-decoding={decoding || undefined}
+          className={'stack bw-lesson owl-lesson' + (scene ? '' : ' lesson-focus')}
+          key={l.id + '-' + i}
+        >
           <div className="owl-heading">
             <Owl mood={mood} />
             {scene ? (
@@ -920,7 +902,7 @@ function Learn() {
                 </>
               ) : (
                 <>
-                  {!spotting && (
+                  {!spotting && !decoding && (
                     <>
                       {tappable ? (
                         <section className="challenge lesson-check quick-play">
@@ -951,7 +933,11 @@ function Learn() {
                       ) : (
                         <div className={'move-task ' + (guided ? 'rook-task' : '')}>
                           <div>
-                            {pass ? (
+                            {wrongPiece ? (
+                              <h3>
+                                {selectVerb} the piece on {start} first.
+                              </h3>
+                            ) : pass ? (
                               <div aria-live="polite">
                                 <h3>
                                   {selectVerb}{' '}
@@ -969,7 +955,7 @@ function Learn() {
                             {guided ? (
                               <p>
                                 {picked
-                                  ? 'Slide straight up the d column.'
+                                  ? 'Follow column d from row 4 to row 7.'
                                   : 'It’s the white piece that looks like a castle.'}
                               </p>
                             ) : l.id === 'bw-board-test' && !failed && !t.hint ? (
@@ -1017,11 +1003,11 @@ function Learn() {
                 <div className="lesson-context">
                   {lead.replay}
                   {explainButton}
-                  {answered && chosen ? (
-                    <Idea label="Why that square?">{chosen.why}</Idea>
-                  ) : !l.test && !failed && !t.hint && !selected ? (
-                    <Idea label={i > 0 ? 'What changed?' : 'How it works'}>{intro}</Idea>
-                  ) : null}
+                  {((answered && chosen) || (!l.test && !failed && !t.hint && !selected)) && !decoding && (
+                    <button className="film-link" onClick={openDetail}>
+                      <BookOpen /> {detailTitle}
+                    </button>
+                  )}
                 </div>
               )}
               {first && (
@@ -1032,7 +1018,7 @@ function Learn() {
               {i > 0 && readMove}
             </>
           )}
-          {!scene && (
+          {!scene && !decoding && (
             <button
               type="button"
               aria-label="Practise this position"

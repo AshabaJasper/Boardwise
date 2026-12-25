@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Chess } from 'chess.js'
-import { coachFact, type Tip } from '../src/coachFacts'
+import { Chess, type Square } from 'chess.js'
+import { coachFact, coachTrace, type Tip } from '../src/coachFacts'
 import { lessons, puzzles } from '../src/academy'
 
 const rook = '6k1/8/8/8/3R4/8/8/6K1 w - - 0 1'
@@ -28,6 +28,10 @@ test('Beginner rook lesson describes the exact move and cut without giving away 
   assert.match(changed.text, /king on g8 is not in check/)
   assert.match(changed.text, /cannot step onto row 7/)
   assert.deepEqual(changed.arrows, ['d7a7', 'd7h7'])
+  assert.deepEqual(
+    coachTrace(changed).sort(),
+    Array.from('abcdefgh', (file) => file + '7'),
+  )
   for (const q of topics) assert.doesNotMatch(JSON.stringify(coachFact(b, q)), /f8|h8/)
   assert.doesNotMatch(coachFact(new Chess(b.fen()), 'changed').text, /d4/)
   assert.match(coachFact(b, 'illegal', 'g8f7').text, /rook on d7/)
@@ -47,8 +51,14 @@ test('Explains actual pieces blocking a route, exposed king, en passant, promoti
   assert.deepEqual(coachFact(ep, 'illegal', 'f5g6').arrows, ['h5e5'])
   const castle = new Chess('1k3r2/8/8/8/8/8/8/R3K2R w KQ - 0 1')
   assert.deepEqual(coachFact(castle, 'illegal', 'e1g1').arrows, ['f8f1'])
+  assert.deepEqual(coachFact(castle, 'illegal', 'e1g1').highlights, ['e1', 'f1'])
+  assert.deepEqual(coachFact(start, 'illegal', 'e1g1').highlights, ['e1', 'f1'])
   castle.move('O-O-O')
   assert.match(coachFact(castle, 'changed').text, /king went to c1.*rook went to d1/)
+  assert.deepEqual(coachFact(castle, 'changed').arrows?.slice(0, 2), ['e1c1', 'a1d1'])
+  const passing = new Chess('7k/8/8/3pP3/8/8/8/6K1 w - d6 0 2')
+  assert.deepEqual(coachFact(passing, 'illegal', 'e5d5').arrows, ['e5d6'])
+  assert.deepEqual(coachFact(passing, 'illegal', 'e5d5').highlights, ['d6'])
   const promote = new Chess('8/1P5k/8/8/8/8/1K6/2r5 w - - 0 1')
   assert.match(coachFact(promote, 'illegal', 'b7b8').text, /queen, rook, bishop or knight/)
   assert.match(coachFact(promote, 'illegal', 'b7b8n').title, /legal/)
@@ -81,11 +91,30 @@ test('Opening, hanging piece, geometric defence, double check and forced endings
 test('Coaching never changes the board or move history across the course and sample puzzle positions', () => {
   for (const l of lessons) {
     const b = new Chess(l.fen)
-    for (const s of l.steps) {
-      b.move(s.move)
+    for (const s of [undefined, ...l.steps]) {
+      const move = s && b.move(s.move)
       const fen = b.fen(),
         history = b.history()
-      for (const topic of topics) sensible(coachFact(b, topic))
+      for (const topic of topics) {
+        const answer = coachFact(b, topic)
+        sensible(answer)
+        const trace = coachTrace(answer)
+        const context = l.title + ' ' + (move?.san || 'start') + ' ' + topic
+        for (const square of answer.text.match(/\b[a-h][1-8]\b/g) || []) {
+          assert(trace.includes(square) || answer.highlights?.includes(square), context + ' ' + square)
+        }
+        for (const arrow of answer.arrows || []) {
+          const from = arrow.slice(0, 2) as Square
+          const to = arrow.slice(2) as Square
+          assert(trace.includes(from) && trace.includes(to), context + ' ' + arrow)
+          // Coach arrows describe a real move just played or an actual attack/guard.
+          const rook = move?.isKingsideCastle() ? 'hf' : move?.isQueensideCastle() ? 'ad' : ''
+          const castle = rook && move && arrow === rook[0] + move.from[1] + rook[1] + move.from[1]
+          if (castle || (move && arrow === move.from + move.to)) continue
+          const piece = b.get(from)
+          assert(piece && b.attackers(to, piece.color).includes(from), context + ' ' + arrow)
+        }
+      }
       assert.equal(b.fen(), fen)
       assert.deepEqual(b.history(), history)
     }

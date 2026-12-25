@@ -2,16 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowUp, ArrowUpRight, Lightbulb, RotateCcw, X } from 'lucide-react'
 import { replay, pieceNames } from './academy'
 import { askChess } from './askChess'
-import { coachFact, type Tip } from './coachFacts'
+import { coachFact, coachTrace, moveClues, type Tip } from './coachFacts'
 import { useDesk, search, type Position } from './desk'
-import { decodeMove } from './Language'
-import { challenge } from './coachChallenge'
+import { decodeMove, type Part } from './Language'
+import { challenge, challengeClues } from './coachChallenge'
 import { Owl, TutorAudio, useDigits, Verdict, type Mood } from './Feedback'
 import { cue } from './sound'
-import { traceLine } from './trails'
 
-type Point = { text: string; meaning: string }
-type Answer = Tip & { q: string; parts?: Point[]; special?: string; pending?: boolean }
+type Answer = Tip & { q: string; parts?: Part[]; special?: string; pending?: boolean }
 export function useInlineOwl(
   track: Position,
   enabled: boolean,
@@ -23,7 +21,7 @@ export function useInlineOwl(
   const [draft, write] = useState('')
   const [value, set] = useState<Answer>()
   const [answerIndex, mark] = useState(-1)
-  const [token, pick] = useState<Point>()
+  const [token, pick] = useState<Part>()
   const [rerun, pulse] = useState(0)
   const [show, expand] = useState(false)
   const searchRef = useRef<AbortController | null>(null)
@@ -44,7 +42,6 @@ export function useInlineOwl(
   const answer = enabled ? value : undefined
   const last = track.moves.at(-1)
   const board = answer ? replay(track.fen, track.moves) : null
-  const recent = board?.history({ verbose: true }).at(-1)
   const quiz =
     board && answer?.special === 'challenge'
       ? challenge(board, ['puzzles', 'study', 'lab'].includes(p.page))
@@ -127,8 +124,7 @@ export function useInlineOwl(
             next.to +
             '. ' +
             insight.text,
-          arrows: [r.best],
-          highlights: [next.to],
+          ...moveClues(next),
         })
       } catch {
         if (!ctl.signal.aborted)
@@ -140,35 +136,10 @@ export function useInlineOwl(
       respond(q, { ...a, parts, special: 'action' in a ? String(a.action) : undefined })
     }
   }
-  let arrows = answer?.arrows || [],
-    focus = answer?.highlights || [],
-    path = arrows.length ? traceLine(arrows[0]) : focus
-  if (token && recent && board) {
-    const t = token.text
-    const dest = token.meaning.includes('start') ? recent.from : recent.to
-    arrows = []
-    focus = [dest]
-    path = [dest]
-    if (/^[a-h]$/.test(t)) path = Array.from('12345678', (rank) => t + rank)
-    else if (/^[1-8]$/.test(t)) path = Array.from('abcdefgh', (file) => file + t)
-    else if (t === '+' || t === '#') {
-      const king = board.findPiece({ type: 'k', color: board.turn() })[0]
-      focus = [king]
-      arrows = board.attackers(king, recent.color).map((s) => s + king)
-      path = arrows.flatMap(traceLine)
-    } else if (t === 'x' || t.startsWith('O-')) {
-      focus = [recent.isEnPassant() ? recent.to[0] + recent.from[1] : recent.to]
-      arrows = [recent.lan]
-      path = traceLine(recent.lan)
-    }
-  }
-  if (selected && quiz && board) {
-    const u = quiz.from ? quiz.from + selected.square : ''
-    const fact = u && !selected.correct ? coachFact(board, 'illegal', u) : undefined
-    arrows = selected.correct && u ? [u] : fact?.arrows || []
-    focus = fact?.highlights || [selected.square]
-    path = arrows.length ? traceLine(arrows[0]) : focus
-  }
+  const clues = quiz && board ? challengeClues(board, quiz, selected) : answer || {}
+  const arrows = token?.arrows ?? clues.arrows ?? []
+  const focus = token?.focus ?? clues.highlights ?? []
+  const path = token?.path ?? coachTrace(clues)
   const overlay = answer
     ? { arrows, highlights: focus, trail: { squares: path, id: traceKey, mood: tone } }
     : undefined

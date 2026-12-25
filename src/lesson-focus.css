@@ -2,6 +2,10 @@
 .pane.with-owl .owl-lesson.lesson-focus {
   gap: clamp(9px, 1.45vh, 18px);
 }
+.lesson-focus[data-decoding] > :not(.rook-guide, details, .lesson-tools, .reply-row),
+.lesson-focus[data-decoding] > .lesson-tools > :not(details, [aria-label='Ask about this position']) {
+  display: none;
+}
 .lesson-focus .owl-heading .owl {
   width: clamp(48px, 7.5vh, 74px);
 }
@@ -83,26 +87,6 @@
   flex-wrap: wrap;
   gap: 0.25em 1.1em;
   align-items: center;
-}
-.lesson-context .lesson-idea[open] {
-  flex-basis: 100%;
-}
-.lesson-context .lesson-idea summary {
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  min-height: 2.2em;
-  color: var(--green);
-  font-size: 0.91em;
-  font-weight: 650;
-}
-.lesson-context summary::-webkit-details-marker {
-  display: none;
-}
-.lesson-context .lesson-idea p {
-  margin-top: 0.35em;
-  font-size: 0.95em;
 }
 .piece-pattern {
   display: grid;
@@ -258,9 +242,6 @@
   .lesson-focus .owl-heading .pace-button svg {
     display: none;
   }
-}
-html[data-mobile] .lesson-focus .lesson-idea summary {
-  min-height: 42px;
 }
 html[data-mobile] .pane.with-owl .owl-lesson.lesson-focus .studio-next {
   order: 0;

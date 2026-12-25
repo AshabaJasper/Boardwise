@@ -1,5 +1,5 @@
-import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js'
-import { coachFact, type Tip } from './coachFacts'
+import { Chess, type Color, type PieceSymbol, type Square } from 'chess.js'
+import { coachFact, moveClues, passedPawn, passingCapture, type Tip } from './coachFacts'
 
 type Answer = Tip & { action?: 'engine' | 'challenge' | 'explore' | 'unknown'; move?: string }
 const side = (c: Color) => (c === 'w' ? 'White' : 'Black')
@@ -142,7 +142,7 @@ function safety(b: Chess, s: Square, c: Color, kingMove: boolean): Answer {
           s +
           ' after the move.',
         move: move.lan,
-        arrows: [from + s],
+        ...moveClues(move),
       }
   }
   const occupied = b.get(s) ? pieceAt(b, s) + ' stands on ' + s + '. ' : ''
@@ -166,8 +166,35 @@ function safety(b: Chess, s: Square, c: Color, kingMove: boolean): Answer {
 function notation(b: Chess, san: string): Answer {
   const token = san.toLowerCase().replace(/[+#]$/, '')
   const last = b.history({ verbose: true }).at(-1)
-  const prior = last && sameSan(last.san, token) ? last : undefined
+  // Consecutive recaptures can differ only by check or mate (Rxe8, Rxe8#).
+  const prior =
+    last && (last.san.toLowerCase() === san.toLowerCase() || (!/[+#]$/.test(san) && sameSan(last.san, token)))
+      ? last
+      : undefined
   const here = prior || b.moves({ verbose: true }).find((m) => sameSan(m.san, token))
+  if (token === 'o-o' || token === 'o-o-o') {
+    const short = token === 'o-o'
+    const title = 'Reading ' + (here?.san || san.toUpperCase())
+    const meaning = (short ? 'Kingside' : 'Queenside') + ' castling moves the king and rook in one turn.'
+    if (!here) return message(title, meaning)
+    const { arrows, highlights } = moveClues(here)
+    return {
+      title,
+      text:
+        meaning +
+        ' King from ' +
+        here.from +
+        ' to ' +
+        here.to +
+        '. Rook from ' +
+        arrows[1].slice(0, 2) +
+        ' to ' +
+        highlights[1] +
+        '.',
+      arrows,
+      highlights,
+    }
+  }
   const to = token.match(/[a-h][1-8]/g)?.at(-1) as Square | undefined
   if (!to) return unknown
   const p =
@@ -212,24 +239,10 @@ function notation(b: Chess, san: string): Answer {
     text:
       meaning +
       specify +
+      (here?.isEnPassant() ? ' En passant removes the pawn from ' + passedPawn(here) + '.' : '') +
       (promo ? ' The pawn becomes a ' + names[promo] + '.' : '') +
       (heading.endsWith('#') ? ' # means checkmate.' : heading.endsWith('+') ? ' + means check.' : ''),
-    highlights: [to],
-    ...(prior ? { arrows: [prior.from + prior.to] } : {}),
-  }
-}
-
-// The pawn being taken and the square where the capturing pawn lands differ
-// only for en passant. Derive both from legal moves, including any king pins.
-const passedPawn = (m: Move) => m.to[0] + m.from[1]
-function passingCapture(options: Move[]): Answer {
-  const { color, to } = options[0]
-  const from = options.map((m) => m.from).join(' or ')
-  return {
-    title: 'En passant',
-    text: `${side(other(color))}’s pawn crossed ${to} and stopped on ${passedPawn(options[0])}. This turn only, move diagonally from ${from} to the empty square ${to} to capture it.`,
-    arrows: options.map((m) => m.lan),
-    highlights: [to],
+    ...(here ? moveClues(here) : { highlights: [to] }),
   }
 }
 
@@ -327,8 +340,7 @@ function candidate(b: Chess, r: Request): Answer {
     title: 'If you play ' + played.san,
     text: fact.text,
     move: played.lan,
-    arrows: [played.from + played.to],
-    highlights: [played.to],
+    ...moveClues(played),
   }
 }
 
@@ -594,6 +606,14 @@ export function askChess(b: Chess, question: string, attempt?: string): Answer {
       capture: /\b(?:take|capture|takes|captures)\b/.test(q),
     })
   }
+  // The owl's "What does … mean?" button uses SAN even for e4 and O-O.
+  // "Where is e4?" and "What is e4?" still identify a square.
+  const castle = q.match(/\b[o0]-[o0](?:-[o0])?(?=[+#\s]|$)/)?.[0]
+  if (definition && !hypothetical && !why && !/\b(?:play|legal|possible|safe)\b/.test(q)) {
+    if (castle) return notation(b, castle.replace(/0/g, 'o'))
+    if (single && spec === single && /\b(?:mean|means|meaning|explain|read)\b/.test(q))
+      return notation(b, single)
+  }
   if (san) {
     if (
       (definition || why) &&
@@ -653,7 +673,7 @@ export function askChess(b: Chess, question: string, attempt?: string): Answer {
         title: 'En passant',
         text: `${side(last.color)}’s pawn landed on ${last.to}, the square the other pawn crossed. That removed the pawn from ${passedPawn(last)}.`,
         arrows: [last.lan],
-        highlights: [last.to],
+        highlights: [last.to, passedPawn(last)],
       }
     }
     const passing = b.moves({ verbose: true }).filter((m) => m.isEnPassant())
@@ -690,7 +710,6 @@ export function askChess(b: Chess, question: string, attempt?: string): Answer {
     return location(b, single)
   }
 
-  const castle = q.match(/\b[o0]-[o0](?:-[o0])?(?=[+#\s]|$)/)?.[0]
   if (
     /\b(?:can i castle|can (?:white|black) castle|can i do castling|castle now|can'?t (?:i |we )?castle)\b/.test(
       q,

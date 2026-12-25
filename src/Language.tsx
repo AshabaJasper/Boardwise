@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Chess, type PieceSymbol } from 'chess.js'
+import { traceLine } from './trails'
 
 const names: Record<PieceSymbol, string> = {
   p: 'pawn',
@@ -18,11 +19,17 @@ const identify: Record<PieceSymbol, string> = {
   k: 'The cross on top marks the king. It normally moves one square in any direction. It may never step onto a square the other side attacks.',
 }
 
-interface Part {
+export interface Part {
   text: string
   meaning: string
+  focus: string[]
+  arrows: string[]
+  path: string[]
 }
-export function decodeMove(fen: string, move: string) {
+const file = (square: string) => traceLine(square[0] + '1' + square[0] + '8')
+const rank = (square: string) => traceLine('a' + square[1] + 'h' + square[1])
+
+export function decodeMove(fen: string, move: string, repeated = false) {
   const board = new Chess(fen)
   const m = board.move(move)
   const who = m.color === 'w' ? 'White' : 'Black'
@@ -37,7 +44,17 @@ export function decodeMove(fen: string, move: string) {
   const ep = m.isEnPassant()
   const capturedOn = ep ? m.to[0] + m.from[1] : m.to
   const parts: Part[] = []
-  const token = (text: string, meaning: string) => parts.push({ text, meaning })
+  // The same letter can be a starting file or the destination file. Bind each
+  // symbol to its own geometry while parsing, independent of the wording.
+  const token = (
+    text: string,
+    meaning: string,
+    focus: string[] = [m.to],
+    arrows: string[] = [],
+    path = arrows.flatMap(traceLine),
+  ) => parts.push({ text, meaning, focus, arrows, path })
+  const rookFrom = (m.isKingsideCastle() ? 'h' : 'a') + m.from[1]
+  const rookTo = (m.isKingsideCastle() ? 'f' : 'd') + m.from[1]
   const sentence = castle
     ? who +
       ' castled. The king moved from ' +
@@ -45,11 +62,9 @@ export function decodeMove(fen: string, move: string) {
       ' to ' +
       m.to +
       ' and the rook moved from ' +
-      (m.isKingsideCastle() ? 'h' : 'a') +
-      m.from[1] +
+      rookFrom +
       ' to ' +
-      (m.isKingsideCastle() ? 'f' : 'd') +
-      m.from[1] +
+      rookTo +
       '.'
     : who +
       ' moved the ' +
@@ -67,6 +82,8 @@ export function decodeMove(fen: string, move: string) {
       'This is ' +
         castleSide +
         'side castling. The king moves two squares towards its rook, and that rook lands beside it on the other side. Together they use one turn.',
+      [m.to, rookTo],
+      [m.from + m.to, rookFrom + rookTo],
     )
   } else {
     if (m.piece !== 'p') {
@@ -91,6 +108,9 @@ export function decodeMove(fen: string, move: string) {
             '. This selects the one that started on ' +
             start +
             '.',
+          [m.from, m.to],
+          [m.from + m.to],
+          extra.length === 2 ? [m.from] : /[1-8]/.test(extra) ? rank(m.from) : file(m.from),
         )
       }
     } else if (capture) {
@@ -99,6 +119,9 @@ export function decodeMove(fen: string, move: string) {
         'A pawn has no capital letter. For a capture, the lowercase letter tells you its starting column. This pawn came from ' +
           m.from +
           '.',
+        [m.from],
+        [],
+        file(m.from),
       )
     }
     if (capture)
@@ -112,6 +135,8 @@ export function decodeMove(fen: string, move: string) {
               capturedOn +
               '.'
             : 'The ' + capture + ' on ' + m.to + ' leaves the board. The ' + piece + ' takes its place.'),
+        ep ? [m.to, capturedOn] : [m.to],
+        [m.from + m.to],
       )
     token(
       m.to[0],
@@ -119,6 +144,9 @@ export function decodeMove(fen: string, move: string) {
         'The letter ' +
         m.to[0] +
         ' names the destination column, also called a file. Follow it up and down the board.',
+      [m.to],
+      [],
+      file(m.to),
     )
     token(
       m.to[1],
@@ -129,6 +157,9 @@ export function decodeMove(fen: string, move: string) {
         ' is ' +
         m.to +
         '. The address stays the same if you flip the board.',
+      [m.to],
+      [],
+      rank(m.to),
     )
     if (m.promotion)
       token(
@@ -138,25 +169,30 @@ export function decodeMove(fen: string, move: string) {
           '. You may choose a queen, rook, bishop or knight.',
       )
   }
-  if (checkmate)
+  if (check) {
+    const king = board.findPiece({ type: 'k', color: board.turn() })[0]
     token(
-      '#',
-      'Read # as “checkmate”. The king is attacked. No legal move stops the attack, so the game ends here.',
+      checkmate ? '#' : '+',
+      checkmate
+        ? 'Read # as “checkmate”. The king is attacked. No legal move stops the attack, so the game ends here.'
+        : 'Read + as “check”. One or more pieces attack the king.',
+      [king],
+      board.attackers(king, m.color).map((s) => s + king),
     )
-  else if (check)
-    token(
-      '+',
-      'Read + as “check”. The king is under attack. The next move must make it safe by moving the king, capturing the attacker or blocking the attack when possible.',
-    )
+  }
   const turn = checkmate
     ? 'Checkmate. ' + who + ' wins.'
     : board.isStalemate()
       ? 'Stalemate. No legal move remains, but the king is safe. The game is drawn.'
       : board.isInsufficientMaterial()
         ? 'Neither side has enough material to mate. The game is drawn.'
-        : check
-          ? next + ' is in check and must make the king safe.'
-          : next + ' moves next.'
+        : repeated
+          ? 'This position has appeared three times. A draw can be claimed.'
+          : board.isDrawByFiftyMoves()
+            ? 'Fifty moves each without a capture or pawn move. A draw can be claimed.'
+            : check
+              ? next + ' is in check and must make the king safe.'
+              : next + ' moves next.'
   return {
     parts,
     sentence,
@@ -253,14 +289,15 @@ export default function Language({
   fen,
   move,
   onPart,
-}: { lessonId: string; fen: string; move: string } & SelectPart) {
+  repeated,
+}: { lessonId: string; fen: string; move: string; repeated?: boolean } & SelectPart) {
   const value = React.useMemo(() => {
     if (!move) return null
     try {
-      return decodeMove(fen, move)
+      return decodeMove(fen, move, repeated)
     } catch {
       return null
     }
-  }, [fen, move])
+  }, [fen, move, repeated])
   return value ? <Explainer key={fen + move} value={value} lessonId={lessonId} onPart={onPart} /> : null
 }

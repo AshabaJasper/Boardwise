@@ -17,12 +17,11 @@ import {
 import { Stage } from './Stage'
 import { useDesk, search, type SearchResult, type Position, type Reply } from './desk'
 import { replay, pieceNames } from './academy'
-import { coachFact, type Tip } from './coachFacts'
-import { challenge } from './coachChallenge'
+import { coachFact, coachTrace, moveClues, type Tip } from './coachFacts'
+import { challenge, challengeClues } from './coachChallenge'
 import { askChess } from './askChess'
 import { Owl, TutorAudio, Verdict, useDigits, type Mood } from './Feedback'
 import Share, { score } from './Share'
-import { traceLine } from './trails'
 import { decodeMove } from './Language'
 
 type Answer = Tip & { move?: string; question?: string }
@@ -161,8 +160,7 @@ export default function Coach() {
           title: guess.correct ? 'That square works.' : 'Check the square.',
           text: guess.why,
           question: 'Why?',
-          highlights: [guess.square],
-          arrows: guess.move ? [guess.move] : [],
+          ...challengeClues(b, question, guess),
         })
     } else if (recent?.san === 'Rxf3' && fen.startsWith('6k1/5p2/8/8/8/5R2/8/7K b')) {
       respond({
@@ -217,7 +215,7 @@ export default function Coach() {
       respond({
         title: lead,
         text: insight.text,
-        arrows: [e.best],
+        ...moveClues(m),
         move: e.best,
         question: 'What move would Stockfish try?',
       })
@@ -294,65 +292,37 @@ export default function Coach() {
   useDigits(rolling ? question.options.length : 0, (i) => answer(question.options[i].square))
   const clues = useMemo<Partial<Tip> & { axis?: string[] }>(() => {
     if (page !== 'Coach') return {}
-    if (symbol && recent) {
-      const t = symbol.text
-      if (/^[a-h1-8]$/.test(t)) {
-        const start = symbol.meaning.includes('start')
-        const dest = start ? recent.from : recent.to
-        const row = /[1-8]/.test(t)
-        return {
-          arrows: [],
-          highlights: [dest],
-          axis: row ? Array.from('abcdefgh', (file) => file + t) : Array.from('12345678', (rank) => t + rank),
-        }
-      }
-      if (t === '+' || t === '#') {
-        const king = b.findPiece({ type: 'k', color: b.turn() })[0]
-        return { highlights: [king], arrows: b.attackers(king, recent.color).map((s) => s + king) }
-      }
-      if (t === 'x')
-        return {
-          highlights: [recent.isEnPassant() ? recent.to[0] + recent.from[1] : recent.to],
-          arrows: [recent.lan],
-        }
-      return { highlights: [recent.to] }
+    if (symbol) return { highlights: symbol.focus, arrows: symbol.arrows, axis: symbol.path }
+    if (quiz) {
+      const subject = challengeClues(b, question, guess)
+      if (guess || hint || afterRook || !question.from) return subject
+      return { ...tip, highlights: [...new Set([...(tip.highlights || []), question.from])] }
     }
-    if (quiz && guess) {
-      const u = question.from && question.from + guess.square
-      if (guess.correct) return { arrows: guess.move ? [guess.move] : [], highlights: [guess.square] }
-      if (u) return coachFact(b, 'illegal', u)
-      return { highlights: [guess.square] }
-    }
-    if (quiz && hint) return { highlights: question.highlights }
-    if (quiz && afterRook) return {}
     return tip
-  }, [b, page, guess, quiz, tip, question, hint, afterRook, symbol, recent])
+  }, [b, page, guess, quiz, tip, question, hint, afterRook, symbol])
   const arrows = clues.arrows || empty
   const trace =
     page !== 'Coach'
       ? []
       : clues.axis
         ? clues.axis
-        : quiz && afterRook && !correct
+        : quiz && afterRook && !guess && question.from
           ? 'defghcba'.split('').map((f) => f + '7')
-          : arrows.length
-            ? traceLine(arrows[0])
-            : clues.highlights || []
-  const pins =
-    quiz && correct && guess
-      ? [{ square: guess.square, number: 1, state: 'right' as const }]
-      : quiz
-        ? question.options.map((o, i) => ({
-            square: o.square,
-            number: i + 1,
-            state:
-              o.square === guess?.square
-                ? mood === 'right'
-                  ? ('right' as const)
-                  : ('again' as const)
-                : undefined,
-          }))
-        : undefined
+          : coachTrace(clues)
+  const pins = quiz
+    ? question.options
+        .map((o, i) => ({
+          square: o.square,
+          number: i + 1,
+          state:
+            o.square === guess?.square
+              ? mood === 'right'
+                ? ('right' as const)
+                : ('again' as const)
+              : undefined,
+        }))
+        .filter((pin) => !correct || pin.square === guess?.square)
+    : undefined
   const topics: [string, Parameters<typeof coachFact>[1]][] = [
     ['What changed?', 'changed'],
     ['What is hanging?', 'loose'],
@@ -520,10 +490,12 @@ export default function Coach() {
                 <span>{tip.question}</span>
               </div>
             )}
-            <div className="coach-answer" key={tip.title + tip.text} aria-live="polite">
-              <h3>{tip.title}</h3>
-              <p>{tip.text}</p>
-            </div>
+            {(!quiz || (!guess && !hint && question.from)) && (
+              <div className="coach-answer" key={tip.title + tip.text} aria-live="polite">
+                <h3>{tip.title}</h3>
+                <p>{tip.text}</p>
+              </div>
+            )}
             {quiz ? (
               <section className={'challenge ' + mood}>
                 {correct ? (

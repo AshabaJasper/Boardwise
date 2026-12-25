@@ -18,10 +18,9 @@ import { Owl, TutorAudio, Verdict } from './Feedback'
 import { lessonFilm } from './lessonFilm'
 import { MoveTutorial } from './MoveTutorial'
 import { specialCorrection, teachPlan } from './teachPlan'
-import { quickReason } from './round'
+import { freePlayCues, quickReason, rehearsalCues } from './round'
 import { reactToMove } from './gameReactions'
 import { cue } from './sound'
-import { traceLine } from './trails'
 
 function legal(fen: string, move?: string) {
   if (!move) return false
@@ -71,13 +70,15 @@ export function PracticeRoom({
   const prev = board.history({ verbose: true }).at(-1)
   const step = steps[drill.length]
   const plan = useMemo(() => teachPlan(lesson, drill), [lesson, drill])
-  const match = free || !step ? undefined : replay(pos, [step.move]).history({ verbose: true })[0]
+  const demoBoard = useMemo(
+    () => (free || !step ? board : replay(fen, [...drill, step.move])),
+    [board, free, step, drill, fen],
+  )
+  const match = demoBoard !== board ? demoBoard.history({ verbose: true }).at(-1) : undefined
   const reaction = free && prev ? reactToMove(prev) : undefined
-  const demo = free || !step ? prev : match
-  const scene =
-    demo && frame >= 0
-      ? lessonFilm(demo, free ? reaction?.text || '' : steps[step ? ply : ply - 1].why)[frame]
-      : undefined
+  const demo = match || prev
+  const scene = demo && frame >= 0 ? lessonFilm(demo, demoBoard)[frame] : undefined
+  const result = prev && (free ? board.isDraw() : !step) ? lessonFilm(prev, board)[2] : undefined
   const display = scene && match ? [...line, match.lan] : line
   const undoable = ply > (free ? freeStart.length : start)
   const reset = () => {
@@ -131,26 +132,16 @@ export function PracticeRoom({
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
   }, [back, frame])
-  const arrows = scene
-    ? scene.arrows
-    : warning
-      ? match?.isEnPassant()
-        ? []
-        : [warning.u]
-      : tip && match
-        ? [match.lan]
-        : free
-          ? reaction?.arrows || []
-          : ply > start
-            ? plan.afterArrows
-            : []
+  const guidance = match && !step?.auto ? rehearsalCues(plan, match, tip, !!warning) : undefined
+  const overlay =
+    scene || result || guidance || (!warning && reaction && prev ? freePlayCues(prev, reaction) : undefined)
   const mood = scene
     ? 'ready'
     : warning
       ? 'again'
       : free
         ? reaction?.mood || 'ready'
-        : !step || ply > start
+        : !step
           ? 'right'
           : 'ready'
   const heading = scene
@@ -188,19 +179,16 @@ export function PracticeRoom({
       inlineAsk
       onMove={move}
       onIllegal={miss}
-      arrows={arrows}
-      highlights={
-        scene
-          ? scene.focus
-          : warning
-            ? [match?.isEnPassant() ? match.from : warning.u.slice(2, 4)]
-            : tip && match
-              ? [match.from, match.to]
-              : []
-      }
+      onSelection={(from) => {
+        if (from) warn(undefined)
+      }}
+      arrows={overlay?.arrows}
+      lessonMove={scene ? undefined : guidance?.move}
+      retrySquare={scene || warning?.u.slice(2, 4) === match?.to ? undefined : warning?.u.slice(2, 4)}
+      highlights={overlay?.focus}
       trail={{
-        squares: scene ? scene.path : arrows.flatMap(traceLine),
-        mood,
+        squares: overlay?.path ?? [],
+        mood: warning ? 'ready' : mood,
         id: [free, ply, frame, tip, warning?.u].join('-'),
       }}
       panelView={[free, frame, warning?.u].join('-')}
@@ -245,15 +233,16 @@ export function PracticeRoom({
                       {prev.from}
                       <ArrowRight />
                       {prev.to}
-                      <strong>{reaction?.label}</strong>
+                      <strong>{result ? 'Draw' : reaction?.label}</strong>
                     </div>
                   )}
-                  <p>
-                    {over && board.isDraw()
-                      ? 'This position is a draw. Undo to try another line.'
-                      : reaction?.text ||
+                  {!warning && (
+                    <p>
+                      {result?.text ||
+                        reaction?.text ||
                         'Make a move for either side in turn. Watch the board for new attacks.'}
-                  </p>
+                    </p>
+                  )}
                 </>
               ) : step ? (
                 <>
@@ -270,13 +259,7 @@ export function PracticeRoom({
                       />
                     ))}
                   </div>
-                  <h3>
-                    {step.auto
-                      ? sideName(pos) + ' plays next.'
-                      : match?.isEnPassant()
-                        ? 'Move diagonally onto the empty square the pawn crossed.'
-                        : plan.task}
-                  </h3>
+                  <h3>{step.auto ? sideName(pos) + ' plays next.' : plan.task}</h3>
                   {step.auto ? (
                     <button className="primary" onClick={() => move(step.move)}>
                       Show reply <ArrowRight />
@@ -294,13 +277,11 @@ export function PracticeRoom({
                         <img alt="Promote to" src={'./' + match.color + match.promotion + '.svg'} />
                       )}
                     </div>
-                  ) : (
-                    ply > start && <p>{plan.after}</p>
-                  )}
+                  ) : null}
                 </>
               ) : (
                 <>
-                  <h3>{lesson.takeaway}</h3>
+                  <h3>{result?.text}</h3>
                   <button className="primary wide" onClick={back}>
                     Return to lesson <ArrowRight />
                   </button>

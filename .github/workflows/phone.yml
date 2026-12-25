@@ -14,6 +14,7 @@ name: Boardwise on phones
       - 'tools/phone.mjs'
       - 'tests/mobile*'
       - 'tests/phone*.mjs'
+      - 'tests/lesson-boards.*'
       - 'package*.json'
       - 'tutor.js'
       - '.github/workflows/phone.yml'
@@ -43,6 +44,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck && npm run phone:build
       - run: npx playwright install chromium webkit
+      - name: Check every lesson on a rendered board
+        run: npm run test:lessons
       - name: Play in Chromium and WebKit with a fresh profile
         run: |
           npm run phone:preview &

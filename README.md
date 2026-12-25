@@ -75,7 +75,9 @@ No. The rook now guards that whole row. The king can stay on g8 for the moment, 
 
 ## Inside a lesson
 
-Tap a number on the board or move a piece yourself. Try another square after a miss. **How it works** explains the rule. **Show me why** replays it in three steps, with sound and arrows.
+Tap a number or move a piece yourself. After a correct answer, **Why that square?** brings back the exact position the owl asked about. **Back to lesson** returns you to the move.
+
+Need a clue? **Which piece?** marks the starting square. **Show arrow** points to the landing square in gold. After the move, **Show me why** replays the starting position, the move and its effect.
 
 | Spot the move | Check your idea |
 | --- | --- |
@@ -183,6 +185,7 @@ Development uses a separate profile. The first build downloads tools and depende
 | --- | --- |
 | `npm run typecheck` | Check the TypeScript project. |
 | `npm test` | Validate the course, run the Stockfish smoke test and exercise the chess and storage logic. |
+| `npm run test:lessons` | Render every lesson in Chromium and check the pieces, answer numbers, hints, arrow endpoints, replays and quiz feedback. Run `npx playwright install chromium` once first. |
 | `npm run phone:build` | Build the installable app with its offline cache list in `phone-dist/`. |
 | `npm run phone:preview` | Preview it locally at `http://127.0.0.1:4178/Boardwise/?offline=1`. |
 | `npm run phone:test` | Run [mobile browser checks](docs/phone.md#run-the-phone-build-locally) against the preview. |

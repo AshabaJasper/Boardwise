@@ -61,7 +61,7 @@
             "move": "h1g2",
             "prompt": "Move the king to safety on the second rank.",
             "hint": "The rook covers every open square on its file.",
-            "why": "Your king now has room on both sides. The enemy rook covers the h-file, not g2.",
+            "why": "Your king escaped to g2, outside the rook’s line along the h-file.",
             "auto": false
           }
         ],
@@ -82,7 +82,7 @@
           {
             "move": "e1c1",
             "prompt": "Castle on the safe side.",
-            "hint": "Look down the enemy rook’s file before choosing a side.",
+            "hint": "Follow the enemy rook’s file toward row 1 before choosing a side.",
             "why": "The rook on f8 attacks f1. The path e1, d1, c1 avoids that attack.",
             "auto": false
           }
@@ -113,7 +113,7 @@
           {
             "move": "d5d6",
             "prompt": "Can your advanced pawn still take on c6? Try, then push straight ahead.",
-            "hint": "Look for an empty square in front of the pawn.",
+            "hint": "Look for an empty square straight ahead of your pawn on d5.",
             "why": "There is no pawn on c6. The d-pawn can only go forward here.",
             "auto": false
           }
@@ -131,7 +131,7 @@
             "move": "b7b8r",
             "prompt": "Promote your pawn. Any of the four pieces counts.",
             "hint": "Move the pawn to the back rank.",
-            "why": "The new rook can immediately use its whole row and file. In a game, compare all four choices before committing.",
+            "why": "The new rook controls row 8 and the b-file as far as your own king on b2.",
             "auto": false,
             "any": [
               "b7b8q",
@@ -374,7 +374,7 @@
             "move": "b8c6",
             "prompt": "Develop a knight to reinforce e5.",
             "hint": "Which knight attacks e5 from a natural square?",
-            "why": "The b8 knight now protects e5. Your bishop can stop pretending the f3 knight is unable to move.",
+            "why": "The knight moved from b8 to c6. If White’s knight takes on e5, yours can take it back.",
             "auto": false
           }
         ],
@@ -395,7 +395,7 @@
           {
             "move": "a1d1",
             "prompt": "Pin the knight to the queen.",
-            "hint": "The rook needs to attack both pieces along one file.",
+            "hint": "Line the rook up with the knight. The queen should be behind the knight on the same file.",
             "why": "If the knight simply moves, the rook sees the queen. Always check for a counter-threat before counting material.",
             "auto": false
           }
@@ -413,7 +413,7 @@
             "move": "f3g3",
             "prompt": "Capture with check.",
             "hint": "Open the g-file.",
-            "why": "The king must answer. The rook on g6 cannot capture down the file while its own king stands in the way.",
+            "why": "The king must answer. Its own rook on g6 cannot capture on g3 while the king stands between them.",
             "auto": false
           },
           {
@@ -444,7 +444,7 @@
             "move": "c8g8",
             "prompt": "Sacrifice a rook with check.",
             "hint": "Remove the knight on the last rank.",
-            "why": "The rook gives itself up to pull the king onto g8, in front of its own pawns.",
+            "why": "The rook gives itself up to pull the king onto g8, behind its own pawns.",
             "auto": false
           },
           {
@@ -488,7 +488,7 @@
           {
             "move": "g8g7",
             "prompt": "Capture the abandoned pawn with check.",
-            "hint": "Look just below your queen.",
+            "hint": "Find the pawn one step from the queen on the g-file.",
             "why": "The king is in the way of its own rook.",
             "auto": false
           }
@@ -537,7 +537,7 @@
             "move": "e5c3",
             "prompt": "Take the knight with check.",
             "hint": "The bishop has a line from e5 through c3 to e1.",
-            "why": "The queen trade waits. Black uses the attacked knight to force a response.",
+            "why": "Black captures the knight with check, removing the defender of the white queen.",
             "auto": false
           },
           {
@@ -597,14 +597,14 @@
             "move": "a8e8",
             "prompt": "Predict the reply.",
             "hint": "",
-            "why": "The rook takes the rook on e8. The rook on e8 now attacks the rook on e1. Watch out for Rxe8#, which would end the game.",
+            "why": "Black’s rook took the first rook on e8. The second white rook now has a clear path from e1.",
             "auto": true
           },
           {
             "move": "e1e8",
             "prompt": "Find mate with your other rook.",
             "hint": "Follow its open file.",
-            "why": "The back rank is sealed and the rook has no route to intercept this check.",
+            "why": "Black’s rook is gone. The pawns block the king’s exits, and nothing can stop the check.",
             "auto": false
           }
         ],
@@ -880,7 +880,7 @@
           {
             "move": "d5e6",
             "prompt": "From a key square, step diagonally forward towards the enemy king.",
-            "hint": "Keep an open route up the e-file.",
+            "hint": "Move the king onto the e-file, toward row 8.",
             "why": "Your king reaches the sixth rank well ahead of the pawn.",
             "auto": false
           },
@@ -957,7 +957,7 @@
             "move": "c1d1",
             "prompt": "Drive the king away with a check on its file.",
             "hint": "Slide the rook one square towards d1.",
-            "why": "The defending king is forced away from c7.",
+            "why": "The check invites the defending king to move away from c7.",
             "auto": false
           },
           {
@@ -1070,7 +1070,7 @@
           },
           {
             "move": "c3b3",
-            "prompt": "Stay on that rank and shift left one file.",
+            "prompt": "Stay on row 3 and move one file toward the a-file.",
             "hint": "Use b3.",
             "why": "There is still no route in for the enemy king.",
             "auto": false
@@ -1258,7 +1258,7 @@
             "move": "g4f3",
             "prompt": "Predict the reply.",
             "hint": "",
-            "why": "The bishop takes the knight on f3. The bishop on f3 now attacks the queen on d1. White can answer with gxf3.",
+            "why": "Black’s bishop took the knight on f3 and now attacks your queen on d1.",
             "auto": true
           },
           {
@@ -1286,14 +1286,14 @@
             "move": "g8f6",
             "prompt": "Predict the reply.",
             "hint": "",
-            "why": "The knight develops from g8 to f6. The knight on f6 puts pressure on the pawn on e4. White can answer with Qxf6.",
+            "why": "The knight moved from g8 to f6, attacking e4 and blocking the queen’s line to f7.",
             "auto": true
           },
           {
             "move": "f3b3",
-            "prompt": "Make a double attack on b7 and f7.",
+            "prompt": "Attack b7 with your queen and support the bishop on c4.",
             "hint": "Slide the queen along the third rank.",
-            "why": "The queen joins the bishop on the a2–g8 diagonal.",
+            "why": "The queen attacks b7 and guards the bishop on c4. That bishop attacks f7.",
             "auto": false
           },
           {
@@ -1418,7 +1418,7 @@
           {
             "move": "b3b8",
             "prompt": "Sacrifice the queen to drag the knight off the d-file.",
-            "hint": "Go straight up the b-file. Picture the rook’s route once the knight leaves d7.",
+            "hint": "Follow the b-file to row 8. Picture the rook’s route once the knight leaves d7.",
             "why": "Black must take the checking queen with the knight. The d-file will be completely open.",
             "auto": false
           },
@@ -1466,7 +1466,7 @@
           {
             "move": "e3e8",
             "prompt": "Begin the back-rank attack.",
-            "hint": "Look up the file shared by both rooks.",
+            "hint": "Follow the file shared by both rooks toward row 8.",
             "why": "The first rook checks. A defender must take it.",
             "auto": false
           },
@@ -1578,7 +1578,7 @@
           {
             "move": "g8f6",
             "prompt": "Stop the renewed threat with development.",
-            "hint": "Look at the f-file between the queenside attacker and f7.",
+            "hint": "Look along the f-file between White’s queen on f3 and the pawn on f7.",
             "why": "The knight blocks the queen’s line. Black can complete development.",
             "auto": false
           }
@@ -1609,7 +1609,7 @@
           {
             "move": "f1d3",
             "prompt": "Develop the light bishop towards the kingside.",
-            "hint": "Aim through h7 from d3.",
+            "hint": "Aim at h7 from d3.",
             "why": "The bishop points at h7. Next consider developing your knights and castling.",
             "auto": false
           }

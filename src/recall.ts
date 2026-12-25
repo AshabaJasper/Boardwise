@@ -130,7 +130,7 @@ export const recall: Record<string, Quiz> = {
   ],
   'c05-l05': [
     'What changed when the queen went to f3?',
-    'She attacked f7 down a file.',
+    'She attacked f7 along the f-file.',
     'She stopped attacking f7 altogether.',
   ],
   'c05-l06': [
