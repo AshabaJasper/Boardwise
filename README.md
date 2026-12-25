@@ -1,0 +1,136 @@
+<div align="center">
+
+<img src="public/mark.svg" width="72" alt="Boardwise knight">
+
+# Boardwise
+
+**Learn chess one move at a time. Then play the rematch.**
+
+An offline chess tutor for Windows with short board challenges, a local opponent and playable game reviews.
+
+[**Download for Windows x64**](https://github.com/AshabaJasper/Boardwise/releases/latest) · [**34-second demo with sound**](https://github.com/AshabaJasper/Boardwise/releases/download/v1.5.0/Boardwise-rounds.webm) · [**Screenshot tour**](docs/tour.md)
+
+[![Windows checks](https://github.com/AshabaJasper/Boardwise/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AshabaJasper/Boardwise/actions/workflows/ci.yml)
+[![Licence](https://img.shields.io/badge/license-GPL--3.0-19664c)](LICENSE)
+
+</div>
+
+![Boardwise Today in dark mode. Continue a lesson, train for a rematch or start a short daily routine.](docs/screenshots/today-dark.png)
+
+## Why I built it
+
+I want to beat my cousin at chess. He’s good. I was still trying to figure out what **Rd7** meant.
+
+I’d read an explanation, look back at the board and forget which square I was supposed to be watching. What helped was a tiny warm-up where I could tap a square, see what happened and try again. I wanted a whole chess course that felt like that.
+
+That’s also why there’s a button called **Play my cousin**. It gives us a board we can share, keeps the hints away during the game, and lets me go back afterwards to the moment I missed something.
+
+## Try a move right here
+
+The rook is on **d4**. Can it reach **d7** in one turn?
+
+![Rd7 broken into its three parts. R means rook, d names the column, and 7 names the row. An arrow runs straight up from d4 to d7.](docs/rook.svg)
+
+<details>
+<summary><strong>See the answer and a follow-up question</strong></summary>
+
+Yes. A rook slides along a row or column until something blocks it. The two squares in between, **d5** and **d6**, are empty. Say the move out loud as “rook to d seven.”
+
+Now look at the black king on **g8**. Could it step down to **g7**?
+
+![Boardwise draws the rook’s attack across the seventh row, through g7.](docs/screenshots/film-effect.png)
+
+No. The rook now guards that whole row. The king can stay on g8 for the moment, but it can’t step into the rook’s path.
+
+</details>
+
+## Inside a lesson
+
+Tap a numbered square, press **1**, **2** or **3**, or move a piece yourself. A missed attempt gives you a clue. **Show me why** breaks a move into three frames so you can see what changed. The owl responds with expressions and optional sound effects. There’s no voice narration.
+
+| Find the piece | Play the move |
+| --- | --- |
+| [![Choose the rook on a four-by-four practice board.](docs/screenshots/find-rook.png)](docs/screenshots/find-rook.png) | [![Numbered destinations, a rook and a guide to the meaning of Rd7.](docs/screenshots/tap.png)](docs/screenshots/tap.png) |
+
+**103 lessons across 12 chapters** take you from piece movement to calculation and endgames. Guided turns count as practice. Chapter tests start without numbered destinations, and Progress keeps independent solves separate.
+
+## Train for the game you actually play
+
+| If this sounds familiar | Open | What you’ll do |
+| --- | --- | --- |
+| “I missed the threat.” | **Challenge room** | Find the square under attack, defend it and watch the reply your move allowed. |
+| “I keep giving away pieces.” | **Puzzles** | Work through 1,200 positions from the Lichess puzzle database. Missed positions come back for review. |
+| “I can see my move, but what comes next?” | **Calculation** | Predict both sides. Freeze the board to practise visualising up to ten of your own decisions. |
+| “How did my king get trapped?” | **King’s escape** | Compare three endings from the same position and test the king’s exits. |
+| “Can I play a whole game?” | **Play** | Face a local opponent or take turns on one laptop. Competitive games lock coaching until the result. |
+| “Where did it go wrong?” | **Review** | Import a PGN, compare a move with local Stockfish, try a new line and save a mistake for tomorrow. |
+
+The **700 challenges** include 16 original scenarios and 684 exercises built from the puzzle collection. The challenge packs cover traps, forced escapes, avoiding mate, captures and mating attacks. Save a mistake from your own games to start a personal pack.
+
+| Spot a trap | Retry the turn before checkmate |
+| --- | --- |
+| [![Six packs in the Challenge room.](docs/screenshots/challenge-room.png)](docs/screenshots/challenge-room.png) | [![In Review a pawn on g3 blocks the queen’s route to the king.](docs/screenshots/cousin-retry.png)](docs/screenshots/cousin-retry.png) |
+
+```mermaid
+flowchart LR
+  A["Play a game"] --> B["Find the first surprise"]
+  B --> C["Replay the turn before it"]
+  C --> D{"Can you stop the threat?"}
+  D -->|Try again| E["Watch their reply"]
+  E --> C
+  D -->|Yes| F["Save it for practice"]
+  F --> G["Play the rematch"]
+```
+
+[Take the illustrated tour](docs/tour.md) · [Plan your first week](FIRST_WEEK.md) · [Ask the owl](COACH.md) · [Read the design notes](RESEARCH.md)
+
+## Install on Windows
+
+1. Open [Releases](https://github.com/AshabaJasper/Boardwise/releases/latest) and download the **Boardwise-Setup** executable for Windows x64. The installer is unsigned. You can compare its SHA-256 hash with `SHA256SUMS.txt` on the release page.
+2. Run it for your Windows account and open **Boardwise** from the desktop or Start menu. The app runs offline without a sign-in, server or API key.
+3. Find the rook, take the pawn and choose **Learn the basics**. For a quick game against a trap, try **Train for a rematch → Beat the trap**.
+
+**Settings → Replay introduction** brings back the mini board without changing your progress. You can also turn on **Move first**, mute the sounds, reduce motion or change the board colours.
+
+### Saves and privacy
+
+Progress, games and notes live in `%APPDATA%\Boardwise\boardwise.sqlite`. Use **Settings → Save backup** before moving computers. Use **Preview backup** to check a copy before restoring it. **Clear learning data** asks for confirmation and resets the profile. It leaves separately exported files in place.
+
+The local coach handles common English chess questions. Optional sharing creates a clipboard copy or a file you choose to share. Check the contents first, especially if the destination folder syncs to the cloud.
+
+## Run from source
+
+Use Windows x64, Git and Node.js 26 with npm. In PowerShell, run the following commands from a fresh checkout.
+
+```powershell
+git clone https://github.com/AshabaJasper/Boardwise.git
+cd Boardwise
+npm.cmd ci
+node node_modules/electron/install.js
+npm.cmd run dev
+```
+
+Development uses a separate profile. The first build downloads tools and dependencies. The installed app reads the renderer, engine and course from disk.
+
+| Command | Purpose |
+| --- | --- |
+| `npm.cmd run typecheck` | Check the TypeScript project. |
+| `npm.cmd test` | Validate the course, run the Stockfish smoke test and exercise the chess and storage logic. |
+| `npm.cmd run build` | Produce the local renderer and refresh icons and notices. |
+| `npm.cmd run ui` | Run seven Electron suites against a built renderer with disposable profiles. |
+| `npm.cmd run release` | Build the Windows installer and unpacked app under `release/`. |
+| `npm.cmd run test:unpacked` | Run the interface checks on the packaged executable. |
+
+### How it works
+
+React and TypeScript render the board. Chess.js handles legal moves. Electron’s main process manages SQLite, file operations and a local Stockfish.js 19 Lite worker. Evaluations are estimates at a limited search depth. Boardwise is a practice tool, and unusual tournament draw or clock disputes may need an arbiter.
+
+[Architecture and data-flow diagrams](docs/architecture.md) · [Course format and examples](CONTENT.md) · [Contributing](CONTRIBUTING.md)
+
+## Help improve a lesson
+
+Found a confusing clue? [Open an issue](https://github.com/AshabaJasper/Boardwise/issues/new/choose) with the lesson name, the move you tried and what you expected. A plain description like “I tried to move my rook diagonally” is enough. Please leave private games, backups and personal details out of reports.
+
+## Licence and credits
+
+Boardwise’s original code and lessons are available under the [GNU GPL version 3](LICENSE). The project includes [Stockfish.js](https://github.com/nmrugg/stockfish.js), [chess.js](https://github.com/jhlywa/chess.js), [Lichess puzzles](https://database.lichess.org/#puzzles), Cburnett chess pieces and sound effects by [Kenney](https://kenney.nl/). Third-party materials retain their own terms. See [sources, artwork credits and engine build files](SOURCES.md).

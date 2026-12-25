@@ -1,0 +1,605 @@
+.room.today {
+  --today-pad: clamp(16px, 2.35vh, 26px);
+  --today-space: clamp(15px, 2.1vh, 24px);
+  --today-top: clamp(208px, 29.5vh, 283px);
+  width: min(100%, 1220px);
+  gap: var(--today-space);
+}
+.today header {
+  border: 0;
+  padding: 0 6px 0 0;
+  gap: clamp(15px, 2vw, 36px);
+}
+.today-date {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-right: auto;
+}
+.today-date span {
+  color: var(--muted);
+  font-weight: 550;
+}
+.today-goal {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  line-height: 1.2;
+}
+.today-goal small {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.today-goal b {
+  display: block;
+  margin-top: 2px;
+  font-size: 1.17rem;
+  font-variant-numeric: tabular-nums;
+}
+.today-goal b span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.today-medal {
+  display: grid;
+  position: relative;
+  place-items: center;
+  background: var(--paper);
+  border-radius: 50%;
+  width: 48px;
+  aspect-ratio: 1;
+}
+.today-medal svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.today-medal .goal-meter {
+  stroke: #28ba7a;
+  animation: fill-daily 0.65s ease-out;
+}
+.today-medal svg:last-child {
+  color: #995a07;
+  fill: #ffd670;
+  width: 46%;
+  height: 46%;
+}
+.today-goal.hit .today-medal {
+  background: #ffecaf;
+}
+@keyframes fill-daily {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.today-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--today-space);
+  align-content: start;
+  overflow: auto;
+  padding: 0 6px 16px 0;
+}
+.today-grid > * {
+  min-width: 0;
+  border-radius: 21px;
+  position: relative;
+  box-shadow: 0 3px 10px #18372e07;
+}
+.today-lesson {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: var(--today-top);
+  padding: var(--today-pad) clamp(23px, 2.25vw, 36px);
+  isolation: isolate;
+  color: #fff9e9;
+  background: #113d3b;
+  overflow: hidden;
+}
+.morning-sky {
+  object-fit: cover;
+  object-position: center 35%;
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.today-lesson::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #062620ed 0, #062c29cf 49%, #062c2900 73%);
+  pointer-events: none;
+}
+.today-lesson-info {
+  position: relative;
+  z-index: 1;
+  max-width: 57%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.today-chapter {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.84rem;
+  line-height: 1.15;
+  font-weight: 630;
+  color: #d5f5dc;
+}
+.today-chapter b {
+  color: #ffdb81;
+  font-variant-numeric: tabular-nums;
+}
+.today-milestones {
+  display: flex;
+  gap: 4px;
+  margin-top: 9px;
+  width: min(185px, 100%);
+}
+.today-milestones span {
+  height: 5px;
+  flex: 1;
+  border-radius: 5px;
+  background: #ffffff3b;
+}
+.today-milestones .passed {
+  background: #65e6ab;
+}
+.today-milestones .here {
+  background: #ffd26c;
+}
+.today-lesson-info h2 {
+  margin: 0.49em 0 0.25em;
+  font-size: clamp(1.55rem, 2.45vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.05;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.today-lesson-info p {
+  font-size: 0.94rem;
+  line-height: 1.34;
+  color: #f1fbe9;
+  text-wrap: pretty;
+}
+.today-lesson-info button.primary,
+.today-lesson-info button.primary:hover:not(:disabled) {
+  margin-top: 1.1em;
+  min-height: 42px;
+  padding: 0.7em 1.1em;
+  border: 0;
+  border-radius: 11px;
+  background: #ffda77;
+  color: #263324;
+  font-size: 0.95rem;
+  font-weight: 770;
+  box-shadow: 0 3px 0 #bd8e42;
+  filter: none;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+.today-lesson-info button.primary:hover:not(:disabled) {
+  background: #ffe592;
+  transform: translateY(-1px);
+}
+.today-board {
+  width: min(34%, calc(var(--today-top) - 52px));
+  position: relative;
+  flex-shrink: 0;
+  margin-right: 1.4%;
+}
+.today-board .diagram {
+  background: #f8d393;
+  border: 5px solid #f8d393;
+  border-radius: 8px;
+  overflow: hidden;
+  transform: rotate(5deg);
+  box-shadow:
+    0 4px 0 #a76b39,
+    0 7px 0 #73472d,
+    0 13px 24px #0c2a2c77;
+  transition: transform 0.4s var(--spring);
+}
+.today-lesson:hover .diagram {
+  transform: rotate(2deg) translateY(-3px);
+}
+.today-board .owl {
+  position: absolute;
+  width: 52%;
+  bottom: -8%;
+  left: -32%;
+  margin: 0;
+  filter: drop-shadow(0px 4px 4px #14301f75);
+}
+button.today-rematch,
+button.today-rematch:hover:not(:disabled, .sq) {
+  border: 0;
+  padding: 0;
+  background: #633539;
+  color: #fff8db;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  box-shadow: 0 3px 0 #411c221d;
+}
+.today-rematch > img {
+  flex: 1;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+  object-fit: cover;
+}
+.today-rematch .duel-enter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  text-align: left;
+  padding: 0.7rem 1.25rem 0.8rem;
+  font-size: 1.22rem;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  line-height: 1.13;
+}
+.duel-enter small {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 540;
+  color: #ffda9b;
+  letter-spacing: 0;
+  margin-top: 3px;
+}
+.duel-enter > svg {
+  width: 2em;
+  height: 2em;
+  padding: 0.44em;
+  background: #ffdb7e;
+  color: #502221;
+  border-radius: 50%;
+  stroke-width: 2.6;
+}
+.duel-enter > svg {
+  transition: transform 0.26s var(--spring);
+}
+.today-rematch:hover .duel-enter > svg {
+  transform: translateX(4px);
+}
+.today-rematch img {
+  transition: filter 0.3s ease-out;
+}
+.today-rematch:hover img {
+  filter: saturate(1.17) brightness(1.05);
+}
+.today-card {
+  padding: var(--today-pad) calc(var(--today-pad) + 4px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  align-self: start;
+}
+.today-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.46em;
+  font-size: 1.36rem;
+  font-weight: 750;
+}
+.today-card h2 svg {
+  width: 1em;
+  height: 1em;
+  color: var(--green);
+}
+.today-plan-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.today-lengths {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg);
+  border-radius: 12px;
+}
+.today-lengths button {
+  background: none;
+  padding: 0.52em 0.72em;
+  border: 1px solid transparent;
+  font-size: 0.84rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.today-lengths button[aria-pressed='true'],
+.today-lengths button[aria-pressed='true']:hover:not(:disabled, .sq) {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--green);
+  box-shadow: 0 1px 3px #123b251a;
+}
+.today-parts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.68rem;
+  margin: var(--today-pad) 0;
+}
+.today-parts button {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  align-items: flex-start;
+  gap: 0.18em;
+  padding: 0.86em 1em;
+  background: var(--bg);
+  border: 1px solid transparent;
+  border-radius: 15px;
+  transition:
+    transform 0.18s,
+    background 0.18s;
+}
+.today-parts button:hover:not(:disabled, .sq),
+.today-parts [aria-current='step'] {
+  background: var(--soft);
+  border-color: var(--green);
+}
+.today-parts button:hover:not(:disabled, .sq) {
+  transform: translateY(-2px);
+}
+.today-step-label {
+  color: var(--ink);
+  font-size: 1.08rem;
+  font-weight: 720;
+}
+.today-step-art {
+  display: grid;
+  place-items: center;
+  width: 2.8em;
+  aspect-ratio: 1;
+  margin-bottom: 0.45em;
+  border-radius: 14px;
+  box-shadow: inset 0 -3px #13233314;
+  background: #dceaff;
+  color: #2e5fbd;
+}
+.today-parts button:nth-child(2) .today-step-art {
+  background: #d4f4e0;
+  color: #0d774f;
+}
+.today-parts button:nth-child(3) .today-step-art {
+  background: #ffe9be;
+  color: #9a5105;
+}
+.today-step-art svg {
+  width: 1.64em;
+  height: 1.64em;
+  stroke-width: 2.1;
+}
+.today-parts button > svg {
+  position: absolute;
+  bottom: 1em;
+  right: 0.75em;
+  color: var(--muted);
+}
+.today-queue-count {
+  position: absolute;
+  right: 0.85em;
+  top: 1em;
+  font-size: 0.76rem;
+  color: var(--green);
+}
+.today .timer {
+  gap: 0.85rem;
+}
+.today .timer b {
+  color: var(--muted);
+  font-size: 0.91rem;
+  font-weight: 600;
+}
+.today .timer button:first-child,
+.today .timer button:first-child:hover:not(:disabled, .sq) {
+  background: var(--btn);
+  border-color: var(--btn);
+  color: #fff;
+  padding: 0.65em 1.1em;
+  border-radius: 10px;
+}
+.today .timer button:last-child {
+  margin-left: auto;
+}
+.today-reviews {
+  margin-top: var(--today-pad);
+  border-top: 1px solid var(--line);
+  padding-top: 0.78rem;
+}
+.today-card summary {
+  font-size: 0.88rem;
+  font-weight: 620;
+}
+.today-card details + details {
+  margin-top: 0.55rem;
+}
+.today-card details p,
+.today-week p {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.today-card details button.wide {
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.35rem 0;
+}
+.today-days {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 1rem 0;
+  padding: 0;
+  position: relative;
+  isolation: isolate;
+}
+.today-days:before {
+  content: '';
+  position: absolute;
+  inset: 50% 10px auto;
+  height: 3px;
+  background: var(--line);
+  z-index: -1;
+}
+.today-days button {
+  position: relative;
+  aspect-ratio: 1;
+  width: min(12%, 40px);
+  border-radius: 50%;
+  padding: 0;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--paper);
+  border: 2px solid var(--line);
+}
+.today-days button[aria-pressed='true'],
+.today-days button[aria-pressed='true']:hover:not(:disabled, .sq) {
+  color: #fff;
+  background: var(--btn);
+  border-color: var(--btn);
+  box-shadow: 0 0 0 4px var(--soft);
+}
+.today-days button svg {
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  background: #29b573;
+  color: #fff;
+  border: 1px solid var(--paper);
+  border-radius: 50%;
+  padding: 1px;
+  stroke-width: 3;
+}
+.today-week h3 {
+  font-size: 1rem;
+  letter-spacing: -0.015em;
+  margin-bottom: 0.45rem;
+}
+.today-tasks {
+  display: grid;
+}
+.today-tasks button {
+  justify-content: flex-start;
+  text-align: left;
+  border: 0;
+  min-height: 2.45rem;
+  padding: 0.33em 0.42em;
+  font-weight: 575;
+  gap: 0.68em;
+  color: var(--ink);
+}
+.today-tasks button img {
+  width: 1.92em;
+  height: 1.92em;
+  background: #eef0dc;
+  padding: 0.12em;
+  border-radius: 0.54em;
+}
+.today-tasks button:nth-child(2) img {
+  background: #f8e9ce;
+}
+.today-tasks button:nth-child(3) img {
+  background: #e2ecfd;
+}
+.today-tasks button svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+.today-tasks button svg.today-check {
+  color: var(--green);
+  stroke-width: 3;
+}
+.today-game-day {
+  margin-top: 0.6rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.7rem;
+}
+.today-game {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+}
+.today-game label {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  font-weight: 640;
+}
+.today-game select {
+  padding: 0.38em 0.8em;
+}
+@media (max-width: 1060px) {
+  .today-grid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+  .today-lesson {
+    padding-inline: 18px;
+  }
+  .today-board .owl {
+    width: 45%;
+    left: -22%;
+  }
+  .today-parts button {
+    padding: 0.76em 0.66em;
+  }
+  .today-parts button > svg {
+    display: none;
+  }
+  .today-queue-count {
+    position: static;
+  }
+  .today-medal {
+    width: 42px;
+  }
+}
+@media (max-width: 850px) {
+  .today-date {
+    display: grid;
+    gap: 0;
+  }
+  .today-date span {
+    font-size: 0.82rem;
+  }
+  .today-card {
+    padding: 14px;
+  }
+  .today-lesson-info button.primary {
+    font-size: 0.83rem;
+    padding-inline: 0.78em;
+  }
+  .today-lesson-info p {
+    font-size: 0.84rem;
+  }
+  .today-rematch .duel-enter {
+    font-size: 1.04rem;
+  }
+}
+@media (max-width: 740px) {
+  .today-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .today-rematch {
+    min-height: 225px;
+  }
+  .today header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

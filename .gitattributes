@@ -1,0 +1,9 @@
+* text=auto eol=lf
+engine/** -text
+vendor/** -text
+*.ico binary
+*.wasm binary
+*.png binary
+*.ogg binary
+engine/** -whitespace linguist-vendored
+vendor/** -whitespace linguist-vendored

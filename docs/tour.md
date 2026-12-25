@@ -1,0 +1,134 @@
+# From your first move to a rematch
+
+Can you stop a queen with a single pawn? You’ll do it twice in this tour. First you’ll spot the danger as Black. Then you’ll try to save White in a game that ended in just four turns.
+
+[First move](#meet-your-rook) · [Daily practice](#choose-a-short-session) · [Beat the trap](#beat-the-trap) · [Calculation](#think-one-reply-ahead) · [Play](#play-a-game) · [Review](#retry-the-turn) · [Settings](#set-your-pace)
+
+## Meet your rook
+
+Look for the piece shaped like a castle tower. Tap its number or press the matching key. You can try as often as you like during the introduction.
+
+![The owl asks you to find the rook among a white knight, rook and bishop.](screenshots/find-rook.png)
+
+Found **2**? Trace a straight line up from the rook to the black pawn. The rook can travel any distance along a clear row or column. It captures by landing on the other piece’s square. Try that in **Capture**, then start the first lesson.
+
+### Read your first move
+
+In **Learn → Meet the rook**, point to the square just above the rook. That’s **d5**. Now follow the same column two more squares. Where do you land?
+
+![The rook begins on d4. Three numbered destinations and a guide to reading Rd7 sit beside the board.](screenshots/tap.png)
+
+**Rd7** means “rook to d seven.” The capital **R** names the piece. The **d** at the bottom gives you the column. The **7** at the side gives you the row. Tap **Show me d7** to see where they meet, or move the rook there yourself.
+
+### See what changed
+
+Choose **Show me why**. Step through **Before**, **Move** and **Effect**. Look at the empty squares between the rook and the arrowhead.
+
+![The replay highlights row seven and draws a green arrow from the rook on d7 to g7.](screenshots/film-effect.png)
+
+The black king on g8 is safe for now. A king can move one square in any direction, but it can’t step onto a square the opponent attacks. **Which of f7, g7 or h8 can Black use?**
+
+<details>
+<summary>Check your answer with the owl</summary>
+
+**h8** is safe. Both f7 and g7 lie on the row the rook guards. There’s another safe move outside the three choices. Can you find it on row eight?
+
+![The owl checks the answer h8 on the same board and explains why it works.](screenshots/in-lesson-extra.png)
+
+</details>
+
+Try **Ask the owl → Test me** inside the lesson. Ask “What changed?” for another look or **Back to lesson** to pick up where you stopped. The [owl guide](../COACH.md) explains how to explore a position on a separate board in **Coach**.
+
+## Choose a short session
+
+Open **Today** and choose **Continue learning** for the next lesson. If you only have ten minutes, select **10 min → Start routine**. For a longer session, pick 25 or 45 minutes. The numbered days in **Your first week** open a list of exercises.
+
+![Today in dark mode with a bishop lesson, the Challenge room, a timed routine and a seven-day checklist.](screenshots/today-dark.png)
+
+Use **Learn → All lessons** to jump to a topic or try a chapter test. For the next few days, follow the [first-week plan](../FIRST_WEEK.md) or choose a position that gave you trouble in a game.
+
+## Beat the trap
+
+Open **Today → Challenge room**. Start with **Beat the trap**. If you tend to lose pieces, try **Free captures** and ask who can take back. For a harder finish, choose **Two moves ahead** and predict the reply before you move.
+
+![The Challenge room groups 700 positions into six skills and offers a separate set from your own games.](screenshots/challenge-room.png)
+
+### Find the target
+
+You’re Black, so your pieces are at the bottom. White just brought the queen to h5. Select **Watch** to replay the move. Follow the queen’s diagonal, then the bishop’s diagonal from c4. **Which black pawn do they both attack?**
+
+![A reversed board shows White’s queen on h5 and bishop on c4. The choices are h7, f7 and e5.](screenshots/trap.png)
+
+<details>
+<summary>Show the threat and play the defence</summary>
+
+Both attack **f7**. Moving your knight from g8 to f6 would attack the queen, but White could take the pawn immediately. The bishop protects the queen on f7, so your king can’t capture her. That’s checkmate.
+
+Move your **g7 pawn to g6**. It cuts the queen’s path to f7 and attacks her on h5. One move does both jobs.
+
+![Black has moved a pawn from g7 to g6, blocking the queen’s diagonal and attacking the queen.](screenshots/defence.png)
+
+Choose **Retry** to find the move again or **Play it out** to see what happens if the queen retreats.
+
+</details>
+
+Next, try mixed positions in **Puzzles** without a theme to tell you what to look for. Revisit a missed position when it comes due. The [training guide](../CONTENT.md) explains how the review intervals work.
+
+## Think one reply ahead
+
+Open **Calculation**, set **My decisions** to two and predict the other side’s reply between your moves. Try **Frozen board** when you’re ready to keep track of the moves in your head. On the results screen, select moves in **Yours** and **Training** to replay the first place the two lines differ.
+
+![A completed ten-decision calculation drill shows Black’s promotion to a queen and two replayable move lists.](screenshots/ten-decisions.png)
+
+A different move may be playable. In **Quiet plans**, try two ideas, give a reason for each and predict a reply to each. Compare your predictions with Stockfish, the local chess engine.
+
+### Try a surprise check
+
+In **King’s escape**, choose **The immediate trap** and step through **Watch**. Black’s bishop has just moved to b8. White’s queen can reach it. **Why can’t White take it?**
+
+![A yellow arrow runs from the black rook on h1 up the open column to the white king on h8.](screenshots/countercheck.png)
+
+The bishop uncovered the rook on h1. White is now in **check**, which means the king is under attack. Taking the bishop would leave the king in danger. Use **Show move** to see one response or **Branch here** to investigate your own.
+
+## Play a game
+
+Choose a **Friendly** game against the computer. After both sides move, read **What changed?** and trace the arrows. Here the knight on c6 attacks two important central squares. Hide the arrows and see if you can point to both.
+
+![Friendly play after e4 and Nc6 with arrows from the knight to d4 and e5.](screenshots/owl-friendly.png)
+
+Use **Check threats** when you’re unsure what the opponent wants. Try **Take back** and play a different move to compare the result.
+
+### Play on one laptop
+
+Choose **Play my cousin**, pick your colour and take turns. Competition keeps coaching and analysis locked until the game ends. Afterward you can check your record, swap colours or practise a turning point.
+
+![The game ends in checkmate with Black’s queen on h4. The result panel offers Try that turn, Review game and Rematch.](screenshots/cousin-result.png)
+
+Here White moved the f-pawn to f3 and the g-pawn to g4. Look along **h4 → g3 → f2 → e1**. Both pawns have left the queen a clear path to the king. **What if the second pawn had stopped one square sooner?**
+
+## Retry the turn
+
+Choose **Try that turn** when offered. This time move the pawn from **g2 to g3**. Now imagine Black’s queen on h4 again.
+
+![Review shows the new line with a white pawn on g3 blocking the route from h4 to the king on e1.](screenshots/cousin-retry.png)
+
+The pawn blocks the diagonal and would attack a queen on h4. It’s the same idea you used as Black in [Beat the trap](#beat-the-trap). Choose **Play their reply** to keep going. The original game stays available alongside your new line.
+
+For a closer look at a finished game, open **Review**.
+
+1. Pick a move just before a surprise. Write what you expected in **Notes**.
+2. In **Analysis**, record your idea and choose **Compare next move**. Use **Analyse full line** to look further.
+3. When offered, choose **Save and retry mistake**. Find it later in **Challenge room → From my games**.
+
+## Set your pace
+
+In **Progress**, check what you solved independently and look for recurring mistakes. Pick one thing to practise tomorrow. If you kept missing checks, try **Dodge mate** before your next game.
+
+![Settings shows Move first, board and text controls, separate lesson and game sounds, and local backup options.](screenshots/settings-intro.png)
+
+- **Move first** skips the opening question on your turns. Switch back to **Guided** in a lesson when you want the extra step.
+- **Reduce motion** keeps the highlighted squares while skipping animations. **Lesson sounds** and **Move sounds** are separate switches.
+- **Save backup** keeps a copy of your games, lessons, notes and settings. Use **Preview backup** before restoring.
+- **Replay introduction** brings back the miniature board for another try.
+
+Ready for another game? Before each move, ask **“What did their last move make possible?”** Then look for a square you can protect while attacking something of theirs.

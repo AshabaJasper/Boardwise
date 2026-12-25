@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "snapshotId": "97299469-e601-4a4e-97b4-438f89ad5a09",
+  "fen": "6k1/8/8/8/3R4/8/8/6K1 w - - 0 1",
+  "explanation": "The rook keeps either its letter or its number. The squares d4, d5, d6 and d7 all use column d. Nothing blocks that path. Moving to e5 would change both the letter and the number, which is a diagonal.",
+  "exercise": "From d4, choose another square that keeps the number 4. Trace every square between the start and the finish.",
+  "variations": [
+    {
+      "label": "Along the file",
+      "moves": [
+        "d4d7"
+      ]
+    },
+    {
+      "label": "Across the rank",
+      "moves": [
+        "d4a4"
+      ]
+    }
+  ]
+}

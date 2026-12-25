@@ -1,0 +1,660 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Chess, DEFAULT_POSITION, type Color } from 'chess.js'
+import { ArrowLeftRight, Download, Pause, Play, Undo2, ChevronDown, Trophy } from 'lucide-react'
+import { Stage } from './Stage'
+import { PracticeGuide, practiceTrail } from './PracticeGuide'
+import { useDesk, search } from './desk'
+import {
+  advance,
+  budgets,
+  claim,
+  clock,
+  defaults,
+  finish,
+  flag,
+  gamePgn,
+  levels,
+  names,
+  novice,
+  other,
+  replay,
+  startGame,
+  timeLabel,
+  undo,
+  winner,
+  type Game,
+  type Settings,
+} from './match'
+import { coachFact } from './coachFacts'
+import { GameReaction, PlayChallenges, RematchLesson } from './GameReaction'
+import { cousinTally, friendlyNotes, reactionTrail } from './gameReactions'
+import Review from './Review'
+import './games.css'
+
+export default function Games() {
+  const { p } = useDesk()
+  if (p.page === 'review' && !(p.game && !p.game.result && p.game.mode !== 'friendly')) return <Review />
+  return <PlayRoom />
+}
+
+function PlayRoom() {
+  const { p, set } = useDesk()
+  const g: Game | null = p.game
+  const [launch, setLaunch] = useState('')
+  const [setup, setSetup] = useState(!g || !!p.playStart)
+  function begin(next: Game) {
+    setLaunch(next.id)
+    setSetup(false)
+    set({ game: next, playStart: null })
+  }
+  if (!g || setup || p.playStart) {
+    return (
+      <Setup
+        begin={begin}
+        previous={g}
+        cancel={() => {
+          setSetup(false)
+          set({ playStart: null })
+        }}
+      />
+    )
+  }
+  return (
+    <Match
+      key={g.id}
+      game={g}
+      started={g.id === launch}
+      begin={begin}
+      setup={() => {
+        setLaunch('')
+        setSetup(true)
+      }}
+    />
+  )
+}
+
+function Setup({
+  previous,
+  begin,
+  cancel,
+}: {
+  previous: Game | null
+  begin: (g: Game) => void
+  cancel: () => void
+}) {
+  const { p } = useDesk()
+  const fen: string = p.playStart || DEFAULT_POSITION
+  const [s, change] = useState<Settings>(() => ({ ...defaults, side: new Chess(fen).turn() }))
+  const [random, shuffle] = useState(false)
+  const [time, control] = useState('0')
+  const [minutes, m] = useState('5')
+  const [seconds, inc] = useState('3')
+  const [error, warn] = useState('')
+  const [replace, confirm] = useState(false)
+  const rival = s.mode === 'cousin'
+  const live = !!previous && !previous.result
+  function start() {
+    try {
+      const [a, b] = time === 'custom' ? [+minutes, +seconds] : time.split('+').map(Number)
+      if (
+        time === 'custom' &&
+        (!Number.isFinite(a) || a < 0.1 || a > 240 || !Number.isInteger(b) || b < 0 || b > 300)
+      )
+        throw Error('Use 0.1 to 240 minutes and 0 to 300 seconds of increment.')
+      const side = random ? (Math.random() < 0.5 ? 'w' : 'b') : s.side
+      begin(startGame(fen, { ...s, side, base: Math.round(a * 60000), inc: b ? b * 1000 : 0 }))
+    } catch (e) {
+      warn(String(e))
+    }
+  }
+  return (
+    <Stage
+      title="Play"
+      subtitle={fen === DEFAULT_POSITION ? 'A new game' : 'From your position'}
+      fen={fen}
+      flip={!random && s.side === 'b'}
+      locked
+      hideMoves
+    >
+      <div className="stack">
+        <h2>{rival ? 'Play my cousin' : 'Play the computer'}</h2>
+        <div className="match-pair">
+          <button className={!rival ? 'primary' : ''} onClick={() => change({ ...s, mode: 'friendly' })}>
+            Computer
+          </button>
+          <button className={rival ? 'primary' : ''} onClick={() => change({ ...s, mode: 'cousin' })}>
+            Play my cousin
+          </button>
+        </div>
+        <label>
+          Your colour
+          <select
+            value={random ? 'random' : s.side}
+            onChange={(e) => {
+              const value = e.target.value
+              shuffle(value === 'random')
+              if (value !== 'random') change({ ...s, side: value as Color })
+            }}
+          >
+            <option value="w">White</option>
+            <option value="b">Black</option>
+            <option value="random">Random</option>
+          </select>
+        </label>
+        {rival ? (
+          <label>
+            <input
+              type="checkbox"
+              checked={s.autoFlip}
+              onChange={(e) => change({ ...s, autoFlip: e.target.checked })}
+            />{' '}
+            Flip after each turn
+          </label>
+        ) : (
+          <>
+            <label>
+              Opponent
+              <select
+                value={s.level}
+                onChange={(e) => change({ ...s, level: e.target.value as Game['level'] })}
+              >
+                {levels.map((l) => (
+                  <option key={l} value={l}>
+                    {l} · {l === 'Easy' ? 'human-style beginner' : 'Stockfish 19'}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Game type
+              <select value={s.mode} onChange={(e) => change({ ...s, mode: e.target.value as Game['mode'] })}>
+                <option value="friendly">Friendly with coaching</option>
+                <option value="quiet">Quiet competition</option>
+              </select>
+            </label>
+          </>
+        )}
+        <label>
+          Clock
+          <select value={time} onChange={(e) => control(e.target.value)}>
+            <option value="0">Untimed</option>
+            <option value="10+5">10 + 5</option>
+            <option value="15+10">15 + 10</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        {time === 'custom' && (
+          <div className="match-pair">
+            <label>
+              Minutes
+              <input
+                type="number"
+                min="0.1"
+                step="0.1"
+                max={240}
+                value={minutes}
+                onChange={(e) => m(e.target.value)}
+              />
+            </label>
+            <label>
+              Seconds added
+              <input type="number" min={0} max={300} value={seconds} onChange={(e) => inc(e.target.value)} />
+            </label>
+          </div>
+        )}
+        {s.mode !== 'friendly' && (
+          <small>
+            Competition locks other workspaces, coaching, exports and takebacks until the game ends.
+          </small>
+        )}
+        {time !== '0' && (
+          <small>
+            Pause stops both clocks. Minimising leaves them running. Reopening the app restores the last saved
+            second, paused.
+          </small>
+        )}
+        {error && <p role="alert">{error}</p>}
+        {live && replace && (
+          <p className="note">
+            Starting this game will replace the unfinished friendly game. Return to it first to export your
+            moves.
+          </p>
+        )}
+        <button className="primary wide" onClick={() => (live && !replace ? confirm(true) : start())}>
+          {live && replace ? 'Replace unfinished game' : 'Start game'}
+        </button>
+        {(previous || p.playStart) && (
+          <button onClick={cancel}>{previous ? 'Return to game' : 'Use initial position'}</button>
+        )}
+        {rival && <Score />}
+        <PlayChallenges />
+      </div>
+    </Stage>
+  )
+}
+
+function Score() {
+  const { p, go } = useDesk()
+  const { record, wins, draws, losses } = cousinTally(p.games)
+  return (
+    <details className="cousin-record">
+      <summary>
+        <Trophy /> Your cousin record
+        <b>
+          {wins} won · {losses} lost · {draws} drawn
+        </b>
+        <ChevronDown />
+        {record.length > 0 && (
+          <div className="cousin-track" aria-hidden="true">
+            {wins > 0 && <span style={{ flex: wins }} />}
+            {losses > 0 && <span className="loss" style={{ flex: losses }} />}
+            {draws > 0 && <span className="draw" style={{ flex: draws }} />}
+          </div>
+        )}
+      </summary>
+      {!record.length && <p>Play a full game here together to start your history.</p>}
+      {record
+        .slice()
+        .reverse()
+        .map((g) => (
+          <button
+            key={g.id}
+            onClick={() =>
+              go('review', { reviewStart: { gameId: g.id, fen: g.fen, moves: g.moves, cursor: 0 } })
+            }
+          >
+            <span>
+              {new Date(g.at).toLocaleDateString()} · {names[g.side]} · {g.reason}
+            </span>
+            {g.result === winner(g.side) ? 'Won' : g.result === '1/2-1/2' ? 'Draw' : 'Lost'}
+          </button>
+        ))}
+    </details>
+  )
+}
+
+function Match({
+  game,
+  started,
+  setup,
+  begin,
+}: {
+  game: Game
+  started: boolean
+  setup: () => void
+  begin: (g: Game) => void
+}) {
+  const { p, set, review } = useDesk()
+  const [running, run] = useState(started && !game.result)
+  const [t0, reset] = useState(() => performance.now() - (game.pending || 0))
+  const [now, tick] = useState(() => performance.now())
+  const [message, tell] = useState('')
+  const [error, warn] = useState('')
+  const [confirm, request] = useState('')
+  const [cursor, seek] = useState(game.moves.length)
+  const [showHint, hint] = useState(false)
+  const [shown, illustrate] = useState(false)
+  const [offer, offerDraw] = useState<Color | null>(null)
+  const [claimNext, claiming] = useState(false)
+  const n = game.moves.length
+  const { board, count, counts } = useMemo(() => replay(game.fen, game.moves), [game.id, n])
+  const turn = board.turn(),
+    cousin = game.mode === 'cousin',
+    friendly = game.mode === 'friendly'
+  const done = !!game.result,
+    competitive = !friendly && !done,
+    bot = !cousin && turn !== game.side
+  const g = { ...game, pending: 0 }
+  const elapsed = () => (running ? Math.max(0, performance.now() - t0) : game.pending || 0)
+  const left = clock(g, running ? Math.max(0, now - t0) : game.pending || 0)
+  const canClaim = claim(board, count)
+  const guard = useRef(0)
+  function store(next: Game, play = true) {
+    guard.current++
+    const stamp = performance.now()
+    reset(stamp - (next.pending || 0))
+    tick(stamp)
+    run(play && !next.result)
+    seek(next.moves.length)
+    request('')
+    offerDraw(null)
+    hint(false)
+    illustrate(false)
+    claiming(false)
+    warn('')
+    set({
+      game: next,
+      ...(next.result ? { games: [...p.games.filter((x: Game) => x.id !== next.id), next] } : {}),
+    })
+  }
+  function timeout(ms: number) {
+    if (!game.base || clock(g, ms)[turn] > 0) return false
+    store(finish({ ...g, pending: ms }, flag(board)))
+    return true
+  }
+  function move(u: string) {
+    if (!running || done) return
+    try {
+      const ms = elapsed()
+      if (timeout(ms)) return
+      const next = advance(g, u, ms)
+      if (claimNext) {
+        const result = replay(next.fen, next.moves),
+          draw = claim(result.board, result.count)
+        if (draw && next.reason !== 'Checkmate') {
+          store(finish({ ...g, pending: ms }, draw))
+          return
+        }
+        tell('That move does not qualify for a draw claim here.')
+        claiming(false)
+        return
+      }
+      store(next)
+      tell('')
+    } catch (e) {
+      warn('Move was not applied. ' + String(e))
+    }
+  }
+  useEffect(() => {
+    if (!running || done) return
+    const epoch = guard.current
+    let lastSave = performance.now()
+    const timer = setInterval(
+      () => {
+        if (guard.current !== epoch) return
+        const ms = elapsed(),
+          stamp = performance.now()
+        if (timeout(ms)) return
+        if (g.base) tick(stamp)
+        if (stamp - lastSave >= 1000) {
+          set({ game: { ...g, pending: ms } })
+          lastSave = stamp
+        }
+      },
+      g.base ? 100 : 1000,
+    )
+    return () => {
+      clearInterval(timer)
+      // Navigating to another workspace during friendly practice pauses the
+      // game. Guard against a late cleanup overwriting a new move or rematch.
+      if (guard.current === epoch && friendly) {
+        const pending = elapsed()
+        set((prev) =>
+          prev.game?.id === g.id && prev.game.moves.length === n && !prev.game.result
+            ? { game: { ...g, pending } }
+            : {},
+        )
+      }
+    }
+  }, [running, t0, n])
+  useEffect(() => {
+    if (!bot || !running || done) return
+    const control = new AbortController()
+    const token = guard.current
+    const timer = setTimeout(
+      async () => {
+        try {
+          let u: string
+          if (g.level === 'Easy') u = novice(board)
+          else {
+            const [d, ms, skill] = budgets[g.level]
+            const budget = g.base ? Math.min(ms, Math.max(60, Math.floor(left[turn] / 12))) : ms
+            u = (await search(g.fen, g.moves, d, budget, skill, control.signal)).best
+          }
+          if (control.signal.aborted || token !== guard.current) return
+          if (!board.moves({ verbose: true }).some((m) => m.lan === u)) throw Error('Invalid engine move.')
+          move(u)
+        } catch (e) {
+          if (!control.signal.aborted && token === guard.current) {
+            store({ ...g, pending: elapsed() }, false)
+            warn('Computer paused. Resume to retry. ' + String(e))
+          }
+        }
+      },
+      g.level === 'Easy' ? 450 : 80,
+    )
+    return () => {
+      clearTimeout(timer)
+      control.abort()
+    }
+  }, [bot, running, n, t0])
+  const result = game.result
+  const top = cousin && g.autoFlip ? turn : g.side
+  const history = useMemo(() => board.history({ verbose: true }), [board])
+  const last = history.at(-1)
+  const coaching = friendly && running && !done && cursor === n
+  const notes = useMemo(() => (coaching ? friendlyNotes(game, history) : []), [coaching, history, game.side])
+  const recent = notes.at(-1)
+  const threat = useMemo(
+    () => (coaching && showHint && !bot ? coachFact(board, 'threat') : undefined),
+    [coaching, board, showHint, bot],
+  )
+  const mark = !threat && shown ? recent : undefined
+  const line = history
+    .slice(-2)
+    .map((m) => m.san)
+    .join('   ')
+  async function save() {
+    try {
+      tell((await window.bw.exportText('pgn', gamePgn(game))) ? 'PGN saved.' : 'Export cancelled.')
+    } catch (e) {
+      warn('Could not save this file. ' + String(e))
+    }
+  }
+  function pause() {
+    const ms = elapsed()
+    if (!timeout(ms)) store({ ...g, pending: ms }, !running)
+  }
+  function end(reason: 'draw' | 'resign') {
+    const ms = elapsed()
+    if (timeout(ms)) return
+    const side = cousin ? turn : g.side
+    store(
+      finish(
+        { ...g, pending: ms },
+        reason === 'resign'
+          ? { result: winner(other(side)), reason: names[side] + ' resigned' }
+          : { result: '1/2-1/2', reason: 'Draw by agreement' },
+      ),
+    )
+  }
+  const opponent = cousin ? 'Cousin' : g.level === 'Easy' ? 'Easy computer' : 'Stockfish · ' + g.level
+  return (
+    <Stage
+      title={cousin ? 'Play my cousin' : 'Play'}
+      subtitle={'You have ' + names[g.side] + ' · ' + (friendly ? 'Friendly' : 'Competition')}
+      fen={g.fen}
+      moves={g.moves}
+      cursor={cursor}
+      flip={top === 'b'}
+      competitive={competitive}
+      trail={
+        mark ? reactionTrail(mark, 'match' + n) : coaching ? practiceTrail(last?.lan, 'ready', n) : undefined
+      }
+      arrows={threat?.arrows || mark?.arrows}
+      highlights={threat?.highlights}
+      locked={done || bot || !running || cursor !== n}
+      onCursor={competitive ? undefined : seek}
+      hideMoves={competitive}
+      onMove={move}
+      toolbar={
+        <div className="match-clocks">
+          {([other(top), top] as Color[]).map((c) => (
+            <div key={c} className={turn === c && !done ? 'active' : ''}>
+              <span>
+                {c === 'w' ? '○' : '●'} {c === g.side ? 'You' : opponent}
+              </span>
+              <strong>{g.base ? timeLabel(left[c]) : names[c]}</strong>
+            </div>
+          ))}
+        </div>
+      }
+    >
+      <div className="stack">
+        {done ? (
+          <>
+            <h2>{result === '1/2-1/2' ? 'Draw' : result === '1-0' ? 'White wins' : 'Black wins'}</h2>
+            <p>
+              {g.reason} · {result}
+            </p>
+            {cousin && <Score />}
+            <RematchLesson game={game} />
+            <button className="wide" onClick={() => review(g.fen, g.moves, 0)}>
+              Review game
+            </button>
+            <div className="row">
+              <button onClick={() => begin(startGame(g.fen, g))}>Rematch</button>
+              <button onClick={() => begin(startGame(g.fen, { ...g, side: other(g.side) }))}>
+                <ArrowLeftRight size={15} /> Swap colours
+              </button>
+              <button onClick={setup}>New game</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <h2>
+              {!running
+                ? 'Game paused'
+                : bot
+                  ? 'Computer thinking…'
+                  : cousin
+                    ? names[turn] + ' to move'
+                    : 'Your move'}
+            </h2>
+            {board.isCheck() && <strong>{names[turn]} is in check.</strong>}
+            {competitive && line && (
+              <p>
+                Latest moves · <b>{line}</b>
+              </p>
+            )}
+            {cursor !== n && (
+              <button className="primary" onClick={() => seek(n)}>
+                Return to live position
+              </button>
+            )}
+            {!running && <p>Both clocks are stopped. Your game is saved locally.</p>}
+            {coaching &&
+              (threat ? (
+                <PracticeGuide title="Look for threats" text={threat.text} />
+              ) : recent ? (
+                <GameReaction notes={notes} side={g.side} visible={shown} toggle={() => illustrate(!shown)} />
+              ) : !bot ? (
+                <PracticeGuide
+                  title={board.isCheck() ? 'How can you get out of check?' : 'Which squares can you control?'}
+                  text={
+                    board.isCheck()
+                      ? coachFact(board, 'hint').text
+                      : 'Pick a piece to see its possible moves. Look for a way to reach the centre.'
+                  }
+                />
+              ) : null)}
+            <div className="row">
+              <button className={running ? '' : 'primary wide'} onClick={pause}>
+                {running ? (
+                  <>
+                    <Pause size={15} /> Pause
+                  </>
+                ) : (
+                  <>
+                    <Play size={15} /> Resume game
+                  </>
+                )}
+              </button>
+              {coaching && !bot && (
+                <button
+                  onClick={() => {
+                    illustrate(false)
+                    hint(!showHint)
+                  }}
+                >
+                  {showHint ? 'Hide hint' : 'Check threats'}
+                </button>
+              )}
+              {friendly && n > (g.side === turn ? 1 : 0) && (
+                <button
+                  onClick={() => {
+                    store(undo(g), running)
+                    tell('Move taken back.')
+                  }}
+                >
+                  <Undo2 size={15} /> Take back
+                </button>
+              )}
+            </div>
+            {!bot && running && canClaim && (
+              <button
+                className="primary"
+                onClick={() => {
+                  const ms = elapsed()
+                  if (!timeout(ms)) store(finish({ ...g, pending: ms }, canClaim))
+                }}
+              >
+                Claim draw
+              </button>
+            )}
+            {!bot &&
+              running &&
+              !canClaim &&
+              (Number(board.fen().split(' ')[4]) === 99 || [...counts.values()].some((v) => v >= 2)) && (
+                <button onClick={() => claiming(!claimNext)}>
+                  {claimNext ? 'Cancel claim' : 'Claim by intended move'}
+                </button>
+              )}
+            {claimNext && <p>Select the move that would produce the third occurrence or 50-move draw.</p>}
+            {cousin &&
+              running &&
+              (offer ? (
+                <div className="note">
+                  <p>{names[offer]} offers a draw. Pass the laptop.</p>
+                  <div className="row">
+                    <button onClick={() => end('draw')}>Accept draw</button>
+                    <button onClick={() => offerDraw(null)}>Decline</button>
+                  </div>
+                </div>
+              ) : (
+                <button onClick={() => offerDraw(turn)}>Offer draw</button>
+              ))}
+            {confirm === 'resign' ? (
+              <div className="note">
+                <p>End this game as a loss for {names[cousin ? turn : g.side]}?</p>
+                <div className="row">
+                  <button className="danger" onClick={() => end('resign')}>
+                    Confirm resignation
+                  </button>
+                  <button onClick={() => request('')}>Cancel</button>
+                </div>
+              </div>
+            ) : (
+              <div className="row">
+                {friendly && (
+                  <button
+                    onClick={() => {
+                      pauseIfActive()
+                      setup()
+                    }}
+                  >
+                    New game
+                  </button>
+                )}
+                <button className="link" onClick={() => request('resign')}>
+                  Resign
+                </button>
+              </div>
+            )}
+            {competitive && <small>Competition · coaching, export and review unlock when you finish.</small>}
+          </>
+        )}
+        {!competitive && (
+          <button onClick={save}>
+            <Download size={15} /> Export PGN
+          </button>
+        )}
+        {message && <p aria-live="polite">{message}</p>}
+        {error && <p role="alert">{error}</p>}
+      </div>
+    </Stage>
+  )
+  function pauseIfActive() {
+    if (running) pause()
+  }
+}

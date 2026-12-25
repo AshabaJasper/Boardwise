@@ -1,0 +1,192 @@
+.practice-guide.game-reaction,
+.rematch-lesson,
+.rematch-drill {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65em;
+  padding: 0.85em;
+  border-radius: 16px;
+  background: var(--soft);
+  color: var(--ink);
+}
+.reaction-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+.reaction-heading .owl {
+  width: 3.35em;
+  margin: -0.3em -0.2em -0.3em -0.2em;
+}
+.reaction-heading strong {
+  font-size: 1.05em;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+.reaction-heading h3 {
+  line-height: 1.12;
+}
+.reaction-heading small {
+  display: block;
+  color: var(--green);
+  font-weight: 640;
+  margin-bottom: 0.2em;
+}
+.reaction-heading button.reaction-show {
+  margin-left: auto;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  padding: 0.42em 0.62em;
+  border-radius: 9px;
+}
+.reaction-list {
+  display: grid;
+  gap: 0.45em;
+}
+.reaction-line {
+  padding: 0.62em 0.72em;
+  border-radius: 11px;
+  background: var(--paper);
+  box-shadow: var(--tactile);
+  animation: reaction-in 0.3s ease-out;
+}
+.reaction-line.again,
+.rematch-drill[data-result='again'] {
+  background: var(--retry-bg);
+  color: var(--retry-ink);
+}
+.reaction-line.right,
+.rematch-drill[data-result='right'] {
+  background: var(--correct-bg);
+  color: var(--correct-ink);
+}
+.reaction-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.89em;
+  gap: 0.3em 0.7em;
+  flex-wrap: wrap;
+}
+.reaction-label span {
+  display: inline-flex;
+  gap: 0.35em;
+  align-items: center;
+  font-weight: 760;
+  color: var(--green);
+}
+.reaction-line.again .reaction-label span {
+  color: var(--retry-ink);
+}
+.reaction-label svg,
+.cousin-record svg {
+  width: 1.23em;
+  height: 1.23em;
+}
+.reaction-label b {
+  font-weight: 650;
+  font-size: 0.93em;
+  opacity: 0.89;
+  font-variant-numeric: tabular-nums;
+}
+.reaction-line p,
+.rematch-lesson p,
+.rematch-drill p {
+  font-size: 0.94em;
+  line-height: 1.38;
+  margin-top: 0.24em;
+}
+.rematch-lesson .row > button,
+.rematch-drill .row > button {
+  flex: 1 1 auto;
+}
+.play-challenges svg:last-child {
+  margin-left: auto;
+}
+.cousin-record {
+  border-radius: 13px;
+  padding: 0.65em 0.8em;
+  background: var(--bg);
+}
+.cousin-record summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em 0.65em;
+  color: var(--green);
+  font-size: 0.91rem;
+  list-style: none;
+}
+.cousin-record summary > svg:last-child {
+  margin-left: auto;
+}
+.cousin-record[open] summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.cousin-record summary b {
+  color: var(--ink);
+  font-size: 0.94em;
+  font-weight: 680;
+}
+.cousin-record button {
+  margin-top: 0.55em;
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  gap: 0.5em;
+  font-size: 0.84em;
+}
+.cousin-record button span {
+  color: var(--ink);
+}
+.cousin-record p {
+  font-size: 0.9em;
+  margin-top: 0.4em;
+}
+.cousin-track {
+  display: flex;
+  overflow: hidden;
+  gap: 3px;
+  height: 6px;
+  width: 100%;
+  margin-top: 0.28em;
+  border-radius: 20px;
+}
+.cousin-track span {
+  background: var(--green);
+}
+.cousin-track .loss {
+  background: var(--retry-stroke);
+}
+.cousin-track .draw {
+  background: var(--muted);
+}
+@keyframes reaction-in {
+  from {
+    opacity: 0.3;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 1100px), (max-height: 680px) {
+  .reaction-heading .owl {
+    width: 2.9em;
+  }
+  .practice-guide.game-reaction,
+  .rematch-lesson,
+  .rematch-drill {
+    gap: 0.48em;
+    padding: 0.65em;
+  }
+  .reaction-line p {
+    font-size: 0.89em;
+  }
+}
+
+.room:has(.review-tools) header .row > button.primary {
+  color: #fffaf0;
+}

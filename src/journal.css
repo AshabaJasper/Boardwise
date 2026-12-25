@@ -1,0 +1,122 @@
+.journal {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+  gap: var(--gap);
+  overflow: auto;
+  align-items: start;
+  padding: 0 6px 36px 0;
+}
+.journal article {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  overflow-wrap: anywhere;
+  padding: clamp(15px, 2vw, 33px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.journal h2:not(:first-child),
+.journal h3 {
+  margin-top: 0.45em;
+}
+.journal hr {
+  border: 0;
+  height: 1px;
+  background: var(--line);
+  width: 100%;
+  margin: 5px 0;
+}
+.journal progress {
+  width: 100%;
+  height: 10px;
+}
+.journal .lead {
+  display: grid;
+  grid-template-columns: 32% minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1.5rem;
+}
+.lead .stack {
+  gap: 8px;
+  align-items: flex-start;
+}
+.lead .diagram {
+  border: 1px solid var(--line);
+}
+.lead .stack h2 {
+  margin: 0;
+}
+.journal .agenda button,
+.journal .task {
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 15px;
+}
+.journal .agenda button {
+  width: 100%;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 1em 0.4em;
+}
+.agenda button:last-child {
+  border-bottom: 0;
+}
+.agenda b {
+  width: 4em;
+  flex-shrink: 0;
+}
+.agenda small {
+  display: block;
+  margin-top: 3px;
+  font-weight: 450;
+}
+.agenda svg {
+  margin-left: auto;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.days button {
+  padding: 0.6em 0.2em;
+}
+.days [aria-pressed='true'],
+.days button:hover:not(:disabled, .sq) {
+  background: var(--btn);
+  color: white;
+}
+.stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding: 0.5em 0;
+}
+.stat strong,
+.stat b {
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+.preview {
+  font:
+    0.83em/1.55 Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+@media (max-width: 970px) {
+  .journal .lead {
+    grid-template-columns: 1fr;
+  }
+  .lead .diagram {
+    display: none;
+  }
+}

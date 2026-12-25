@@ -1,0 +1,113 @@
+# Boardwise architecture
+
+Boardwise runs a local React application in Electron. The renderer owns the chessboard and learning state. The main process owns persistence, native dialogs and one Stockfish worker. Vite bundles the course, images, sounds and UI so the installed application opens from disk.
+
+## Runtime boundaries
+
+```mermaid
+flowchart TB
+  subgraph UI["Sandboxed renderer"]
+    View["React views and board"]
+    State["Desk context and profile"]
+    Rules["Chess rules and training logic"]
+    View <--> State
+    View <--> Rules
+  end
+  Course["Bundled lessons and puzzles"] --> Rules
+  State <-->|"window.bw"| Bridge["Isolated preload"]
+  Bridge <-->|"Named IPC requests"| Main["Electron main process"]
+  Main <--> Store[("Local SQLite profile")]
+  Main <-->|"Explicit file operations"| Files["Backups, chess files and coach snapshots"]
+  Main <-->|"UCI over standard streams"| Worker["Stockfish.js and WebAssembly"]
+```
+
+| Boundary | Code to read | Responsibility |
+| --- | --- | --- |
+| Window | [desktop/main.cjs](../desktop/main.cjs) | Opens the built entry point, enables sandboxing and context isolation, and limits requests to local application assets and data URLs. |
+| Desktop API | [desktop/preload.cjs](../desktop/preload.cjs) · [src/desk.ts](../src/desk.ts) | Exposes named operations on `window.bw`. The main process verifies the sender, frame and entry URL before dispatch. |
+| Profile | [src/main.tsx](../src/main.tsx) · [desktop/storage.cjs](../desktop/storage.cjs) | Loads saved state, merges defaults, routes views and persists profile updates. |
+| Position | [src/Stage.tsx](../src/Stage.tsx) · [desktop/position.cjs](../desktop/position.cjs) | Handles input and drawing in the renderer. The desktop side independently replays positions submitted for analysis and sharing. |
+
+## From a tap to the next review
+
+A position is reconstructed from a starting FEN, an ordered list of coordinate moves and a cursor. FEN describes the board and turn. A move such as `d4d7` identifies its starting and ending squares. The interface can display the same move as `Rd7`, or “rook to d7.”
+
+```mermaid
+flowchart TD
+  Input["Board, keyboard or numbered choice"] --> Legal{"Legal move?"}
+  Legal -->|No| Rule["Explain the rule and keep the position"]
+  Legal -->|Yes| Goal{"Matches the exercise?"}
+  Goal -->|No| Retry["Explain the difference and allow another try"]
+  Goal -->|Yes| Move["Append the move and show its effect"]
+  Move --> More{"More steps?"}
+  More -->|Yes| Next["Prompt for a move or a prediction"]
+  Next --> Input
+  More -->|No| Credit{"Eligible for independent credit?"}
+  Credit -->|Yes| Solo["Record independent completion"]
+  Credit -->|No| Assisted["Keep practice status"]
+  Rule --> History["Attempt history and lesson state"]
+  Retry --> History
+  Solo --> History
+  Assisted --> History
+  History --> Save["Save profile"]
+  History --> Due["Today and scheduled recall"]
+```
+
+This flow describes a guided lesson. Other modes reuse the board with different goals.
+
+- [Training](../src/Training.tsx) checks the lesson step and accepted alternatives. [Teaching plans](../src/teachPlan.ts) supply questions and explanations. [Move choices](../src/round.ts) and the [three-stage replay](../src/lessonFilm.ts) use the position on the board. A legal move outside an exercise can still be a good chess move.
+- [Practice](../src/Practice.tsx) starts each puzzle **after** the opponent’s setup move. [Academy](../src/academy.ts) combines course data, filters puzzles and schedules the latest attempt for each ID. A hint, miss or reveal changes eligibility for independent credit. Keep IDs stable across content updates.
+- [Challenge room](../src/Arena.tsx) draws from [challenge decks](../src/arenaBank.ts), including retries saved in Review. It tracks clean solves and practice separately. [Calculation](../src/Lab.tsx) can hold the displayed position still while the learner enters a line.
+- [Play](../src/Games.tsx) uses [match rules](../src/match.ts) for clocks, repetition, results and local two-player games. Competitive mode limits assistance until the result. [Review](../src/Review.tsx) keeps branches and annotations through the [notation module](../src/notation.ts).
+
+See [Training content](../CONTENT.md) for the pack format and [design notes](../RESEARCH.md) for the rationale.
+
+## One analysis request
+
+[The search adapter](../src/desk.ts) creates a request ID and forwards cancellation by ID. [The engine bridge](../desktop/engine.cjs) starts a hidden child process for the bundled [Stockfish script](../engine/stockfish-19-lite-single.js). It communicates through the Universal Chess Interface (UCI).
+
+```mermaid
+sequenceDiagram
+  participant R as Review
+  participant M as Desktop engine bridge
+  participant S as Stockfish worker
+  R->>M: Position, moves, budget and search ID
+  M->>M: Replay position and validate limits
+  opt New worker
+    M->>S: uci
+    S-->>M: Options and uciok
+  end
+  M->>S: Configure supported options, ucinewgame, isready
+  S-->>M: readyok
+  M->>S: position and go
+  alt Search completes
+    S-->>M: Score and principal variation
+    S-->>M: bestmove
+    M->>M: Replay returned moves and orient score to White
+    M-->>R: Validated result
+  else Cancelled or superseded
+    M->>S: Retire worker
+    M-->>R: Reject cancelled request
+  end
+```
+
+The bridge reuses a healthy worker between searches. It requests one thread and 16 MiB of hash space when supported. On battery the requested search time is capped at 1,200 ms. A worker failure gets one retry. Cancelling a job retires its worker so a late result cannot answer another request.
+
+The principal variation is the sequence the engine expects after its preferred move. If a lower skill setting selects a different move, the bridge drops the unrelated score and continuation. [Review analysis](../src/analysis.ts) can restrict a second search to the played move. It tries to equalize depth before comparing scores and suppresses the numerical comparison if depths still differ. A bounded search can miss a stronger reply.
+
+## Saving and sharing
+
+The main process keeps `boardwise.sqlite` in the Boardwise application data directory. A transaction saves the current JSON profile in slot 0 and normally moves the previous save to slot 1. On startup, checksum and format checks let Boardwise recover a valid previous save. A reset clears both profile slots before writing a fresh profile.
+
+**Settings → Save backup** exports a versioned JSON file. **Preview backup** checks it before confirmation. The separate [coach handoff](../COACH.md) uses a selected position, a question and optional context. [Share](../src/Share.tsx) prepares the preview and [the desktop validator](../desktop/coach.cjs) checks snapshot IDs, age and move legality. Sending a copied question to an external service is a separate user action.
+
+## Where to test a change
+
+| Change | Relevant tests |
+| --- | --- |
+| Lesson rules, alternatives and recall | [training](../tests/training.test.ts), [teaching plans](../tests/teachPlan.test.ts), [board interactions](../tests/teaching.mjs) |
+| Challenge selection and scoring | [arena](../tests/arena.test.ts), [challenge flow](../tests/sprint.mjs) |
+| Game history, review and analysis | [games](../tests/games.test.ts), [desktop flows](../tests/flows.mjs) |
+| Storage, worker failures and coach messages | [desktop](../tests/desktop.test.cjs), [settings and sharing](../tests/journal.mjs) |
+
+The Electron suites pass a unique `--bw-test` name to select a temporary profile. With `--bw-dialog-fixtures`, file dialogs and clipboard writes use test files inside that profile.

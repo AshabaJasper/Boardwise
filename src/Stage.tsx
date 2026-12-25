@@ -1,0 +1,711 @@
+import { useState, useRef, useMemo, useEffect, useLayoutEffect, type ReactNode } from 'react'
+import { Chess, SQUARES, type Square, type Move } from 'chess.js'
+import {
+  ArrowLeftRight,
+  Crosshair,
+  Keyboard,
+  MessageCircle,
+  PlayCircle,
+  ChevronLeft,
+  ChevronRight,
+  X,
+} from 'lucide-react'
+import Language from './Language'
+import { useInlineOwl } from './InlineOwl'
+import { cue } from './sound'
+import { traceLine } from './trails'
+import { illegal } from '../tutor.js'
+import { useDesk, locked } from './desk'
+import { pieceNames, obstacle } from './academy'
+
+interface Props {
+  title: string
+  subtitle?: ReactNode
+  fen: string
+  moves?: string[]
+  cursor?: number
+  children?: ReactNode
+  actions?: ReactNode
+  toolbar?: ReactNode
+  footer?: ReactNode
+  flip?: boolean
+  setup?: string
+  frozen?: boolean
+  locked?: boolean
+  competitive?: boolean
+  hideMoves?: boolean
+  onMove?: (uci: string) => void
+  onIllegal?: (uci: string, reason: string) => void
+  onCursor?: (i: number) => void
+  arrows?: string[]
+  highlights?: string[]
+  onArrows?: (arrows: string[]) => void
+  onSelection?: (from: string) => void
+  guide?: import('./FirstMove').Part
+  guided?: boolean
+  pins?: { square: string; number: number; state?: 'right' | 'again' }[]
+  trail?: { squares: string[]; mood?: 'right' | 'again' | 'ready'; id?: string | number }
+  onHoverSquare?: (sq: string) => void
+  hoverSquare?: string
+  choiceMode?: boolean
+  panelView?: string
+  inlineAsk?: boolean
+  onDigit?: (n: number) => void
+  optionSquares?: string[]
+  filmStep?: number
+  isLesson?: boolean
+  onSquare?: (sq: string) => boolean
+}
+function position(fen: string, moves: string[]) {
+  const b = new Chess(fen)
+  const history = moves.map((u) => b.move(u))
+  return {
+    history,
+    at: (i: number) => new Chess(i ? history[i - 1].after : fen),
+  }
+}
+function pieces(placement: string) {
+  const map: Record<string, string> = {}
+  placement
+    .split(' ')[0]
+    .split('/')
+    .forEach((r, y) => {
+      let x = 0
+      for (const c of r) {
+        if (/^[1-8]$/.test(c)) x += Number(c)
+        else map['abcdefgh'[x++] + (8 - y)] = (c === c.toLowerCase() ? 'b' : 'w') + c.toLowerCase()
+      }
+    })
+  return map
+}
+export function Diagram({ fen }: { fen: string }) {
+  const board = pieces(fen)
+  return (
+    <div className="diagram" aria-label="Position viewed from White">
+      <div className="squares">
+        {SQUARES.map((s, i) => (
+          <div key={s} className={'sq ' + ((i + (i >> 3)) % 2 ? 'dark' : '')}>
+            {board[s] && <img src={'./' + board[s] + '.svg'} alt={s + ' ' + board[s]} />}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+export function Stage(props: Props) {
+  const { p, ask, current } = useDesk()
+  const {
+    fen,
+    moves = [],
+    cursor = moves.length,
+    children,
+    flip = false,
+    onMove,
+    onIllegal,
+    onSquare,
+    arrows = [],
+    onArrows,
+    setup,
+    highlights = [],
+    frozen = false,
+    onCursor,
+  } = props
+  const competitive = props.competitive || locked(p),
+    assist = !competitive && !setup && !frozen
+  const key = moves.join(' ')
+  const { history, at } = useMemo(() => position(fen, moves), [fen, key])
+  const [showing, watch] = useState<'before' | 'moving' | 'idle'>('idle')
+  const watching = showing !== 'idle' && cursor > 0
+  const board = useMemo(() => at(cursor), [history, cursor])
+  const pos = board.fen(),
+    last = frozen || setup ? undefined : history[cursor - 1]
+  const shown = frozen ? new Chess(fen) : watching && showing === 'before' ? at(cursor - 1) : board
+  useEffect(() => {
+    if (showing === 'idle') return
+    const t = setTimeout(
+      () => watch(showing === 'before' ? 'moving' : 'idle'),
+      showing === 'before' ? 710 : 960,
+    )
+    return () => clearTimeout(t)
+  }, [showing])
+  const [reversed, reverse] = useState(false),
+    flipped = flip !== reversed
+  const [attacks, attack] = useState(false),
+    [san, notation] = useState(false),
+    [input, type] = useState('')
+  const [from, pick] = useState(''),
+    [promotion, promote] = useState<Move[]>([])
+  const [error, warn] = useState(''),
+    [bad, mistake] = useState(''),
+    [drawings, draw] = useState<string[]>([])
+  const [focus, focusOn] = useState('d4')
+  const [ghost, drag] = useState<{
+    x: number
+    y: number
+    id: string
+    width: number
+  } | null>(null)
+  const dragStart = useRef<{
+    s: string
+    x: number
+    y: number
+    right: boolean
+  } | null>(null)
+  const box = useRef<HTMLDivElement>(null),
+    pane = useRef<HTMLElement>(null)
+  const visible = pieces(setup || shown.fen())
+  const legal = useMemo(
+    () => (from ? board.moves({ square: from as Square, verbose: true }) : []),
+    [pos, from],
+  )
+  const order = flipped ? [...SQUARES].reverse() : SQUARES
+  const idx = (sq: string) => order.indexOf(sq as Square)
+  const track = {
+    fen,
+    moves: moves.slice(0, cursor),
+    title: props.title,
+    attempt:
+      bad ||
+      (p.page === 'puzzles' && p.arenaOpen
+        ? p.arena?.run?.show
+          ? undefined
+          : p.arena?.run?.wrong
+        : p.train[p.page]?.attempt) ||
+      undefined,
+  }
+  const studyRoom = ['learn', 'puzzles', 'lab', 'study'].includes(p.page)
+  const talking =
+    assist &&
+    !props.inlineAsk &&
+    (studyRoom || p.page === 'review' || (p.page === 'play' && p.game?.mode === 'friendly')) &&
+    !(props.locked && p.page === 'lab' && !props.onCursor)
+  const qa = useInlineOwl(
+    track,
+    talking,
+    fen + '|' + key + '|' + cursor + '|' + props.title,
+    props.onDigit,
+    props.optionSquares,
+  )
+  const answering = !!qa.overlay
+  const trail = qa.overlay?.trail || props.trail
+  const activeArrows = qa.overlay?.arrows || arrows
+  const activeHighlights = qa.overlay?.highlights || highlights
+  const canMove = !answering && !props.locked && !!onMove && !setup && !props.choiceMode && !watching
+  function clear() {
+    pick('')
+    promote([])
+    warn('')
+    mistake('')
+    drag(null)
+    dragStart.current = null
+  }
+  useLayoutEffect(() => {
+    clear()
+    type('')
+    draw([])
+    watch('idle')
+  }, [pos, props.title, setup, props.choiceMode, answering])
+  useLayoutEffect(() => {
+    if (pane.current) pane.current.scrollTop = 0
+  }, [props.title, fen, cursor, props.panelView, answering, qa.overlay?.trail.id])
+  useLayoutEffect(() => {
+    if (assist) current.current = track
+  }, [fen, key, cursor, bad, assist, props.title])
+  useEffect(() => props.onSelection?.(from), [from])
+  const before = useRef(cursor)
+  const audioPrefs =
+    studyRoom || p.page === 'coach' || p.page === 'review'
+      ? p.prefs
+      : { ...p.prefs, lessonSound: p.prefs.sound }
+  useEffect(() => {
+    if (cursor > before.current && !frozen && last) cue(last.captured ? 'capture' : 'move', audioPrefs)
+    before.current = cursor
+  }, [cursor])
+  useEffect(() => {
+    if (showing === 'moving' && last) cue(last.captured ? 'capture' : 'move', audioPrefs)
+  }, [showing])
+  const submit = (move: string) => {
+    clear()
+    type('')
+    onMove?.(move)
+  }
+  function reject(u: string, msg: string) {
+    mistake(u)
+    pick('')
+    if (competitive) warn('Illegal move. Try another square.')
+    else if (onIllegal) onIllegal(u, msg)
+    else warn(msg)
+  }
+  function enter(u: string) {
+    const m = board.moves({ verbose: true }).filter((m) => m.from + m.to === u.slice(0, 4))
+    if (m.length === 4 && u.length === 4) {
+      promote(m)
+      return
+    }
+    if (m.some((m) => m.lan === u)) {
+      submit(u)
+      return
+    }
+    reject(u, illegal(pos, u.slice(0, 2), u.slice(2, 4)))
+  }
+  function choose(s: string) {
+    if (watching) return
+    if (answering) {
+      qa.onSquare(s)
+      return
+    }
+    if (onSquare?.(s) || !canMove || promotion.length) return
+    if (from === s) {
+      clear()
+      return
+    }
+    if (from && (frozen || board.get(s as Square)?.color !== board.turn())) {
+      enter(from + s)
+      return
+    }
+    if (!frozen && board.get(s as Square)?.color !== board.turn()) {
+      warn(competitive ? 'Choose one of your pieces.' : illegal(pos, s, s))
+      return
+    }
+    warn('')
+    if (studyRoom) cue('step', audioPrefs)
+    pick(s)
+  }
+  function manual() {
+    const s = input.trim().replace(/\s/g, '')
+    if (/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(s)) {
+      enter(s)
+      return
+    }
+    try {
+      const move = new Chess(pos).move(s)
+      if (!board.moves({ verbose: true }).some((m) => m.lan === move.lan)) throw Error()
+      submit(move.lan)
+    } catch {
+      warn('That move does not fit this position. Try notation like Rd7 or a square pair like d4d7.')
+    }
+  }
+  function drawLine(u: string) {
+    const a = onArrows ? arrows : drawings
+    ;(onArrows || draw)(a.includes(u) ? a.filter((v) => v !== u) : [...a.slice(-11), u])
+  }
+  const overlay = watching
+    ? []
+    : [
+        ...(assist ? activeArrows : []),
+        ...(assist && !answering ? drawings : []),
+        ...(bad && assist && !answering ? obstacle(pos, bad) : []),
+      ]
+  const replayPath = watching && last ? traceLine(last.lan) : []
+  const turn = shown.turn(),
+    rival = turn === 'w' ? 'b' : 'w'
+  const checker = !setup && shown.isCheck() ? shown.findPiece({ type: 'k', color: shown.turn() })[0] : ''
+  const kings = last ? [last.from, last.to] : []
+  return (
+    <div className="room boardroom">
+      <div className="workspace">
+        <div className="left">
+          <header>
+            <div>
+              <h1>{props.title}</h1>
+              {props.subtitle && <div className="sub">{props.subtitle}</div>}
+            </div>
+            <div className="row">{props.actions}</div>
+          </header>
+          {props.toolbar}
+          <div className="boardWrap">
+            <div
+              className={
+                'board' +
+                (props.isLesson ? ' teaching' : '') +
+                (props.filmStep === 1 ? ' film-move' : '') +
+                (props.guided && !answering ? ' guiding' : '') +
+                (watching ? ' watching ' + showing : '')
+              }
+              ref={box}
+              role="group"
+              aria-label="Chessboard"
+              onContextMenu={(e) => e.preventDefault()}
+              onPointerMove={(e) => {
+                const start = dragStart.current
+                if (!start || start.right || !canMove || frozen || !visible[start.s]) return
+                if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 5)
+                  drag({
+                    x: e.clientX,
+                    y: e.clientY,
+                    id: visible[start.s],
+                    width: box.current!.clientWidth / 8,
+                  })
+              }}
+              onPointerCancel={() => clear()}
+              onPointerUp={(e) => {
+                const start = dragStart.current
+                dragStart.current = null
+                drag(null)
+                if (!start) return
+                const rect = box.current!.getBoundingClientRect(),
+                  x = Math.floor((8 * (e.clientX - rect.left)) / rect.width),
+                  y = Math.floor((8 * (e.clientY - rect.top)) / rect.height)
+                if (x < 0 || y < 0 || x > 7 || y > 7) return
+                const end = order[y * 8 + x]
+                if (start.right) {
+                  if (assist && start.s !== end) drawLine(start.s + end)
+                  else draw([])
+                  return
+                }
+                if (props.choiceMode) {
+                  choose(end)
+                  return
+                }
+                if (end === start.s) choose(end)
+                else if (canMove) enter(start.s + end)
+              }}
+            >
+              <div className="squares">
+                {order.map((sq, i) => {
+                  const id = visible[sq],
+                    name = id
+                      ? (id[0] === 'w' ? 'White' : 'Black') +
+                        ' ' +
+                        pieceNames[id[1] as keyof typeof pieceNames]
+                      : 'empty'
+                  const rookMove =
+                    last &&
+                    (last.isKingsideCastle() || last.isQueensideCastle()) &&
+                    sq[0] === (last.isKingsideCastle() ? 'f' : 'd') &&
+                    sq[1] === last.to[1]
+                  const source = rookMove
+                    ? (last!.isKingsideCastle() ? 'h' : 'a') + sq[1]
+                    : last?.to === sq
+                      ? last.from
+                      : undefined
+                  const target = canMove && !frozen && !competitive && legal.find((m) => m.to === sq)
+                  const threat = assist && attacks && board.isAttacked(sq, rival)
+                  const hint = watching
+                    ? sq === last?.from || sq === last?.to
+                    : assist && activeHighlights.includes(sq)
+                  const pin =
+                    !watching && assist && (answering ? qa.pins : props.pins)?.find((x) => x.square === sq)
+                  const trace = watching
+                    ? replayPath.indexOf(sq)
+                    : assist && trail
+                      ? trail.squares.indexOf(sq)
+                      : -1
+                  const column = !answering && (props.guide === 'd' || props.guide === 'd7') && sq[0] === 'd'
+                  const row = !answering && (props.guide === '7' || props.guide === 'd7') && sq[1] === '7'
+                  const goal =
+                    !answering && sq === 'd7' && (row || column || (props.guided && (from === 'd4' || hint)))
+                  return (
+                    <button
+                      key={sq}
+                      data-square={sq}
+                      tabIndex={focus === sq ? 0 : -1}
+                      onPointerEnter={pin ? () => props.onHoverSquare?.(sq) : undefined}
+                      onPointerLeave={pin ? () => props.onHoverSquare?.('') : undefined}
+                      aria-label={
+                        sq +
+                        ' ' +
+                        name +
+                        (pin ? ' option ' + pin.number : '') +
+                        (target ? ' legal destination' : '') +
+                        (checker === sq ? ' in check' : '') +
+                        (threat ? ' attacked' : '')
+                      }
+                      className={[
+                        'sq',
+                        (i + (i >> 3)) % 2 ? 'dark' : '',
+                        kings.includes(sq) ? 'last' : '',
+                        hint ? 'hint' : '',
+                        pin ? 'pinned-choice' : '',
+                        pin && sq === props.hoverSquare ? 'hover-choice' : '',
+                        column || row ? 'axis' : '',
+                        goal ? 'goal' : '',
+                        !answering && props.guide === 'R' && id === 'wr' ? 'identify' : '',
+                        from === sq ? 'selected' : '',
+                        checker === sq ? 'checked' : '',
+                        threat ? 'threat' : '',
+                        target && !props.guided ? (id ? 'capture' : 'target') : '',
+                      ].join(' ')}
+                      onPointerDown={(e) => {
+                        if (e.button !== 0 && e.button !== 2) return
+                        focusOn(sq)
+                        box.current!.setPointerCapture(e.pointerId)
+                        dragStart.current = {
+                          s: sq,
+                          x: e.clientX,
+                          y: e.clientY,
+                          right: e.button === 2,
+                        }
+                      }}
+                      onFocus={() => focusOn(sq)}
+                      onClick={(e) => {
+                        if (e.detail === 0) choose(sq)
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          clear()
+                          draw([])
+                          return
+                        }
+                        const d = (
+                          {
+                            ArrowUp: -8,
+                            ArrowDown: 8,
+                            ArrowLeft: -1,
+                            ArrowRight: 1,
+                          } as Record<string, number>
+                        )[e.key]
+                        if (!d) return
+                        e.preventDefault()
+                        if (Math.abs(d) === 1 && i >> 3 !== (i + d) >> 3) return
+                        box.current
+                          ?.querySelector<HTMLButtonElement>('[data-square="' + order[i + d] + '"]')
+                          ?.focus()
+                      }}
+                    >
+                      {trace >= 0 && (
+                        <span
+                          key={'trace' + trail?.id + watching}
+                          className={'square-trace ' + (watching ? 'ready' : trail?.mood || 'ready')}
+                          style={{ animationDelay: trace * (watching ? 87 : 68) + 'ms' }}
+                        />
+                      )}
+                      {pin && (
+                        <span
+                          aria-hidden="true"
+                          style={{ animationDelay: pin.state ? '0ms' : pin.number * 70 + 'ms' }}
+                          className={'answer-pin ' + (pin.state || '') + (id ? ' occupied' : '')}
+                        >
+                          {pin.state === 'right' ? '✓' : pin.state === 'again' ? '×' : pin.number}
+                        </span>
+                      )}
+                      {i % 8 === 0 && <span className={row ? 'rank coordinate' : 'rank'}>{sq[1]}</span>}
+                      {i >= 56 && <span className={column ? 'file coordinate' : 'file'}>{sq[0]}</span>}
+                      {id && (
+                        <img
+                          alt=""
+                          draggable={false}
+                          key={id + (source ? cursor : 0)}
+                          className={source && showing !== 'before' ? 'arrive' : ''}
+                          style={
+                            {
+                              opacity: ghost && dragStart.current?.s === sq ? 0.25 : 1,
+                              '--dx': source ? (((idx(source) % 8) - (i % 8)) * 100) / 0.88 + '%' : '0',
+                              '--dy': source ? (((idx(source) >> 3) - (i >> 3)) * 100) / 0.88 + '%' : '0',
+                            } as React.CSSProperties
+                          }
+                          src={'./' + id + '.svg'}
+                        />
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+              <svg className="arrows" viewBox="0 0 8 8" aria-hidden="true">
+                {[...new Set(overlay)].map((u) => {
+                  const a = idx(u.slice(0, 2)),
+                    b = idx(u.slice(2, 4))
+                  if (a < 0 || b < 0 || a === b) return null
+                  const dx = (b % 8) - (a % 8),
+                    dy = (b >> 3) - (a >> 3),
+                    len = Math.hypot(dx, dy)
+                  return (
+                    <g
+                      key={u + (trail?.id || '')}
+                      transform={
+                        'translate(' +
+                        ((a % 8) + 0.5) +
+                        ' ' +
+                        ((a >> 3) + 0.5) +
+                        ') rotate(' +
+                        (Math.atan2(dy, dx) * 180) / Math.PI +
+                        ')'
+                      }
+                      fill={
+                        trail?.mood === 'again'
+                          ? '#db5434'
+                          : trail?.mood === 'right'
+                            ? '#008262'
+                            : bad && !answering && !props.guided
+                              ? '#ce4827'
+                              : props.guided
+                                ? '#b17300'
+                                : '#e0a21a'
+                      }
+                      opacity=".89"
+                    >
+                      <path
+                        className="draw-arrow"
+                        d={`M.32 -.071 H${len - 0.3} v-.135 L${len + 0.055} 0 l-.355 .206 v-.135 H.32 Z`}
+                      />
+                    </g>
+                  )
+                })}
+              </svg>
+            </div>
+          </div>
+          {ghost && (
+            <img
+              className="ghost"
+              src={'./' + ghost.id + '.svg'}
+              style={{ left: ghost.x, top: ghost.y, width: ghost.width }}
+            />
+          )}
+          <div className="tools">
+            <strong>
+              <i className={turn} />
+              {watching
+                ? showing === 'before'
+                  ? 'Before'
+                  : 'After'
+                : setup
+                  ? 'Set up'
+                  : !frozen && board.isCheckmate()
+                    ? 'Checkmate'
+                    : !frozen && board.isStalemate()
+                      ? 'Stalemate'
+                      : (turn === 'w' ? 'White' : 'Black') +
+                        (board.isCheck() && !frozen ? ' in check' : ' to move')}
+            </strong>
+            <div className="row">
+              {assist &&
+                last &&
+                (p.page === 'coach' || (studyRoom && !props.inlineAsk) || p.page === 'review') && (
+                  <button
+                    onClick={() => {
+                      clear()
+                      watch(watching ? 'idle' : 'before')
+                    }}
+                    title="Watch last move"
+                    aria-label="Watch last move"
+                    aria-pressed={watching}
+                  >
+                    <PlayCircle />
+                    <span>{watching ? 'Stop' : 'Watch'}</span>
+                  </button>
+                )}
+              <button
+                title="Flip board"
+                aria-label="Flip board"
+                onClick={() => {
+                  clear()
+                  reverse(!reversed)
+                }}
+              >
+                <ArrowLeftRight />
+                <span>Flip</span>
+              </button>
+              {assist && (
+                <button
+                  title="Show opponent attacks"
+                  aria-label="Show opponent attacks"
+                  aria-pressed={attacks}
+                  onClick={() => attack(!attacks)}
+                >
+                  <Crosshair />
+                  <span>Attacks</span>
+                </button>
+              )}
+              {canMove && (
+                <button
+                  title="Type a move"
+                  aria-label="Type a move"
+                  aria-pressed={san}
+                  onClick={() => notation(!san)}
+                >
+                  <Keyboard />
+                  <span>Keyboard</span>
+                </button>
+              )}
+            </div>
+          </div>
+          {san && canMove && (
+            <form
+              className="row san"
+              onSubmit={(e) => {
+                e.preventDefault()
+                manual()
+              }}
+            >
+              <input
+                autoFocus
+                aria-label="Notation"
+                placeholder="Rd7 or d4d7"
+                value={input}
+                onChange={(e) => type(e.target.value)}
+              />
+              <button>Play move</button>
+            </form>
+          )}
+          {error && (
+            <button type="button" role="alert" className="floatError" onClick={() => warn('')}>
+              {error} <X />
+            </button>
+          )}
+          {props.footer}
+        </div>
+        <aside className={'pane' + (qa.input ? ' with-owl' : '')} ref={pane}>
+          {qa.page || children}
+          {assist && p.page !== 'coach' && !props.inlineAsk && !qa.input && (
+            <div className="ask">
+              <button className="wide" onClick={() => ask(track)}>
+                <MessageCircle size={18} />
+                Ask about this position
+              </button>
+            </div>
+          )}
+          {!answering && onCursor && !props.hideMoves && !frozen && history.length > 0 && (
+            <div className="moves">
+              <div className="row">
+                <button aria-label="Previous move" disabled={!cursor} onClick={() => onCursor(cursor - 1)}>
+                  <ChevronLeft />
+                </button>
+                <button onClick={() => onCursor(0)}>Start</button>
+                <button onClick={() => onCursor(history.length)}>Latest</button>
+                <button
+                  disabled={cursor === history.length}
+                  aria-label="Next move"
+                  onClick={() => onCursor(cursor + 1)}
+                >
+                  <ChevronRight />
+                </button>
+              </div>
+              <div className="moveline">
+                {history.map((m, i) => (
+                  <button key={i} aria-current={i === cursor - 1} onClick={() => onCursor(i + 1)}>
+                    {m.color === 'w' || i === 0
+                      ? m.before.split(' ')[5] + (m.color === 'w' ? '. ' : '… ')
+                      : ''}
+                    {m.san}
+                  </button>
+                ))}
+              </div>
+              {assist && p.page !== 'learn' && last && (
+                <div className="read-last">
+                  <Language lessonId="" move={last.lan} fen={last.before} />
+                </div>
+              )}
+            </div>
+          )}
+          {qa.input}
+        </aside>
+      </div>
+      {!!promotion.length && (
+        <div className="veil" onKeyDown={(e) => e.key === 'Escape' && clear()}>
+          <section className="modal stack" role="dialog" aria-label="Promotion">
+            <h2>Choose a piece</h2>
+            <div className="row">
+              {promotion.map((m, i) => (
+                <button autoFocus={!i} key={m.lan} onClick={() => submit(m.lan)}>
+                  <img width="38" alt="" src={'./' + m.color + m.promotion + '.svg'} />
+                  {pieceNames[m.promotion!]}
+                </button>
+              ))}
+              <button onClick={clear}>Cancel</button>
+            </div>
+          </section>
+        </div>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,572 @@
+/* The same instructor stays beside the board while each decision unfolds. */
+.boardroom:has(.owl-lesson, .owl-response) .workspace {
+  grid-template-columns: minmax(0, 1.06fr) minmax(336px, 1fr);
+}
+.pane.with-owl {
+  --pad: clamp(16px, 1.8vw, 34px);
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+  scroll-padding-bottom: 88px;
+}
+.pane.with-owl > * {
+  flex-shrink: 0;
+}
+.pane.with-owl .owl-lesson,
+.owl-lesson,
+.owl-response {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.8rem, 1.95vh, 1.5rem);
+  padding-bottom: 0;
+}
+.owl-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+.owl-heading .owl {
+  width: clamp(56px, 10.5vh, 100px);
+}
+.owl-heading h2 {
+  font-size: clamp(1.24rem, 1.7vw, 1.94rem);
+  font-weight: 815;
+  letter-spacing: -0.045em;
+  line-height: 1.14;
+}
+.owl-heading small {
+  font-weight: 650;
+  color: var(--green);
+  font-size: 0.8em;
+}
+.owl-heading > div:not(.tutor-audio) {
+  display: grid;
+  gap: 0.19em;
+}
+.lesson-meter progress {
+  margin: 0;
+  height: 5px;
+}
+.lesson-meter progress::-webkit-progress-value {
+  transition: width 0.38s ease-out;
+}
+.effect-line {
+  display: grid;
+  gap: 0.48em;
+  animation: answer-in 0.32s ease-out;
+}
+.effect-line p,
+.lesson-film p {
+  font-size: 1.075em;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+.effect-line .row {
+  gap: 0.7em;
+  justify-content: space-between;
+}
+.owl-lesson .film-link,
+.owl-lesson .bw-hints button,
+.task-skip > button,
+.film-close,
+.owl-deeper {
+  font-size: 0.91em;
+  gap: 6px;
+  color: var(--green);
+  border: none;
+  background: none;
+  padding: 0.25em 0.1em;
+}
+.owl-lesson .film-link:hover,
+.task-skip > button:hover,
+.film-close:hover,
+.owl-deeper:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.owl-lesson .film-link svg,
+.task-skip svg,
+.lesson-tools svg,
+.owl-deeper svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.lesson-check {
+  gap: 0.56em;
+  padding: clamp(14px, 2.3vh, 25px);
+}
+.lesson-check .options button {
+  padding: 0.57em 0.28em;
+}
+.lesson-check .verdict {
+  padding: 0.62em 0.76em;
+}
+.lesson-check .quiz-tools button {
+  font-size: 0.9em;
+}
+.lesson-check .quiz-tools:has(button) {
+  margin-top: 0.05em;
+}
+.task-skip,
+.reply-row,
+.move-task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.task-skip {
+  flex-wrap: wrap;
+}
+.owl-lesson .task-skip .bw-hints {
+  gap: 1em;
+}
+.task-skip > button {
+  font-weight: 740;
+}
+.owl-lesson .bw-hints button.link {
+  color: var(--muted);
+  font-weight: 550;
+}
+.move-task {
+  padding: 1.2em;
+  border-radius: 16px;
+  background: var(--soft);
+  animation: answer-in 0.32s ease-out;
+}
+.move-task h3 {
+  font-size: 1.19em;
+  font-weight: 745;
+  letter-spacing: -0.019em;
+  line-height: 1.32;
+}
+.move-task p {
+  margin-top: 0.42em;
+  font-size: 0.98em;
+}
+.owl-lesson .lesson-tools > button:last-child {
+  flex: none;
+}
+.owl-lesson .lesson-tools {
+  gap: 0.75em;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.owl-lesson .lesson-tools button:not(.notation-parts button, .decode button) {
+  font-size: 0.89em;
+  padding: 0.45em 0.63em;
+}
+.owl-lesson .lesson-tools summary,
+.owl-lesson > details > summary {
+  color: var(--green);
+  font-weight: 640;
+  font-size: 0.92em;
+}
+.owl-lesson .lesson-tools > details[open] {
+  flex-basis: 100%;
+  order: 3;
+}
+.owl-lesson .lesson-tools > details[open] > *:nth-child(2) {
+  margin-top: 0.55em;
+}
+.owl-lesson .quiz-heading > svg {
+  color: var(--green);
+  flex: none;
+}
+.owl-lesson .bw-more {
+  padding-top: 0;
+  border: 0;
+}
+.owl-lesson .bw-more > summary {
+  padding: 0.12em 0;
+  color: var(--muted);
+  font-size: 0.84em;
+}
+.owl-lesson .bw-more[open] > summary {
+  margin-bottom: 0.85em;
+}
+.owl-lesson .rook-guide .decode {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 0.82em 1em;
+  gap: 0.6em;
+}
+.owl-lesson .decode .locate {
+  color: var(--green);
+  font-size: 0.87em;
+}
+.owl-lesson .rook-guide .tokens button {
+  font-size: 0.83em;
+  gap: 0.37em;
+  background: none;
+}
+.owl-lesson .rook-guide .tokens button b {
+  font-size: 1.52em;
+  height: 1.88em;
+}
+.owl-lesson .rook-guide .decode p {
+  font-size: 0.91em;
+}
+.owl-lesson .bw-hints button {
+  min-height: unset;
+  padding: 0.52em 0.68em;
+  white-space: nowrap;
+}
+.owl-lesson .verdict {
+  padding: 0.82em;
+}
+.owl-lesson .verdict strong {
+  font-size: 1.06em;
+}
+.owl-lesson .lesson-quiz {
+  gap: 0.7em;
+}
+.owl-response .coach-answer h3 {
+  font-size: 1.2em;
+}
+.owl-composer {
+  position: sticky;
+  bottom: calc(1px - var(--pad));
+  margin: auto 0 calc(-1 * var(--pad) + 2px);
+  background: var(--paper);
+  z-index: 6;
+  display: grid;
+  gap: 0.65em;
+  padding: 0.9em 0 calc(var(--pad) - 4px);
+}
+.owl-composer::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  width: 100%;
+  height: 0.64em;
+  background: linear-gradient(transparent, var(--paper));
+  pointer-events: none;
+}
+.owl-composer.opened {
+  padding-top: 0.9em;
+}
+.owl-composer .suggestions {
+  gap: 0.4em;
+  animation: answer-in 0.22s ease-out;
+}
+.owl-composer .suggestions button {
+  font-size: 0.84em;
+  padding: 0.42em 0.58em;
+}
+.owl-composer .suggestions svg {
+  width: 1em;
+  height: 1em;
+}
+.owl-composer .question-box {
+  background: var(--paper);
+  font-size: 0.96em;
+}
+.owl-composer small {
+  display: flex;
+  gap: 0.45em;
+  align-items: center;
+  font-size: 0.78em;
+}
+.owl-composer small svg {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+}
+.owl-deeper {
+  justify-self: center;
+}
+.owl-lesson + .moves {
+  display: flex;
+  align-items: baseline;
+  gap: 0.72em;
+  flex-wrap: wrap;
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+}
+.owl-lesson + .moves .row button {
+  font-size: 0.84em;
+  padding: 0.35em 0.62em;
+}
+.owl-lesson + .moves .moveline {
+  margin-top: 0.55em;
+  gap: 0.22em;
+}
+.lesson-film {
+  display: grid;
+  gap: clamp(14px, 3vh, 34px);
+  align-items: start;
+}
+.lesson-film p {
+  font-size: 1.2em;
+  animation: answer-in 0.32s ease-out;
+}
+.film-stops {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5em;
+}
+.film-stops button {
+  display: grid;
+  justify-items: center;
+  gap: 0.5em;
+  padding: 1.2em 0.3em;
+  border-radius: 14px;
+  background: var(--bg);
+  border-color: transparent;
+  color: var(--ink);
+  font-weight: 600;
+}
+.film-stops button span {
+  display: grid;
+  place-items: center;
+  width: 2em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.film-stops button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--green);
+  border-color: var(--green);
+}
+.film-stops button[aria-pressed='true'] span {
+  background: var(--btn);
+  color: white;
+  animation: stamp 0.35s var(--spring);
+}
+.film-close {
+  justify-self: center;
+}
+.board.teaching .sq.hint:not(.last, .goal, .selected, .axis)::before {
+  content: '';
+  position: absolute;
+  width: 83%;
+  aspect-ratio: 1;
+  box-shadow: 0 0 0 3px #ffda64;
+  opacity: 0;
+  animation: identify-square 1.35s ease-out;
+  pointer-events: none;
+  border-radius: 12px;
+}
+@keyframes identify-square {
+  0% {
+    scale: 0.74;
+    opacity: 0;
+  }
+  32% {
+    scale: 1;
+    opacity: 1;
+  }
+  93% {
+    scale: 1.2;
+    opacity: 0;
+  }
+}
+.board.teaching .sq img.arrive {
+  animation: travel 0.44s cubic-bezier(0.3, 0.1, 0.24, 1);
+}
+.board.teaching.watching.moving .sq img.arrive,
+.board.teaching.film-move .sq img.arrive {
+  animation-duration: 0.85s;
+}
+.board.teaching .sq.axis {
+  animation: illuminate 0.35s ease-out;
+}
+@keyframes illuminate {
+  from {
+    filter: brightness(1.4);
+  }
+}
+.board.teaching .draw-arrow {
+  animation-duration: 0.5s;
+}
+.board.teaching .arrows g:not(:first-child) .draw-arrow {
+  animation-delay: 0.4s;
+}
+.board.teaching .sq .answer-pin.occupied {
+  width: 40%;
+  right: 0;
+  top: 0;
+}
+@media (max-height: 780px), (max-width: 1100px) {
+  .pane.with-owl {
+    --pad: 18px;
+  }
+  .owl-lesson,
+  .pane.with-owl .owl-lesson,
+  .owl-response {
+    gap: 12px;
+  }
+  .owl-heading .owl {
+    width: 4.2em;
+  }
+  .owl-heading h2 {
+    font-size: 1.28em;
+  }
+  .owl-heading {
+    gap: 0.55em;
+  }
+  .owl-lesson .effect-line p,
+  .owl-lesson .challenge p {
+    font-size: 1em;
+    line-height: 1.38;
+  }
+  .owl-lesson .challenge {
+    padding: 14px 17px;
+    gap: 8px;
+  }
+  .owl-lesson .challenge .options button {
+    padding: 0.46em 0.24em;
+    font-size: 1.14em;
+  }
+  .owl-lesson .lesson-quiz {
+    padding: 14px;
+  }
+  .owl-lesson .lesson-options button {
+    padding: 0.56em 0.75em;
+  }
+  .owl-lesson .lesson-meter progress {
+    height: 4px;
+  }
+  .owl-composer .question-box {
+    padding: 0.4em 0.49em 0.4em 0.85em;
+  }
+}
+@media (max-height: 625px), (max-width: 960px) {
+  .pane.with-owl {
+    --pad: 13px;
+  }
+  .pane.with-owl .owl-lesson,
+  .owl-response {
+    gap: 0.64em;
+  }
+  .owl-heading .owl {
+    width: 3.28em;
+  }
+  .owl-heading h2 {
+    font-size: 1.1em;
+  }
+  .owl-heading small {
+    font-size: 0.74em;
+  }
+  .owl-lesson .lesson-check {
+    padding: 0.7em;
+  }
+  .owl-lesson .lesson-check h3 {
+    font-size: 1.03em;
+  }
+  .owl-lesson .challenge .options button {
+    padding: 0.38em 0.23em;
+  }
+  .owl-lesson .effect-line p,
+  .owl-lesson .challenge p {
+    font-size: 0.96em;
+    line-height: 1.3;
+  }
+  .owl-composer {
+    padding-top: 0.67em;
+  }
+  .owl-lesson .task-skip .bw-hints {
+    gap: 0.52em;
+  }
+  .owl-lesson .bw-hints button,
+  .owl-lesson .task-skip > button {
+    font-size: 0.85em;
+    min-height: 0;
+  }
+}
+
+.owl-lesson .lesson-check h3,
+.owl-lesson .lesson-quiz strong {
+  font-size: clamp(1.12em, 1.58vw, 1.52em);
+  line-height: 1.2;
+  letter-spacing: -0.031em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.owl-lesson .quick-play img {
+  width: 2.1em;
+  flex: none;
+  filter: drop-shadow(0 2px 1px #183a1920);
+}
+.owl-lesson .quick-play .options:has(> :last-child:nth-child(2)) {
+  grid-template-columns: 1fr 1fr;
+}
+.round-clue,
+.quick-hit,
+.move-receipt,
+.move-receipt > span {
+  display: flex;
+  gap: 0.55em;
+  align-items: center;
+}
+.round-clue {
+  font-size: 0.96em;
+  color: var(--muted);
+  line-height: 1.34;
+}
+.round-clue svg {
+  flex: none;
+  color: var(--gold);
+}
+.round-clue .film-link {
+  flex: none;
+}
+.quick-hit {
+  font-size: 0.96em;
+  flex-wrap: wrap;
+  color: var(--green);
+}
+.quick-hit span {
+  font-weight: 520;
+  line-height: 1.24;
+}
+.quick-hit svg {
+  width: 1.2em;
+  flex: none;
+}
+.move-receipt {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.move-receipt > span {
+  padding: 0.3em 0.74em 0.3em 0.45em;
+  background: var(--soft);
+  border-radius: 12px;
+  font-size: 1.1em;
+  font-weight: 760;
+  gap: 0.45em;
+}
+.move-receipt svg {
+  width: 1.08em;
+  color: var(--green);
+}
+.move-receipt img {
+  width: 1.92em;
+}
+.round-credit {
+  color: var(--muted);
+  align-self: center;
+}
+.owl-lesson .optional-next {
+  border: none;
+  padding: 0.3em;
+  font-size: 0.92em;
+  color: var(--green);
+}
+.owl-lesson .step-name .round-star {
+  width: 1.22em;
+  height: 1.22em;
+  stroke: #bf7311;
+  color: #ffce48;
+  animation: welcome 0.38s var(--spring);
+}
+.owl-lesson .quick-play .options button {
+  padding: 0.66em 0.25em;
+}
+.owl-lesson .quick-play small {
+  font-weight: 580;
+  color: var(--muted);
+}

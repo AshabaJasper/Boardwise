@@ -1,0 +1,116 @@
+{
+  "name": "boardwise",
+  "productName": "Boardwise",
+  "version": "1.5.0",
+  "description": "Offline chess study, local play and review",
+  "author": "Boardwise contributors",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "dev": "npm run build && electron . --bw-test=dev",
+    "build": "node tools/assets.mjs && vite build --base=./",
+    "typecheck": "tsc --noEmit",
+    "test": "node tools/check.mjs && node tools/content.mjs && node tools/engine.mjs && tsx --test tests/*.test.*",
+    "release": "node node_modules/electron/install.js && npm run typecheck && npm run build && electron-builder --win nsis --x64 --publish never",
+    "ui": "node tests/ui.mjs && node tests/journal.mjs && node tests/flows.mjs && node tests/practice.mjs && node tests/teaching.mjs && node tests/journey.mjs && node tests/sprint.mjs",
+    "test:unpacked": "node tests/ui.mjs release/win-unpacked/Boardwise.exe && node tests/journal.mjs release/win-unpacked/Boardwise.exe && node tests/flows.mjs release/win-unpacked/Boardwise.exe && node tests/practice.mjs release/win-unpacked/Boardwise.exe && node tests/teaching.mjs release/win-unpacked/Boardwise.exe && node tests/journey.mjs release/win-unpacked/Boardwise.exe && node tests/sprint.mjs release/win-unpacked/Boardwise.exe",
+    "install:local": "pwsh.exe -NoProfile -File tools/install.ps1"
+  },
+  "build": {
+    "appId": "local.boardwise.desktop",
+    "productName": "Boardwise",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "desktop/**",
+      "package.json",
+      "build/icon.ico"
+    ],
+    "extraResources": [
+      {
+        "from": "engine",
+        "to": "engine"
+      },
+      {
+        "from": "notices",
+        "to": "notices"
+      },
+      {
+        "from": ".",
+        "to": "docs",
+        "filter": [
+          "*.md",
+          "*.schema.json",
+          "samples/**",
+          "LICENSE",
+          "docs/**/*.md",
+          "docs/screenshots/**",
+          "docs/*.svg"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": "nsis",
+      "artifactName": "Boardwise-Setup-${version}.${ext}",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "perMachine": false,
+      "oneClick": true,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": false,
+      "deleteAppDataOnUninstall": false,
+      "include": "build/shortcut.nsh"
+    },
+    "afterPack": "./tools/brand.cjs",
+    "electronDist": "node_modules/electron/dist",
+    "publish": null
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/source-serif-4": "5.3.2",
+    "chess.js": "1.4.0",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "pe-library": "2.0.3",
+    "playwright": "1.66.1",
+    "png-to-ico": "3.0.2",
+    "prettier": "3.10.3",
+    "resedit": "3.1.1",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  },
+  "overrides": {
+    "tar@7": "8.2.1",
+    "minimatch@10": "11.0.23",
+    "minimatch@9": "11.0.23",
+    "semver@7": "7.8.6"
+  },
+  "license": "GPL-3.0-only",
+  "homepage": "https://github.com/AshabaJasper/Boardwise",
+  "bugs": {
+    "url": "https://github.com/AshabaJasper/Boardwise/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AshabaJasper/Boardwise.git"
+  },
+  "engines": {
+    "node": ">=26.0.0"
+  }
+}

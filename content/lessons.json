@@ -1,0 +1,2335 @@
+[
+  {
+    "name": "First steps",
+    "lessons": [
+      {
+        "title": "Meet the rook",
+        "intro": "You play White. Find the piece that looks like a castle. It’s called a rook.",
+        "fen": "6k1/8/8/8/3R4/8/8/6K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "d4d7",
+            "prompt": "Select the rook on d4, then select d7.",
+            "hint": "Keep the same letter. From d4, count three squares up toward Black.",
+            "why": "Your rook moved three squares in one turn. From d7 it now looks across the seventh row.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Every square has an address. Read the column letter first, then the row number.",
+        "id": "c01-l01"
+      },
+      {
+        "title": "Read the board",
+        "intro": "Find the white tower on b3. That’s your rook. To capture a black piece, land on its square and take its place.",
+        "fen": "6k1/5p2/8/8/8/1R3n2/8/7K w - - 0 1",
+        "steps": [
+          {
+            "move": "b3f3",
+            "prompt": "Which black piece can your rook reach in one straight move?",
+            "hint": "Look along the rook’s row. Every square in that row has the number 3.",
+            "why": "Your rook went from b3 to f3. It took the black knight, the piece shaped like a horse.",
+            "auto": false
+          }
+        ],
+        "takeaway": "A rook stops at the first piece in its path. It can take an enemy piece there. Your own pieces block the way.",
+        "id": "c01-l02"
+      },
+      {
+        "title": "Follow a diagonal",
+        "intro": "Find the white piece with a slit in its tall hat. That’s your bishop. It moves corner to corner across squares of the same colour. That path is called a diagonal.",
+        "fen": "4k3/8/7p/8/8/8/4P3/2B1K3 w - - 0 1",
+        "steps": [
+          {
+            "move": "c1h6",
+            "prompt": "Use the bishop on c1 to take the small black pawn.",
+            "hint": "From c1, trace a line through d2 and e3. Keep going in that direction.",
+            "why": "Your bishop reached h6 by crossing five corners. Every square on the path was the same colour.",
+            "auto": false
+          }
+        ],
+        "takeaway": "A bishop can travel as far as the diagonal stays clear. It can never change square colour.",
+        "id": "c01-l03"
+      },
+      {
+        "title": "Combine two powers",
+        "intro": "Find the pointed crown on d1. That’s your queen. She can move straight like a rook or diagonally like a bishop.",
+        "fen": "4k3/2p5/n7/8/8/8/8/3QK3 w - - 0 1",
+        "steps": [
+          {
+            "move": "d1a4",
+            "prompt": "Move the queen from d1 to a4.",
+            "hint": "Follow the matching colours through c2 and b3 to a4.",
+            "why": "The queen now points along a diagonal at the black king on e8. An attack on the king is called check. Black must stop it.",
+            "auto": false
+          },
+          {
+            "move": "c7c6",
+            "prompt": "Black blocks the attack.",
+            "hint": "",
+            "why": "Black moved a pawn from c7 to c6. It stands between the queen and the king, so the king is safe again.",
+            "auto": true
+          },
+          {
+            "move": "a4a6",
+            "prompt": "Use the queen to take the black knight, the horse on a6.",
+            "hint": "Start on a4. Stay in column a and count two squares towards Black.",
+            "why": "The queen moved straight from a4 to a6. She took the knight by landing on its square.",
+            "auto": false
+          }
+        ],
+        "takeaway": "A queen chooses one straight or diagonal path per turn. She can change direction on her next turn.",
+        "id": "c01-l04"
+      },
+      {
+        "title": "Jump with the knight",
+        "intro": "This is how a game begins. White goes first. Find a white horse’s head. It’s a knight, the only piece that can jump over other pieces.",
+        "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "steps": [
+          {
+            "move": "g1f3",
+            "prompt": "Jump the knight from g1 to f3.",
+            "hint": "Count two squares towards Black, from g1 to g3. Then count one square across to f3. Make the whole jump at once.",
+            "why": "The knight landed on f3 in one move. It jumped over the pawns, so they stayed where they were.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Think of the letter L. Count two squares in one direction, then one sideways. Only the landing square matters.",
+        "id": "c01-l05"
+      },
+      {
+        "title": "Push a pawn",
+        "intro": "The little round piece on e2 is your pawn. White pawns walk towards row 8. On its first move, a pawn can go one or two squares if the path is clear.",
+        "fen": "6k1/1p6/4p3/8/8/8/4P3/6K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "e2e4",
+            "prompt": "Move your pawn two squares, from e2 to e4.",
+            "hint": "Follow column e. Both e3 and e4 are empty.",
+            "why": "Your pawn crossed e3 and stopped on e4. The two-square choice was available because this pawn had never moved.",
+            "auto": false
+          },
+          {
+            "move": "b7b6",
+            "prompt": "Black moves a pawn one square.",
+            "hint": "",
+            "why": "Black’s pawn went from b7 to b6. Black pawns walk the other way, towards row 1.",
+            "auto": true
+          },
+          {
+            "move": "e4e5",
+            "prompt": "Move your pawn forward one more square.",
+            "hint": "Start at e4. Stay in the same column and look towards row 8.",
+            "why": "Your pawn reached e5. The black pawn on e6 blocks the way. Neither pawn can walk through the other.",
+            "auto": false
+          }
+        ],
+        "takeaway": "After its first move, a pawn walks one square at a time. It always moves forward.",
+        "id": "c01-l06"
+      },
+      {
+        "title": "Capture at an angle",
+        "intro": "Find your white pawn on d4. A pawn walks straight ahead into an empty square. To take a piece, it steps one square diagonally forward.",
+        "fen": "6k1/8/8/3pn3/3P4/8/8/6K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "d4e5",
+            "prompt": "Which black piece can your pawn take?",
+            "hint": "Look at the two corners ahead of d4. One leads to c5 and the other to e5.",
+            "why": "Your pawn took the knight on e5. The black pawn on d5 was straight ahead, so you could not take it.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Even when a piece blocks the way ahead, a pawn can still capture at an angle.",
+        "id": "c01-l07"
+      },
+      {
+        "title": "Take a king step",
+        "intro": "Find the cross on top of your white king on e1. The king can step one square in any direction. Choose a square Black cannot attack.",
+        "fen": "5r2/8/8/8/2k5/8/8/4K3 w - - 0 1",
+        "steps": [
+          {
+            "move": "e1d2",
+            "prompt": "Move your king one safe step diagonally towards Black.",
+            "hint": "Compare d2 and f2. The black rook on f8 attacks straight down column f.",
+            "why": "Your king is safe on d2. The black king on c4 could reach d3 in one step, so d3 would be dangerous.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Before you move your king, check which enemy pieces can reach the new square. Two kings can never stand side by side, even diagonally.",
+        "id": "c01-l08"
+      }
+    ]
+  },
+  {
+    "name": "King safety",
+    "lessons": [
+      {
+        "title": "Walk out of check",
+        "intro": "Your king is under attack down the h-file. Every legal reply must end the check immediately.",
+        "fen": "4k2r/8/8/8/8/8/5PP1/7K w - - 0 1",
+        "steps": [
+          {
+            "move": "h1g1",
+            "prompt": "Find your king’s only safe square.",
+            "hint": "The rook attacks h2 as well as h1. Your own pawn occupies g2.",
+            "why": "One step sideways to g1 breaks the line of attack.",
+            "auto": false
+          }
+        ],
+        "takeaway": "In check, look for a safe king move, a block or a capture of the attacker.",
+        "id": "c02-l01"
+      },
+      {
+        "title": "Build a shield",
+        "intro": "A rook on e8 is checking your king along the e-file. You can stop a long-range attack by putting something in its path.",
+        "fen": "1k2r3/8/8/8/8/8/8/4KB2 w - - 0 1",
+        "steps": [
+          {
+            "move": "f1e2",
+            "prompt": "Block the check with your bishop.",
+            "hint": "From f1 the bishop can reach e2, right in front of your king.",
+            "why": "The rook hits the bishop first. Your king also protects that bishop.",
+            "auto": false
+          }
+        ],
+        "takeaway": "A block works against a rook, bishop or queen only when there is space between the attacker and your king.",
+        "id": "c02-l02"
+      },
+      {
+        "title": "Remove the attacker",
+        "intro": "A knight on c2 is checking the king on e1. You cannot interrupt a knight’s jump.",
+        "fen": "6k1/8/8/8/8/8/2n5/2R1K3 w - - 0 1",
+        "steps": [
+          {
+            "move": "c1c2",
+            "prompt": "End the check without moving your king.",
+            "hint": "The rook on c1 is right beside the checking knight.",
+            "why": "The rook takes the attacker. No other black piece attacks e1, so the check ends.",
+            "auto": false
+          }
+        ],
+        "takeaway": "When you capture a checking piece, make sure its removal does not uncover another attack.",
+        "id": "c02-l03"
+      },
+      {
+        "title": "Your first checkmate",
+        "intro": "The black king has three pawns in front of it. If you check along its own row, where could it run?",
+        "fen": "6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "a1a8",
+            "prompt": "Give checkmate with the rook in one move.",
+            "hint": "Follow the open a-file to Black’s back rank.",
+            "why": "The rook controls f8, g8 and h8. Black’s own pawns occupy every square in front. Nothing can take the rook or block it.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Checkmate wins immediately. The king is in check with no legal escape. It stays on the board.",
+        "id": "c02-l04"
+      },
+      {
+        "title": "Make a stalemate",
+        "intro": "Try an intentional mistake. Leave Black with no legal move while keeping the king out of check.",
+        "fen": "k7/4Q3/2K5/8/8/8/8/8 w - - 0 1",
+        "steps": [
+          {
+            "move": "e7c7",
+            "prompt": "Move the queen to c7 and count Black’s options.",
+            "hint": "Stay on rank 7. Stop one square directly above your own king.",
+            "why": "The queen covers a7, b7 and b8. It misses a8, so Black is safe but cannot move. That is stalemate.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Stalemate draws the game. When far ahead, check whether your opponent has a legal move after a quiet move.",
+        "id": "c02-l05"
+      },
+      {
+        "title": "Turn the draw into a win",
+        "intro": "Here is the same position. Move your queen one square farther than the stalemate square and let your king protect it.",
+        "fen": "k7/4Q3/2K5/8/8/8/8/8 w - - 0 1",
+        "steps": [
+          {
+            "move": "e7b7",
+            "prompt": "Deliver checkmate with the queen.",
+            "hint": "From e7 pass c7 and land on b7, diagonally next to both kings.",
+            "why": "The queen now checks a8 and covers a7 and b8. Your king on c6 prevents Black from taking her.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Before giving a close-range queen check, ask what protects the queen.",
+        "id": "c02-l06"
+      }
+    ]
+  },
+  {
+    "name": "Special moves",
+    "lessons": [
+      {
+        "title": "Castle kingside",
+        "intro": "Castling moves a king and a rook in one turn. Both must be unmoved, the path clear, and the king safe on its starting, crossing and landing squares.",
+        "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+        "steps": [
+          {
+            "move": "e1g1",
+            "prompt": "Castle toward the rook on h1 by moving the king.",
+            "hint": "Select e1, then g1. The rook will move automatically.",
+            "why": "Your king crossed f1 to g1. The rook from h1 took its new place on f1.",
+            "auto": false
+          }
+        ],
+        "takeaway": "O-O means kingside castling. If a king or rook moves and comes back, it still loses its castling right.",
+        "id": "c03-l01"
+      },
+      {
+        "title": "Castle queenside",
+        "intro": "Here the black rook attacks b1. Your king will never touch that square during queenside castling.",
+        "fen": "1r4k1/8/8/8/8/8/8/R3K3 w Q - 0 1",
+        "steps": [
+          {
+            "move": "e1c1",
+            "prompt": "Castle toward the rook on a1.",
+            "hint": "Move the king two squares left, from e1 to c1.",
+            "why": "The king crosses d1 and reaches c1 safely. The rook crosses the attacked b1 square to reach d1.",
+            "auto": false
+          }
+        ],
+        "takeaway": "O-O-O means queenside castling. All the squares between king and rook must be empty, but only the king’s route must be safe.",
+        "id": "c03-l02"
+      },
+      {
+        "title": "Catch a passing pawn",
+        "intro": "Black has just pushed d7 to d5 past your pawn on e5. For this one turn, you can capture as though Black had only moved to d6.",
+        "fen": "7k/8/8/3pP3/8/8/8/6K1 w - d6 0 2",
+        "steps": [
+          {
+            "move": "e5d6",
+            "prompt": "Capture the d5 pawn en passant.",
+            "hint": "Move from e5 diagonally to the empty square d6.",
+            "why": "Your pawn lands on d6. The black pawn disappears from d5, the square beside your starting point.",
+            "auto": false
+          }
+        ],
+        "takeaway": "En passant means “in passing”. Only a pawn can do it, and only immediately after the opposing pawn’s two-square advance.",
+        "id": "c03-l03"
+      },
+      {
+        "title": "Promote to a queen",
+        "intro": "A pawn reaching the last rank becomes a queen, rook, bishop or knight of your colour. You can even have more than one queen.",
+        "fen": "8/2P4k/8/2K5/1p6/8/8/8 w - - 0 1",
+        "steps": [
+          {
+            "move": "c7c8q",
+            "prompt": "Push the c-pawn to the last rank and choose a queen.",
+            "hint": "Move c7 to c8 and pick the queen, marked Q.",
+            "why": "You traded a pawn’s small steps for a queen’s long reach.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Promotion is part of the pawn move. You must choose a piece immediately.",
+        "id": "c03-l04"
+      },
+      {
+        "title": "Choose a knight instead",
+        "intro": "Look at the black king on h7 and the queen on d7. Which new piece could attack both from f8?",
+        "fen": "8/3q1P1k/8/8/4K3/8/8/1R6 w - - 0 1",
+        "steps": [
+          {
+            "move": "f7f8n",
+            "prompt": "Promote with check and attack the queen at the same time.",
+            "hint": "Jump from f8 in an L to h7 and to d7. Choose the knight, marked N.",
+            "why": "The knight attacks two targets at once. This is called a fork.",
+            "auto": false
+          },
+          {
+            "move": "h7g7",
+            "prompt": "Black steps out of check, leaving the queen behind.",
+            "hint": "",
+            "why": "Black steps out of check, leaving the queen behind.",
+            "auto": true
+          },
+          {
+            "move": "f8d7",
+            "prompt": "Collect the second target.",
+            "hint": "The new knight can jump two files left and one rank down.",
+            "why": "Your new knight won Black’s queen, and you still have a rook.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Choosing a piece other than a queen is called underpromotion. Check for a useful knight jump before deciding.",
+        "id": "c03-l05"
+      }
+    ]
+  },
+  {
+    "name": "Read the position",
+    "lessons": [
+      {
+        "title": "Speak chess",
+        "intro": "In English chess notation, K means king, Q queen, R rook, B bishop and N knight. Pawns have no letter in front.",
+        "fen": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+        "steps": [
+          {
+            "move": "b5c6",
+            "prompt": "Play Bxc6. What does the x tell you?",
+            "hint": "B is bishop, x means capture, and c6 is the destination. Start on b5.",
+            "why": "Your bishop captured a knight on c6.",
+            "auto": false
+          },
+          {
+            "move": "d7c6",
+            "prompt": "Black plays dxc6. The pawn from the d-file recaptures on c6.",
+            "hint": "",
+            "why": "Black plays dxc6. The pawn from the d-file recaptures on c6.",
+            "auto": true
+          },
+          {
+            "move": "e1g1",
+            "prompt": "Now play O-O.",
+            "hint": "Move your king two squares toward the rook on h1.",
+            "why": "You castled kingside. The two O symbols describe both parts of one move.",
+            "auto": false
+          }
+        ],
+        "takeaway": "A plus sign means check. A hash sign means checkmate. For example, Qh4+ gives check and Qh4# ends the game.",
+        "id": "c04-l01"
+      },
+      {
+        "title": "Count the material",
+        "intro": "For a rough count, give a pawn 1 point, a knight or bishop 3, a rook 5 and a queen 9. The king is priceless.",
+        "fen": "2k5/r7/8/8/3B4/8/8/4K1n1 w - - 0 1",
+        "steps": [
+          {
+            "move": "d4a7",
+            "prompt": "Your bishop attacks two undefended pieces. Take the more valuable one.",
+            "hint": "Trace both diagonals from d4. Compare the rook on a7 with the knight on g1.",
+            "why": "The rook is worth about five pawns. Taking the knight would have gained about three.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Use points to compare trades. King safety and immediate threats can matter more than the total.",
+        "id": "c04-l02"
+      },
+      {
+        "title": "Spot the defender",
+        "intro": "Your queen can capture a rook or a knight. Before choosing, picture Black’s very next move.",
+        "fen": "1k6/2p5/3r4/8/3Q2n1/8/8/4K3 w - - 0 1",
+        "steps": [
+          {
+            "move": "d4g4",
+            "prompt": "Win a piece without losing your queen to a recapture.",
+            "hint": "The pawn on c7 can take on d6. Who guards the knight on g4?",
+            "why": "The knight is free. Taking the rook would let the c-pawn capture your queen, costing about four points overall.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Count the board after the recapture. A tempting first capture can hide a bad exchange.",
+        "id": "c04-l03"
+      },
+      {
+        "title": "Protect a loose piece",
+        "intro": "Follow the black bishop’s diagonal from b7. Your knight on e4 is attacked and has no defender.",
+        "fen": "6k1/1b6/8/8/4N3/8/3P4/6K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "d2d3",
+            "prompt": "Keep your knight in the centre and defend it with a pawn.",
+            "hint": "Which square lets the d-pawn attack e4? Move it one step.",
+            "why": "Your pawn on d3 is ready to recapture on e4.",
+            "auto": false
+          },
+          {
+            "move": "b7e4",
+            "prompt": "Black exchanges the bishop for your knight.",
+            "hint": "",
+            "why": "Black exchanges the bishop for your knight.",
+            "auto": true
+          },
+          {
+            "move": "d3e4",
+            "prompt": "Finish the exchange.",
+            "hint": "Move the pawn from d3 diagonally onto the bishop.",
+            "why": "Each side lost a piece worth about three points. The pawn you used to defend is still on the board.",
+            "auto": false
+          }
+        ],
+        "takeaway": "After every opponent move, identify one newly attacked square before planning your own attack.",
+        "id": "c04-l04"
+      },
+      {
+        "title": "Repeat a position",
+        "intro": "A player can claim a draw when the same position occurs three times with the same player to move and the same legal options. Practise a loop of checks.",
+        "fen": "4K2Q/7r/7k/8/7r/8/8/8 w - - 0 1",
+        "steps": [
+          {
+            "move": "h8f6",
+            "prompt": "Start the loop by checking from f6.",
+            "hint": "Move the queen two diagonal steps from h8 to f6.",
+            "why": "Remember this picture. Black’s king is on h6 and it is Black’s turn. This is the first occurrence.",
+            "auto": false
+          },
+          {
+            "move": "h6h5",
+            "prompt": "Black has only one legal reply, moving to h5.",
+            "hint": "",
+            "why": "Black has only one legal reply, moving to h5.",
+            "auto": true
+          },
+          {
+            "move": "f6f5",
+            "prompt": "Follow the king down one rank with check.",
+            "hint": "Keep your queen on the f-file, level with the king.",
+            "why": "The king has to go back to h6.",
+            "auto": false
+          },
+          {
+            "move": "h5h6",
+            "prompt": "The king returns to h6.",
+            "hint": "",
+            "why": "The king returns to h6.",
+            "auto": true
+          },
+          {
+            "move": "f5f6",
+            "prompt": "Recreate the first picture.",
+            "hint": "Put the queen back on f6.",
+            "why": "Same pieces, same turn, same legal moves. That is the second occurrence.",
+            "auto": false
+          },
+          {
+            "move": "h6h5",
+            "prompt": "Black steps down again.",
+            "hint": "",
+            "why": "Black steps down again.",
+            "auto": true
+          },
+          {
+            "move": "f6f5",
+            "prompt": "Repeat your second check.",
+            "hint": "Follow the king back down to rank 5.",
+            "why": "You have left the king only one reply again.",
+            "auto": false
+          },
+          {
+            "move": "h5h6",
+            "prompt": "Black returns to h6.",
+            "hint": "",
+            "why": "Black returns to h6.",
+            "auto": true
+          },
+          {
+            "move": "f5f6",
+            "prompt": "Reach the same position a third time.",
+            "hint": "Return to f6 with check.",
+            "why": "The position after your first check has appeared three times. The game can now be drawn by repetition.",
+            "auto": false
+          }
+        ],
+        "takeaway": "A different draw occurs when neither player could ever give mate by any legal sequence. Two bare kings are one example.",
+        "id": "c04-l05"
+      }
+    ]
+  },
+  {
+    "name": "Opening survival",
+    "lessons": [
+      {
+        "title": "Build the Italian Game",
+        "intro": "Start with three goals. Influence the four central squares, bring out knights and bishops, and give your king shelter.",
+        "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "steps": [
+          {
+            "move": "e2e4",
+            "prompt": "Push the pawn in front of your king two squares.",
+            "hint": "White starts. Move e2 to e4.",
+            "why": "You occupy the centre and clear diagonals for your queen and bishop.",
+            "auto": false
+          },
+          {
+            "move": "e7e5",
+            "prompt": "Black matches your central push.",
+            "hint": "",
+            "why": "Black matches your central push.",
+            "auto": true
+          },
+          {
+            "move": "g1f3",
+            "prompt": "Develop a knight that attacks e5.",
+            "hint": "Bring the g1 knight toward the centre.",
+            "why": "The knight on f3 threatens the e5 pawn while clearing the way to castle.",
+            "auto": false
+          },
+          {
+            "move": "b8c6",
+            "prompt": "Black develops a knight to defend e5.",
+            "hint": "",
+            "why": "Black develops a knight to defend e5.",
+            "auto": true
+          },
+          {
+            "move": "f1c4",
+            "prompt": "Develop your bishop to target the pawn on f7.",
+            "hint": "From f1 go through e2 and d3 to c4.",
+            "why": "This is the Italian Game. Your bishop watches the diagonal leading to f7.",
+            "auto": false
+          },
+          {
+            "move": "f8c5",
+            "prompt": "Black mirrors your bishop move.",
+            "hint": "",
+            "why": "Black mirrors your bishop move.",
+            "auto": true
+          },
+          {
+            "move": "e1g1",
+            "prompt": "Finish the plan by castling.",
+            "hint": "Move the king from e1 to g1.",
+            "why": "Your king has a pawn shield and your rook is closer to the centre.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Learn the job of each move. If your opponent chooses another reply, check their threat before continuing the plan.",
+        "id": "c05-l01"
+      },
+      {
+        "title": "Fool’s Mate",
+        "intro": "Play Black. White opened with f3, leaving a diagonal to the king. You can use it if White makes one more mistake.",
+        "fen": "rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1",
+        "steps": [
+          {
+            "move": "e7e5",
+            "prompt": "Push your king’s pawn two squares to free the queen.",
+            "hint": "Move the pawn from e7 to e5. Then trace d8–e7–f6–g5–h4.",
+            "why": "The queen can now reach h4, but White could still defend with g3.",
+            "auto": false
+          },
+          {
+            "move": "g2g4",
+            "prompt": "White pushes past g3, giving up that defence.",
+            "hint": "",
+            "why": "White pushes past g3, giving up that defence.",
+            "auto": true
+          },
+          {
+            "move": "d8h4",
+            "prompt": "Find a diagonal queen check that ends the game.",
+            "hint": "Move the queen from d8 to h4. Look through g3 and f2 to e1.",
+            "why": "White cannot capture the queen, block the diagonal or move the king to safety. That is Qh4#.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Fool’s Mate is the quickest possible checkmate from the starting position. Black wins on the second move if White allows it.",
+        "id": "c05-l02"
+      },
+      {
+        "title": "Survive the same attack",
+        "intro": "Play White after f3 and …e5. Rewind the mistake that allowed Fool’s Mate and practise defending the exposed diagonal.",
+        "fen": "rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2",
+        "steps": [
+          {
+            "move": "e2e4",
+            "prompt": "Take space in the centre while keeping your g-pawn ready to block.",
+            "hint": "Move the e-pawn two squares. Leave the g-pawn at home for now.",
+            "why": "You opened e2 and kept the option of g3.",
+            "auto": false
+          },
+          {
+            "move": "d8h4",
+            "prompt": "Black tries the same queen check on h4.",
+            "hint": "",
+            "why": "Black tries the same queen check on h4.",
+            "auto": true
+          },
+          {
+            "move": "g2g3",
+            "prompt": "Block the check and attack the queen with one pawn move.",
+            "hint": "The pawn on g2 can interpose on g3 and attack h4.",
+            "why": "The diagonal is closed. Your h2 pawn also protects g3 if the queen takes.",
+            "auto": false
+          }
+        ],
+        "takeaway": "An early f-pawn move can expose your king. A simpler first move next game is e4 or d4.",
+        "id": "c05-l03"
+      },
+      {
+        "title": "Scholar’s Mate",
+        "intro": "At the start, only the black king protects f7. Pair your queen and bishop to attack it twice.",
+        "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "steps": [
+          {
+            "move": "e2e4",
+            "prompt": "Open diagonals for both attacking pieces.",
+            "hint": "Move the pawn from e2 to e4.",
+            "why": "The queen and the bishop on f1 now have room to move.",
+            "auto": false
+          },
+          {
+            "move": "e7e5",
+            "prompt": "Black plays e5.",
+            "hint": "",
+            "why": "Black plays e5.",
+            "auto": true
+          },
+          {
+            "move": "d1h5",
+            "prompt": "Bring your queen to h5.",
+            "hint": "Trace the diagonal d1–e2–f3–g4–h5.",
+            "why": "The queen eyes f7 and the undefended pawn on e5.",
+            "auto": false
+          },
+          {
+            "move": "b8c6",
+            "prompt": "Black guards e5 with a knight.",
+            "hint": "",
+            "why": "Black guards e5 with a knight.",
+            "auto": true
+          },
+          {
+            "move": "f1c4",
+            "prompt": "Add the second attacker against f7.",
+            "hint": "The bishop can attack f7 from c4.",
+            "why": "Your bishop and queen both attack f7. Watch what Black does about it.",
+            "auto": false
+          },
+          {
+            "move": "g8f6",
+            "prompt": "The knight attacks your queen but leaves the mating threat in place.",
+            "hint": "",
+            "why": "The knight attacks your queen but leaves the mating threat in place.",
+            "auto": true
+          },
+          {
+            "move": "h5f7",
+            "prompt": "Give checkmate before the knight can take your queen.",
+            "hint": "Move the queen through g6 to capture f7.",
+            "why": "The queen covers the king’s escape squares and the bishop protects her. The king cannot take her.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Recognise this threat on both sides of the board. Against alert opponents, an early queen raid can cost you time.",
+        "id": "c05-l04"
+      },
+      {
+        "title": "Stop Scholar’s Mate",
+        "intro": "Play Black after 1.e4. This time, watch both e5 and f7 before attacking the queen.",
+        "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+        "steps": [
+          {
+            "move": "e7e5",
+            "prompt": "Match the central pawn push.",
+            "hint": "Move e7 to e5.",
+            "why": "You contest the centre, but your pawn on e5 has no defender yet.",
+            "auto": false
+          },
+          {
+            "move": "d1h5",
+            "prompt": "The queen threatens to take e5 with check.",
+            "hint": "",
+            "why": "The queen threatens to take e5 with check.",
+            "auto": true
+          },
+          {
+            "move": "b8c6",
+            "prompt": "Develop a knight that protects the e5 pawn.",
+            "hint": "The knight on b8 can defend e5 from c6.",
+            "why": "Now your knight could recapture a queen on e5.",
+            "auto": false
+          },
+          {
+            "move": "f1c4",
+            "prompt": "The bishop adds a second attack on f7.",
+            "hint": "",
+            "why": "The bishop adds a second attack on f7.",
+            "auto": true
+          },
+          {
+            "move": "g7g6",
+            "prompt": "Block the queen’s line to f7 while attacking her.",
+            "hint": "The square between h5 and f7 is g6. Move your g-pawn just one step.",
+            "why": "Your pawn cuts off the queen and forces White to rethink the attack.",
+            "auto": false
+          },
+          {
+            "move": "h5f3",
+            "prompt": "The queen switches to f3 and aims up the f-file at f7.",
+            "hint": "",
+            "why": "The queen switches to f3 and aims up the f-file at f7.",
+            "auto": true
+          },
+          {
+            "move": "g8f6",
+            "prompt": "Develop the other knight where it interrupts the new threat.",
+            "hint": "Move g8 to f6, between the queen and the f7 pawn.",
+            "why": "The knight now blocks the queen. Black can continue developing and prepare to castle.",
+            "auto": false
+          }
+        ],
+        "takeaway": "When a piece retreats, look again at its new line of attack. The same threat can return from another direction.",
+        "id": "c05-l05"
+      },
+      {
+        "title": "Légal’s Trap",
+        "intro": "Try a three-move calculation. Scan checks, captures and threats (CCT), then imagine the opponent taking your queen.",
+        "fen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+        "steps": [
+          {
+            "move": "f3e5",
+            "prompt": "Capture the central pawn with the knight that shields your queen.",
+            "hint": "The bishop on g4 looks through f3 to d1. Move the f3 knight to e5.",
+            "why": "The knight now guards f7 and d7. Black has a choice and can decline the trap.",
+            "auto": false
+          },
+          {
+            "move": "g4d1",
+            "prompt": "Black grabs your queen instead of defending the king.",
+            "hint": "",
+            "why": "Black grabs your queen instead of defending the king.",
+            "auto": true
+          },
+          {
+            "move": "c4f7",
+            "prompt": "Find the bishop capture that checks the king.",
+            "hint": "From c4 trace the diagonal to the pawn on f7. The knight on e5 protects that square.",
+            "why": "The king cannot take your bishop. It has to move to e7.",
+            "auto": false
+          },
+          {
+            "move": "e8e7",
+            "prompt": "The king steps onto e7.",
+            "hint": "",
+            "why": "The king steps onto e7.",
+            "auto": true
+          },
+          {
+            "move": "c3d5",
+            "prompt": "Finish with a knight check. Which knight has stayed still so far?",
+            "hint": "Jump from c3 to d5. This covers e7 and f6.",
+            "why": "The knights and bishop cover the king’s exits with help from Black’s own pieces. A knight check cannot be blocked.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Before a sacrifice, test what happens if your opponent refuses it. A trap is only one branch of the calculation.",
+        "id": "c05-l06"
+      }
+    ]
+  },
+  {
+    "name": "Tactical vision",
+    "lessons": [
+      {
+        "title": "Check, capture or threaten?",
+        "intro": "Scan for checks first, then captures and threats. A fork attacks two targets at once.",
+        "fen": "1q3k2/8/8/4N3/8/8/P7/6K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "e5d7",
+            "prompt": "Find a knight check that also attacks the queen.",
+            "hint": "Trace the knight jumps from e5. Which landing square is a jump away from both b8 and f8?",
+            "why": "The knight attacks king and queen. A knight check cannot be blocked.",
+            "auto": false
+          },
+          {
+            "move": "f8g8",
+            "prompt": "Watch the reply.",
+            "hint": "Black moves the king out of check.",
+            "why": "Black moves the king out of check.",
+            "auto": true
+          },
+          {
+            "move": "d7b8",
+            "prompt": "Collect the second target.",
+            "hint": "Jump two files left and one rank up.",
+            "why": "The queen falls before Black can save her.",
+            "auto": false
+          }
+        ],
+        "takeaway": "When two valuable pieces stand on the same colour, check whether one knight can attack both.",
+        "id": "c06-l01"
+      },
+      {
+        "title": "The pawn fork",
+        "intro": "A protected pawn can force two more valuable pieces to part ways.",
+        "fen": "6k1/8/2n1b3/8/2PP4/8/8/6K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "d4d5",
+            "prompt": "Advance a pawn to attack both minor pieces.",
+            "hint": "Find the intersection of the two black pieces’ forward diagonals.",
+            "why": "On d5 your pawn attacks c6 and e6. Your other pawn guards it.",
+            "auto": false
+          },
+          {
+            "move": "c6e5",
+            "prompt": "Watch the reply.",
+            "hint": "The knight escapes, leaving the bishop behind.",
+            "why": "The knight escapes, leaving the bishop behind.",
+            "auto": true
+          },
+          {
+            "move": "d5e6",
+            "prompt": "Which target remains?",
+            "hint": "Pawns capture diagonally, one square forward.",
+            "why": "You won the bishop. If Black had taken your d5 pawn with the bishop, cxd5 would have won the bishop for a pawn.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Before pushing a pawn, picture its new attacks and check who can capture it.",
+        "id": "c06-l02"
+      },
+      {
+        "title": "A defender that cannot move",
+        "intro": "A piece is absolutely pinned when moving it off the line would leave its own king in check.",
+        "fen": "4k3/4n3/8/3r4/8/1Q6/8/4R1K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "b3d5",
+            "prompt": "The black knight appears to guard the rook. Take advantage of the pin.",
+            "hint": "Look along the e-file from your rook to the black king. Now trace b3–c4–d5.",
+            "why": "Your queen takes the rook. If the knight moved to d5, your e1 rook would attack the king, so that recapture is illegal.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Count legal defenders. A piece pinned to the king may be unable to recapture.",
+        "id": "c06-l03"
+      },
+      {
+        "title": "Skewer the king",
+        "intro": "A skewer puts the more valuable target in front. Its retreat exposes what is behind it.",
+        "fen": "q7/1k6/8/8/2B5/8/8/6K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "c4d5",
+            "prompt": "Check along the diagonal that runs through both black pieces.",
+            "hint": "Start on c4. Leave at least one square between your bishop and the king.",
+            "why": "The bishop aims through c6 and b7 towards a8. The king must deal with check.",
+            "auto": false
+          },
+          {
+            "move": "b7b6",
+            "prompt": "Watch the reply.",
+            "hint": "The king leaves the diagonal.",
+            "why": "The king leaves the diagonal.",
+            "auto": true
+          },
+          {
+            "move": "d5a8",
+            "prompt": "Follow the diagonal to the exposed target.",
+            "hint": "The path from d5 through c6 and b7 is clear.",
+            "why": "Your bishop wins the queen. With just king and bishop against king, the result here is a draw.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Even a winning tactic can leave a drawn ending. Count what remains after the capture.",
+        "id": "c06-l04"
+      },
+      {
+        "title": "Discovered check",
+        "intro": "Your knight masks a rook on the e-file. Look for a jump that uncovers the rook and attacks the queen.",
+        "fen": "4k3/1q6/8/8/4N3/8/8/4R1K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "e4d6",
+            "prompt": "Jump to the sixth rank to uncover check and attack the queen.",
+            "hint": "The knight can reach d6. Which two black pieces would it attack there?",
+            "why": "The rook and knight both give check, so Black must move the king. The knight also attacks b7.",
+            "auto": false
+          },
+          {
+            "move": "e8f8",
+            "prompt": "Watch the reply.",
+            "hint": "Black steps away from the double check.",
+            "why": "Black steps away from the double check.",
+            "auto": true
+          },
+          {
+            "move": "d6b7",
+            "prompt": "Collect the queen with your knight.",
+            "hint": "Jump two files left and one rank up from d6.",
+            "why": "The king needed a move to escape, giving you time to win the queen.",
+            "auto": false
+          }
+        ],
+        "takeaway": "When your pieces line up, ask what the front piece could attack by stepping aside.",
+        "id": "c06-l05"
+      },
+      {
+        "title": "Remove the guard",
+        "intro": "The knight on f7 defends the black queen on d8. Find a way to take that defender with tempo, forcing a reply.",
+        "fen": "3q3k/5n2/8/4N3/8/8/8/3Q2K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "e5f7",
+            "prompt": "Take the queen’s guard with check.",
+            "hint": "Find a knight jump from e5 that attacks the corner.",
+            "why": "Black must move the king because the queen cannot capture the knight.",
+            "auto": false
+          },
+          {
+            "move": "h8g8",
+            "prompt": "Watch the reply.",
+            "hint": "The king moves to g8. Count the defenders of d8 again.",
+            "why": "The king moves to g8. Count the defenders of d8 again.",
+            "auto": true
+          },
+          {
+            "move": "d1d8",
+            "prompt": "Finish with a queen capture on the d-file.",
+            "hint": "The knight that covered d8 is gone.",
+            "why": "Your queen wins the other queen with check. A direct queen capture on move one would have allowed the knight to recapture.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Work backwards from an attractive capture. Can you remove the defender first?",
+        "id": "c06-l06"
+      }
+    ]
+  },
+  {
+    "name": "Mating patterns",
+    "lessons": [
+      {
+        "title": "Back-rank breakthrough",
+        "intro": "The black king has no escape through its own pawn wall. A rook still guards the last rank.",
+        "fen": "r5k1/5ppp/8/8/Q7/8/8/4R1K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "e1e8",
+            "prompt": "Offer the rook on the back rank with check.",
+            "hint": "Go straight up the e-file. The queen on a4 also reaches e8.",
+            "why": "The black rook must take yours to stop the check.",
+            "auto": false
+          },
+          {
+            "move": "a8e8",
+            "prompt": "Watch the reply.",
+            "hint": "Black’s rook lands on the square your queen covers.",
+            "why": "Black’s rook lands on the square your queen covers.",
+            "auto": true
+          },
+          {
+            "move": "a4e8",
+            "prompt": "Recapture on the back rank and check every escape.",
+            "hint": "Follow a4–b5–c6–d7–e8.",
+            "why": "The queen controls the eighth rank. Black’s f7, g7 and h7 pawns bar the exits.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Before sacrificing, find the follow-up and verify every square the king could use.",
+        "id": "c07-l01"
+      },
+      {
+        "title": "The rook ladder",
+        "intro": "Two rooks can drive a king to the edge by taking turns. Keep the rooks far enough away that the king cannot catch them.",
+        "fen": "8/8/4k3/R7/8/8/8/1R2K3 w - - 0 1",
+        "steps": [
+          {
+            "move": "b1b6",
+            "prompt": "Your a5 rook fences off rank five. Check on rank six with the other rook.",
+            "hint": "Slide b1 to the king’s rank.",
+            "why": "Black must retreat to the seventh rank. The rooks now control two consecutive ranks.",
+            "auto": false
+          },
+          {
+            "move": "e6e7",
+            "prompt": "Watch the reply.",
+            "hint": "The king retreats one rank.",
+            "why": "The king retreats one rank.",
+            "auto": true
+          },
+          {
+            "move": "a5a7",
+            "prompt": "Leapfrog the lower rook past its partner.",
+            "hint": "The b6 rook keeps the king from returning to rank six.",
+            "why": "The king has only the back rank left.",
+            "auto": false
+          },
+          {
+            "move": "e7e8",
+            "prompt": "Watch the reply.",
+            "hint": "The king reaches the edge.",
+            "why": "The king reaches the edge.",
+            "auto": true
+          },
+          {
+            "move": "b6b8",
+            "prompt": "Use the lower rook once more.",
+            "hint": "The rook on a7 must keep its rank.",
+            "why": "One rook checks and the other seals off the only neighbouring rank.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Take away a rank, check on the next one, and repeat. Move a threatened rook to safety first.",
+        "id": "c07-l02"
+      },
+      {
+        "title": "Arabian mate",
+        "intro": "A knight near the corner can guard a rook and an escape square at the same time.",
+        "fen": "7k/R7/5N2/8/8/8/8/K7 w - - 0 1",
+        "steps": [
+          {
+            "move": "a7h7",
+            "prompt": "Bring the rook next to the cornered king, where the knight protects it.",
+            "hint": "The knight on f6 controls g8 and h7.",
+            "why": "The rook checks h8 and controls g7. The knight seals g8 and stops the king from taking the rook.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Look for pieces doing two jobs. Here the knight both protects and restricts.",
+        "id": "c07-l03"
+      },
+      {
+        "title": "Smothered mate",
+        "intro": "The black king is nearly boxed in by friendly pieces. Force one more blocker into place.",
+        "fen": "5rk1/5Npp/8/3Q4/8/8/8/7K w - - 0 1",
+        "steps": [
+          {
+            "move": "f7h6",
+            "prompt": "Jump to a square where both knight and queen give check.",
+            "hint": "Free the d5–g8 diagonal and attack g8 with the knight too.",
+            "why": "A double check forces the king to move. Capturing the knight with the g-pawn would leave the queen’s check.",
+            "auto": false
+          },
+          {
+            "move": "g8h8",
+            "prompt": "Watch the reply.",
+            "hint": "The king heads into the corner.",
+            "why": "The king heads into the corner.",
+            "auto": true
+          },
+          {
+            "move": "d5g8",
+            "prompt": "Sacrifice the queen to lure the rook onto g8.",
+            "hint": "The knight on h6 guards g8, so the king cannot take your queen.",
+            "why": "Only the rook can take the checking queen. That rook will block the escape route.",
+            "auto": false
+          },
+          {
+            "move": "f8g8",
+            "prompt": "Watch the reply.",
+            "hint": "Every square next to the king is now occupied by a black piece.",
+            "why": "Every square next to the king is now occupied by a black piece.",
+            "auto": true
+          },
+          {
+            "move": "h6f7",
+            "prompt": "Finish with a knight check through the wall.",
+            "hint": "Return the knight to where it started.",
+            "why": "The knight cannot be blocked. No black piece can capture it and the king has nowhere to go.",
+            "auto": false
+          }
+        ],
+        "takeaway": "A sacrifice makes sense when you can name the exact defensive resource it removes.",
+        "id": "c07-l04"
+      },
+      {
+        "title": "Anastasia’s mate",
+        "intro": "White can force mate in three moves. A knight can fence in a king while a rook attacks along the edge.",
+        "fen": "5rk1/5ppp/8/3R1N2/7Q/8/8/6K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "f5e7",
+            "auto": false,
+            "prompt": "Find a knight check that pushes the king into the corner.",
+            "hint": "The knight can check g8 from e7. Which squares will it cover from there?",
+            "why": "The knight controls g8 and g6 and clears the fifth rank for the rook. Black can only move to h8."
+          },
+          {
+            "move": "g8h8",
+            "auto": true,
+            "prompt": "The king moves to h8.",
+            "hint": "",
+            "why": "The black pawn on h7 keeps the h-file closed. The queen can remove it."
+          },
+          {
+            "move": "h4h7",
+            "auto": false,
+            "prompt": "Which forcing sacrifice opens the h-file?",
+            "hint": "Use your queen to capture the pawn in front of the black king.",
+            "why": "Your queen checks from h7. The king has to capture it because g8 is guarded and g7 is occupied."
+          },
+          {
+            "move": "h8h7",
+            "auto": true,
+            "prompt": "Black takes your queen.",
+            "hint": "",
+            "why": "The h-file is now open. The knight and the pawn on g7 block all three exits to the left."
+          },
+          {
+            "move": "d5h5",
+            "auto": false,
+            "prompt": "Deliver mate with your remaining long-range piece.",
+            "hint": "Slide the rook along the fifth rank to the open h-file.",
+            "why": "The rook checks along the h-file. There is no legal capture, blocking move or escape."
+          }
+        ],
+        "takeaway": "Before sacrificing the queen, verify every reply. Here both checks allowed exactly one response.",
+        "id": "c07-l05"
+      }
+    ]
+  },
+  {
+    "name": "Opening plans",
+    "lessons": [
+      {
+        "title": "Italian Game",
+        "intro": "Try this classical route as White. Aim for quick development and a safe king before starting an attack.",
+        "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "steps": [
+          {
+            "move": "e2e4",
+            "prompt": "Open with the king’s pawn two squares.",
+            "hint": "Move the pawn in front of your king from e2 to e4.",
+            "why": "You claim central space and open paths for your bishop and queen.",
+            "auto": false
+          },
+          {
+            "move": "e7e5",
+            "prompt": "Watch the reply.",
+            "hint": "Black also takes a share of the centre.",
+            "why": "Black also takes a share of the centre.",
+            "auto": true
+          },
+          {
+            "move": "g1f3",
+            "prompt": "Develop a knight while attacking e5.",
+            "hint": "Your g1 knight can attack e5 from f3.",
+            "why": "Black must consider how to defend the pawn. You have also cleared g1 for castling.",
+            "auto": false
+          },
+          {
+            "move": "b8c6",
+            "prompt": "Watch the reply.",
+            "hint": "The knight develops and guards e5.",
+            "why": "The knight develops and guards e5.",
+            "auto": true
+          },
+          {
+            "move": "f1c4",
+            "prompt": "Place the king’s bishop where it eyes f7.",
+            "hint": "Follow f1–e2–d3–c4.",
+            "why": "This is the Italian Game. Your bishop has a long diagonal and the way is clear for castling.",
+            "auto": false
+          },
+          {
+            "move": "f8c5",
+            "prompt": "Watch the reply.",
+            "hint": "Black points a bishop at your f2 pawn.",
+            "why": "Black points a bishop at your f2 pawn.",
+            "auto": true
+          },
+          {
+            "move": "d2d3",
+            "prompt": "Support e4 with your other central pawn.",
+            "hint": "Move the d-pawn one square, leaving room for the c1 bishop.",
+            "why": "This quiet approach keeps e4 secure if the black knight attacks it.",
+            "auto": false
+          },
+          {
+            "move": "g8f6",
+            "prompt": "Watch the reply.",
+            "hint": "The knight attacks e4, which you already defended.",
+            "why": "The knight attacks e4, which you already defended.",
+            "auto": true
+          },
+          {
+            "move": "e1g1",
+            "prompt": "Castle towards your h1 rook.",
+            "hint": "Move the king two squares to g1.",
+            "why": "The king sits behind three pawns and the rook is closer to the centre.",
+            "auto": false
+          }
+        ],
+        "takeaway": "In the quiet Italian, consider c3 and a later d4 push. Check Black’s threats before committing.",
+        "id": "c08-l01"
+      },
+      {
+        "title": "London System",
+        "intro": "Learn a compact setup built around d4. The order matters because one bishop needs to get out before the pawns close in.",
+        "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "steps": [
+          {
+            "move": "d2d4",
+            "prompt": "Claim central space with the queen’s pawn.",
+            "hint": "Move d2 two squares.",
+            "why": "Your c1 bishop now has a way out.",
+            "auto": false
+          },
+          {
+            "move": "d7d5",
+            "prompt": "Watch the reply.",
+            "hint": "Black occupies d5.",
+            "why": "Black occupies d5.",
+            "auto": true
+          },
+          {
+            "move": "c1f4",
+            "prompt": "Develop your c1 bishop beyond the future pawn chain.",
+            "hint": "Trace c1–d2–e3–f4.",
+            "why": "After e3, getting this bishop outside the pawns would take longer.",
+            "auto": false
+          },
+          {
+            "move": "g8f6",
+            "prompt": "Watch the reply.",
+            "hint": "Black develops towards the centre.",
+            "why": "Black develops towards the centre.",
+            "auto": true
+          },
+          {
+            "move": "e2e3",
+            "prompt": "Reinforce d4 and open a line for the f1 bishop.",
+            "hint": "Move the e-pawn one square.",
+            "why": "The pawn chain supports the centre while leaving your f4 bishop active.",
+            "auto": false
+          },
+          {
+            "move": "c7c5",
+            "prompt": "Watch the reply.",
+            "hint": "Black challenges your central pawn.",
+            "why": "Black challenges your central pawn.",
+            "auto": true
+          },
+          {
+            "move": "c2c3",
+            "prompt": "Complete a pawn triangle around d4.",
+            "hint": "Move c2 to c3.",
+            "why": "Both neighbours now defend d4. If Black trades on d4, a pawn can replace it.",
+            "auto": false
+          },
+          {
+            "move": "b8c6",
+            "prompt": "Watch the reply.",
+            "hint": "Black brings another attacker to d4.",
+            "why": "Black brings another attacker to d4.",
+            "auto": true
+          },
+          {
+            "move": "g1f3",
+            "prompt": "Use a knight to defend d4 and prepare castling.",
+            "hint": "Choose the knight nearest your king.",
+            "why": "Your knight reinforces the centre. The other knight can later develop to d2.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Build the setup only when the position allows it. A black queen on b6 can threaten the b2 pawn your bishop left behind.",
+        "id": "c08-l02"
+      },
+      {
+        "title": "Sicilian Defence",
+        "intro": "Play Black after 1.e4. Use the c-pawn to challenge White’s plan to build a broad centre.",
+        "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+        "steps": [
+          {
+            "move": "c7c5",
+            "prompt": "Attack d4 with the pawn from the c-file.",
+            "hint": "Black’s c-pawn goes two squares towards White.",
+            "why": "The Sicilian creates an uneven position. Your c-pawn is ready to trade for a central pawn.",
+            "auto": false
+          },
+          {
+            "move": "g1f3",
+            "prompt": "Watch the reply.",
+            "hint": "White prepares to play d4.",
+            "why": "White prepares to play d4.",
+            "auto": true
+          },
+          {
+            "move": "d7d6",
+            "prompt": "Choose a compact setup that keeps e5 under control.",
+            "hint": "Move d7 one square.",
+            "why": "The d-pawn now guards both c5 and e5.",
+            "auto": false
+          },
+          {
+            "move": "d2d4",
+            "prompt": "Watch the reply.",
+            "hint": "White offers the central exchange.",
+            "why": "White offers the central exchange.",
+            "auto": true
+          },
+          {
+            "move": "c5d4",
+            "prompt": "Take the d-pawn with the c-pawn.",
+            "hint": "Capture diagonally from c5.",
+            "why": "Black has traded a flank pawn for a central pawn and opened the c-file on Black’s side.",
+            "auto": false
+          },
+          {
+            "move": "f3d4",
+            "prompt": "Watch the reply.",
+            "hint": "White’s knight lands in the centre.",
+            "why": "White’s knight lands in the centre.",
+            "auto": true
+          },
+          {
+            "move": "g8f6",
+            "prompt": "Develop the g8 knight with an attack on e4.",
+            "hint": "Choose f6 to put pressure on White’s e-pawn.",
+            "why": "White will often develop another knight to protect e4.",
+            "auto": false
+          },
+          {
+            "move": "b1c3",
+            "prompt": "Watch the reply.",
+            "hint": "The knight from b1 protects e4.",
+            "why": "The knight from b1 protects e4.",
+            "auto": true
+          },
+          {
+            "move": "b8c6",
+            "prompt": "Choose a classical development move attacking the d4 knight.",
+            "hint": "Bring the b8 knight one file towards the centre and two ranks forward to c6.",
+            "why": "You have reached the Classical Sicilian. Both knights are active and Black can seek play down the c-file.",
+            "auto": false
+          }
+        ],
+        "takeaway": "After a pawn exchange, name the file it opened. Here a black rook may eventually use the c-file.",
+        "id": "c08-l03"
+      },
+      {
+        "title": "Queen’s Gambit Declined",
+        "intro": "After White plays d4 and c4, Black can keep a pawn in the centre instead of accepting the offer.",
+        "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+        "steps": [
+          {
+            "move": "e7e6",
+            "prompt": "Support d5 with the king’s pawn.",
+            "hint": "Advance the e7 pawn one square.",
+            "why": "This is the Queen’s Gambit Declined. The f8 bishop can develop, but the c8 bishop must wait.",
+            "auto": false
+          },
+          {
+            "move": "b1c3",
+            "prompt": "Watch the reply.",
+            "hint": "White increases pressure on d5.",
+            "why": "White increases pressure on d5.",
+            "auto": true
+          },
+          {
+            "move": "g8f6",
+            "prompt": "Reinforce d5 with a knight and clear g8.",
+            "hint": "The g8 knight belongs on f6 here.",
+            "why": "Black is one bishop move away from being ready to castle.",
+            "auto": false
+          },
+          {
+            "move": "c1g5",
+            "prompt": "Watch the reply.",
+            "hint": "White pins the f6 knight to the queen.",
+            "why": "White pins the f6 knight to the queen.",
+            "auto": true
+          },
+          {
+            "move": "f8e7",
+            "prompt": "Develop a bishop between knight and queen.",
+            "hint": "Look along the g5–d8 diagonal for an empty square.",
+            "why": "The bishop breaks the pin and defends the knight.",
+            "auto": false
+          },
+          {
+            "move": "e2e3",
+            "prompt": "Watch the reply.",
+            "hint": "White reinforces d4.",
+            "why": "White reinforces d4.",
+            "auto": true
+          },
+          {
+            "move": "e8g8",
+            "prompt": "Castle kingside to complete this stage of development.",
+            "hint": "Move the king from e8 to g8.",
+            "why": "With the king safer, Black can work on freeing the c8 bishop.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Every setup makes a trade. Here the centre is solid, but the light-squared bishop needs a plan.",
+        "id": "c08-l04"
+      },
+      {
+        "title": "Caro-Kann Defence",
+        "intro": "As Black, prepare a direct challenge to White’s e4 pawn. Give the c8 bishop a route outside the pawn chain.",
+        "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+        "steps": [
+          {
+            "move": "c7c6",
+            "prompt": "Prepare d5 with a one-square c-pawn move.",
+            "hint": "Move c7 to c6.",
+            "why": "The c-pawn will support the pawn on d5.",
+            "auto": false
+          },
+          {
+            "move": "d2d4",
+            "prompt": "Watch the reply.",
+            "hint": "White takes the full centre.",
+            "why": "White takes the full centre.",
+            "auto": true
+          },
+          {
+            "move": "d7d5",
+            "prompt": "Challenge the e4 pawn now.",
+            "hint": "Advance the queen’s pawn two squares.",
+            "why": "White must decide whether to capture, defend or advance the e-pawn.",
+            "auto": false
+          },
+          {
+            "move": "e4e5",
+            "prompt": "Watch the reply.",
+            "hint": "White closes the centre and gains space.",
+            "why": "White closes the centre and gains space.",
+            "auto": true
+          },
+          {
+            "move": "c8f5",
+            "prompt": "Develop the c8 bishop before playing e6.",
+            "hint": "Use the newly opened diagonal to reach f5.",
+            "why": "This keeps your light-squared bishop outside the future pawn chain.",
+            "auto": false
+          },
+          {
+            "move": "g1f3",
+            "prompt": "Watch the reply.",
+            "hint": "White develops and supports e5.",
+            "why": "White develops and supports e5.",
+            "auto": true
+          },
+          {
+            "move": "e7e6",
+            "prompt": "Reinforce the centre and free the other bishop.",
+            "hint": "Advance the e-pawn one square towards White.",
+            "why": "Your pawns support d5 and the f8 bishop can move.",
+            "auto": false
+          }
+        ],
+        "takeaway": "In the Advance Caro-Kann, look for a later c5 break against d4, the base supporting e5.",
+        "id": "c08-l05"
+      }
+    ]
+  },
+  {
+    "name": "Positional play",
+    "lessons": [
+      {
+        "title": "A knight outpost",
+        "intro": "An outpost is a useful square an enemy pawn cannot easily chase you from. A friendly pawn can help the knight stay there.",
+        "fen": "6k1/5ppp/8/2p1p3/2P1PN2/8/5PPP/6K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "f4d5",
+            "prompt": "Find a central knight jump protected by two pawns.",
+            "hint": "Look where the attacks of c4 and e4 meet.",
+            "why": "The enemy pawns on c5 and e5 have moved past the point where they could chase the knight. From d5 it eyes c7, e7 and f6.",
+            "auto": false
+          }
+        ],
+        "takeaway": "To judge an outpost, check pawn support, enemy pawn challenges and the targets your piece can reach.",
+        "id": "c09-l01"
+      },
+      {
+        "title": "Own the open file",
+        "intro": "A file without pawns is a highway for a rook. Use it to reach a rank where enemy pawns can be attacked from the side.",
+        "fen": "6k1/pp3ppp/8/8/8/8/PP3PPP/R5K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "a1d1",
+            "prompt": "Choose the open d-file for your rook.",
+            "hint": "Slide the rook three squares towards the centre.",
+            "why": "The rook has a clear route up the board. Look beyond the file to rank seven.",
+            "auto": false
+          },
+          {
+            "move": "h7h6",
+            "prompt": "Watch the reply.",
+            "hint": "Black makes room for the king.",
+            "why": "Black makes room for the king.",
+            "auto": true
+          },
+          {
+            "move": "d1d7",
+            "prompt": "Invade the seventh rank and attack pawns on both sides.",
+            "hint": "From d1 go up to the rank occupied by b7 and f7.",
+            "why": "The rook attacks b7 and f7 at once. The king can protect f7 but is too far from b7.",
+            "auto": false
+          }
+        ],
+        "takeaway": "An open file matters when it leads somewhere. Identify the landing square before occupying the file.",
+        "id": "c09-l02"
+      },
+      {
+        "title": "Create an escape square",
+        "intro": "Black’s rook on e8 threatens to invade e1 with mate. Your rook is cut off by your own pawn on a2.",
+        "fen": "4r1k1/5ppp/8/8/8/R7/P4PPP/6K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "h2h3",
+            "prompt": "Give the king a flight square on h2.",
+            "hint": "Move the h-pawn forward just one square.",
+            "why": "Black can still give check, but your king has a way out.",
+            "auto": false
+          },
+          {
+            "move": "e8e1",
+            "prompt": "Watch the reply.",
+            "hint": "Black tries the back-rank check.",
+            "why": "Black tries the back-rank check.",
+            "auto": true
+          },
+          {
+            "move": "g1h2",
+            "prompt": "Step into the square you created.",
+            "hint": "Move diagonally towards the edge.",
+            "why": "The king survives and Black must find a new plan.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Before attacking, ask what your opponent would play if given a free move. Check that an escape square is safe.",
+        "id": "c09-l03"
+      },
+      {
+        "title": "Attack a pawn chain",
+        "intro": "The black pawn on d5 supports e4. Attacking this base can open lines and leave the advanced pawn harder to defend.",
+        "fen": "3r2k1/5ppp/8/3p4/4p3/4P3/2P2PPP/3R2K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "c2c4",
+            "prompt": "Challenge the base with the c-pawn.",
+            "hint": "Take two steps from c2 to attack d5.",
+            "why": "Black must decide whether to preserve the chain or allow the position to open.",
+            "auto": false
+          },
+          {
+            "move": "d5c4",
+            "prompt": "Watch the reply.",
+            "hint": "Black removes the challenger. The d-file is now clear between the rooks.",
+            "why": "Black removes the challenger. The d-file is now clear between the rooks.",
+            "auto": true
+          },
+          {
+            "move": "d1d8",
+            "prompt": "Use the newly opened file immediately.",
+            "hint": "Trace the rook’s path straight up from d1.",
+            "why": "Black opened the file with your rook already there. The pawn wall turns your capture into checkmate.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Every pawn move changes lines. This capture was a mistake by Black, so also calculate what happens if the opponent declines.",
+        "id": "c09-l04"
+      },
+      {
+        "title": "Trade into a win",
+        "intro": "Exchanging pieces can leave a simple pawn race. Count the moves to promotion before agreeing to a trade.",
+        "fen": "6k1/6pp/2p5/P2q4/8/5Q2/6PP/6K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "f3d5",
+            "prompt": "Trade queens with check to enter a favourable pawn ending.",
+            "hint": "Follow the diagonal f3–e4–d5. Which pawn can recapture?",
+            "why": "The c6 pawn must leave the queenside to recapture. Your a-pawn will need only three moves to promote.",
+            "auto": false
+          },
+          {
+            "move": "c6d5",
+            "prompt": "Watch the reply.",
+            "hint": "Black recaptures. The d-pawn needs four moves to reach d1.",
+            "why": "Black recaptures. The d-pawn needs four moves to reach d1.",
+            "auto": true
+          },
+          {
+            "move": "a5a6",
+            "prompt": "Run the outside pawn up the a-file.",
+            "hint": "There is no enemy pawn on either the a-file or b-file.",
+            "why": "Now you need two moves. Black’s king cannot catch the pawn from g8.",
+            "auto": false
+          },
+          {
+            "move": "d5d4",
+            "prompt": "Watch the reply.",
+            "hint": "Black starts a race.",
+            "why": "Black starts a race.",
+            "auto": true
+          },
+          {
+            "move": "a6a7",
+            "prompt": "Keep running.",
+            "hint": "Stop one square short of promotion.",
+            "why": "You will promote next move, with check.",
+            "auto": false
+          },
+          {
+            "move": "d4d3",
+            "prompt": "Watch the reply.",
+            "hint": "Black is still two squares away.",
+            "why": "Black is still two squares away.",
+            "auto": true
+          },
+          {
+            "move": "a7a8q",
+            "prompt": "Promote with check.",
+            "hint": "Push to a8 and select a queen.",
+            "why": "Your check forces Black to spend a move answering before the d-pawn can advance again.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Compare the number of moves on both sides. Promoting with check can buy one extra move.",
+        "id": "c09-l05"
+      }
+    ]
+  },
+  {
+    "name": "Endgames",
+    "lessons": [
+      {
+        "title": "The rule of the square",
+        "intro": "A lone king may have time to stop an unprotected passed pawn. Picture a square with one side stretching from the pawn to its promotion square.",
+        "fen": "8/8/4k3/8/P7/8/8/7K b - - 0 1",
+        "steps": [
+          {
+            "move": "e6d6",
+            "prompt": "As Black, step directly left into the square bounded by a4, a8, e8 and e4.",
+            "hint": "The king starts on the edge of the square. Move from e6 to d6 to stay inside after a5.",
+            "why": "Your king can now reach the promotion square as quickly as the pawn.",
+            "auto": false
+          },
+          {
+            "move": "a4a5",
+            "prompt": "Watch the reply.",
+            "hint": "The square shrinks to a5–d5–d8–a8.",
+            "why": "The square shrinks to a5–d5–d8–a8.",
+            "auto": true
+          },
+          {
+            "move": "d6c7",
+            "prompt": "Cut diagonally towards a8.",
+            "hint": "Move one file left and one rank towards the promotion rank.",
+            "why": "The king is two steps from a8.",
+            "auto": false
+          },
+          {
+            "move": "a5a6",
+            "prompt": "Watch the reply.",
+            "hint": "White continues running.",
+            "why": "White continues running.",
+            "auto": true
+          },
+          {
+            "move": "c7b8",
+            "prompt": "Get alongside the promotion square.",
+            "hint": "Head for b8, next to a8.",
+            "why": "Your king now controls a8.",
+            "auto": false
+          },
+          {
+            "move": "a6a7",
+            "prompt": "Watch the reply.",
+            "hint": "The pawn checks on b8.",
+            "why": "The pawn checks on b8.",
+            "auto": true
+          },
+          {
+            "move": "b8a7",
+            "prompt": "Take the unprotected pawn.",
+            "hint": "Move diagonally towards a7.",
+            "why": "With only kings left, checkmate is impossible. The game is drawn.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Recalculate the square every time the pawn moves. Allow for a two-square first move and any pieces blocking the king.",
+        "id": "c10-l01"
+      },
+      {
+        "title": "Take the opposition",
+        "intro": "Two kings facing each other with one square in between are in direct opposition. The side that must move often has to give way.",
+        "fen": "4k3/8/8/4K3/4P3/8/8/8 w - - 0 1",
+        "steps": [
+          {
+            "move": "e5e6",
+            "prompt": "Place your king opposite Black’s with a single square between.",
+            "hint": "Keep both kings on the e-file.",
+            "why": "Your king controls d7, e7 and f7. Black must step to one side.",
+            "auto": false
+          },
+          {
+            "move": "e8d8",
+            "prompt": "Watch the reply.",
+            "hint": "Black goes towards the d-file.",
+            "why": "Black goes towards the d-file.",
+            "auto": true
+          },
+          {
+            "move": "e6f7",
+            "prompt": "Outflank the defending king on the other side.",
+            "hint": "Step diagonally towards the right, guarding e8.",
+            "why": "Your king can now escort the pawn all the way home.",
+            "auto": false
+          },
+          {
+            "move": "d8d7",
+            "prompt": "Watch the reply.",
+            "hint": "The defender stays near the e-file.",
+            "why": "The defender stays near the e-file.",
+            "auto": true
+          },
+          {
+            "move": "e4e5",
+            "prompt": "Start bringing up the pawn.",
+            "hint": "The king already controls the squares ahead of it.",
+            "why": "You have enough space to push without exposing the pawn.",
+            "auto": false
+          },
+          {
+            "move": "d7c6",
+            "prompt": "Watch the reply.",
+            "hint": "Black goes around.",
+            "why": "Black goes around.",
+            "auto": true
+          },
+          {
+            "move": "e5e6",
+            "prompt": "Move your pawn onto a square protected by the king.",
+            "hint": "Advance up the e-file.",
+            "why": "The king on f7 guards e6, e7 and e8.",
+            "auto": false
+          },
+          {
+            "move": "c6d6",
+            "prompt": "Watch the reply.",
+            "hint": "Black approaches the pawn.",
+            "why": "Black approaches the pawn.",
+            "auto": true
+          },
+          {
+            "move": "e6e7",
+            "prompt": "Keep the pawn under the king’s protection.",
+            "hint": "The pawn is one step from promotion after this move.",
+            "why": "Black cannot take the pawn next to your king.",
+            "auto": false
+          },
+          {
+            "move": "d6d7",
+            "prompt": "Watch the reply.",
+            "hint": "Black reaches d7.",
+            "why": "Black reaches d7.",
+            "auto": true
+          },
+          {
+            "move": "e7e8q",
+            "prompt": "Promote to a queen with check.",
+            "hint": "Move e7 to e8 and choose the queen.",
+            "why": "The king on f7 still guards e8, so the new queen is safe.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Let the king lead when the enemy king blocks a central pawn. Winning the opposition can open a route around it.",
+        "id": "c10-l02"
+      },
+      {
+        "title": "Hold the draw",
+        "intro": "You are Black, one pawn down. Keep your king in front of the pawn and mirror the white king when possible.",
+        "fen": "8/3k4/8/4K3/4P3/8/8/8 b - - 0 1",
+        "steps": [
+          {
+            "move": "d7e7",
+            "prompt": "Take direct opposition to the king on e5.",
+            "hint": "Move sideways onto the pawn’s file.",
+            "why": "With one square between the kings, White has to yield ground to make progress.",
+            "auto": false
+          },
+          {
+            "move": "e5d5",
+            "prompt": "Watch the reply.",
+            "hint": "White tries to walk around the left.",
+            "why": "White tries to walk around the left.",
+            "auto": true
+          },
+          {
+            "move": "e7d7",
+            "prompt": "Mirror the white king.",
+            "hint": "Stay on rank seven, opposite d5.",
+            "why": "The white king cannot step into c6, d6 or e6.",
+            "auto": false
+          },
+          {
+            "move": "e4e5",
+            "prompt": "Watch the reply.",
+            "hint": "White pushes the pawn.",
+            "why": "White pushes the pawn.",
+            "auto": true
+          },
+          {
+            "move": "d7e7",
+            "prompt": "Return directly in front of the pawn.",
+            "hint": "Stay on rank seven.",
+            "why": "Your king stands ready to retreat along the e-file.",
+            "auto": false
+          },
+          {
+            "move": "e5e6",
+            "prompt": "Watch the reply.",
+            "hint": "The pawn closes in.",
+            "why": "The pawn closes in.",
+            "auto": true
+          },
+          {
+            "move": "e7e8",
+            "prompt": "Step back onto the promotion square.",
+            "hint": "Keep your king on the e-file.",
+            "why": "White cannot advance the pawn immediately because your king occupies e8.",
+            "auto": false
+          },
+          {
+            "move": "d5d6",
+            "prompt": "Watch the reply.",
+            "hint": "The white king comes up to support e7.",
+            "why": "The white king comes up to support e7.",
+            "auto": true
+          },
+          {
+            "move": "e8d8",
+            "prompt": "Face the attacking king once more.",
+            "hint": "Move directly above d6.",
+            "why": "If the pawn advances, it will do so with check, letting you return to e8.",
+            "auto": false
+          },
+          {
+            "move": "e6e7",
+            "prompt": "Watch the reply.",
+            "hint": "The pawn gives check.",
+            "why": "The pawn gives check.",
+            "auto": true
+          },
+          {
+            "move": "d8e8",
+            "prompt": "Block the promotion square again.",
+            "hint": "Return from d8 to e8.",
+            "why": "If White plays Ke6 now, you have no legal move and are not in check. That is stalemate.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Practise both sides of an ending. A defender who knows where to stand can save half a point.",
+        "id": "c10-l03"
+      },
+      {
+        "title": "Rook and king mate",
+        "intro": "A rook can restrict an entire file. Bring your king close enough to protect the final barrier before delivering check.",
+        "fen": "8/7k/5K2/8/8/8/R7/8 w - - 0 1",
+        "steps": [
+          {
+            "move": "a2g2",
+            "prompt": "Cut the black king off from the g-file.",
+            "hint": "Transfer the rook from a2 to g2.",
+            "why": "Black must stay on the h-file. Keep that wall until your king is ready.",
+            "auto": false
+          },
+          {
+            "move": "h7h8",
+            "prompt": "Watch the reply.",
+            "hint": "The defender retreats to the corner.",
+            "why": "The defender retreats to the corner.",
+            "auto": true
+          },
+          {
+            "move": "f6f7",
+            "prompt": "Use your king to control g8 as well as g7.",
+            "hint": "Step up one square, staying on the f-file.",
+            "why": "Your king now covers g6, g7 and g8. Black has only one move.",
+            "auto": false
+          },
+          {
+            "move": "h8h7",
+            "prompt": "Watch the reply.",
+            "hint": "The black king walks into opposition.",
+            "why": "The black king walks into opposition.",
+            "auto": true
+          },
+          {
+            "move": "g2h2",
+            "prompt": "Shift the rook onto the edge file for mate.",
+            "hint": "Your king can take over the g-file.",
+            "why": "The rook covers the h-file while the white king closes off every escape to the left.",
+            "auto": false
+          }
+        ],
+        "takeaway": "First restrict, then approach with the king. Check only when it shrinks the available space or finishes the game.",
+        "id": "c10-l04"
+      },
+      {
+        "title": "The rook behind the pawn",
+        "intro": "A rook behind a passed pawn keeps supporting it as it advances. Test the idea against a rook on the back rank.",
+        "fen": "2r5/7k/P7/1K6/8/8/8/6R1 w - - 0 1",
+        "steps": [
+          {
+            "move": "g1a1",
+            "prompt": "Line your rook up behind your a-pawn.",
+            "hint": "Slide across rank one to the pawn’s file.",
+            "why": "Your pawn can advance while the rook guards it from behind.",
+            "auto": false
+          },
+          {
+            "move": "c8a8",
+            "prompt": "Watch the reply.",
+            "hint": "Black blocks the promotion square.",
+            "why": "Black blocks the promotion square.",
+            "auto": true
+          },
+          {
+            "move": "a6a7",
+            "prompt": "Advance the protected pawn and tie down the blocking rook.",
+            "hint": "Move one step closer to a8.",
+            "why": "The black rook cannot simply capture for free. Your rook now protects a7.",
+            "auto": false
+          },
+          {
+            "move": "a8a7",
+            "prompt": "Watch the reply.",
+            "hint": "Black gives up the rook for the pawn.",
+            "why": "Black gives up the rook for the pawn.",
+            "auto": true
+          },
+          {
+            "move": "a1a7",
+            "prompt": "Recapture with check.",
+            "hint": "The entire a-file up to a7 is clear.",
+            "why": "You reach a rook and king versus king ending, which you can convert using the box technique.",
+            "auto": false
+          }
+        ],
+        "takeaway": "A rook behind the pawn gains room as the pawn advances. Black’s sacrifice here illustrates the support your rook provides.",
+        "id": "c10-l05"
+      },
+      {
+        "title": "Promote to a knight",
+        "intro": "A queen is usually the strongest promotion. Sometimes a knight’s unique attack matters more than material value.",
+        "fen": "8/k1P1q3/8/8/8/8/8/6K1 w - - 0 1",
+        "steps": [
+          {
+            "move": "c7c8n",
+            "prompt": "Promote with a fork of king and queen.",
+            "hint": "From c8, which piece attacks both a7 and e7? Select that piece on promotion.",
+            "why": "The knight checks a7 and attacks e7, forcing the king to respond.",
+            "auto": false
+          },
+          {
+            "move": "a7a8",
+            "prompt": "Watch the reply.",
+            "hint": "The king steps away.",
+            "why": "The king steps away.",
+            "auto": true
+          },
+          {
+            "move": "c8e7",
+            "prompt": "Take the queen to secure a draw.",
+            "hint": "The knight can jump from c8 to e7.",
+            "why": "Both sides now lack mating material. A lone knight cannot mate a bare king.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Compare all four promotions, especially when you can force a draw with an immediate knight check.",
+        "id": "c10-l06"
+      }
+    ]
+  },
+  {
+    "name": "Calculation",
+    "lessons": [
+      {
+        "title": "Leave one way out",
+        "intro": "Picture the queen on b6. The black king would have no legal moves and would not be in check, so you would draw by stalemate.",
+        "fen": "k7/8/2K5/8/4Q3/8/8/8 w - - 0 1",
+        "steps": [
+          {
+            "move": "e4b1",
+            "prompt": "Instead, take control of the b-file from the first rank. Predict the only legal reply.",
+            "hint": "Trace e4–d3–c2–b1. The black king must still be able to move to a7.",
+            "why": "The queen covers b8 and b7. The only remaining square is a7.",
+            "auto": false
+          },
+          {
+            "move": "a8a7",
+            "prompt": "Watch the reply.",
+            "hint": "The king steps onto the square you deliberately left open.",
+            "why": "The king steps onto the square you deliberately left open.",
+            "auto": true
+          },
+          {
+            "move": "b1b7",
+            "prompt": "Mate with the queen right beside the king.",
+            "hint": "Your king protects b7.",
+            "why": "The queen guards a6 and a8 diagonally. The king on c6 protects the queen from capture.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Before a quiet move against a bare king, check that the opponent still has a legal reply.",
+        "id": "c11-l01"
+      },
+      {
+        "title": "The trap on d8",
+        "intro": "Remember the position from the screenshot? In this variation White grabs the rook, checking Black, but the h-file hides a countercheck.",
+        "fen": "k2Q3K/pp6/N7/5n2/8/8/b4PPb/7r b - - 0 2",
+        "steps": [
+          {
+            "move": "h2b8",
+            "prompt": "Block White’s check and give one of your own in the same move.",
+            "hint": "Trace the bishop’s long diagonal from h2 to b8. What opens behind it?",
+            "why": "The bishop blocks the queen, uncovering the h1 rook. White cannot take your bishop while in check.",
+            "auto": false
+          },
+          {
+            "move": "d8h4",
+            "prompt": "Watch the reply.",
+            "hint": "The queen blocks on h4. The a2 bishop covers g8 and the f5 knight covers g7.",
+            "why": "The queen blocks on h4. The a2 bishop covers g8 and the f5 knight covers g7.",
+            "auto": true
+          },
+          {
+            "move": "h1h4",
+            "prompt": "Remove the blocker with your rook.",
+            "hint": "The h-file is clear all the way from h1 to h4.",
+            "why": "Your rook checks h8 and guards h7. Both possible escapes to the g-file are covered.",
+            "auto": false
+          }
+        ],
+        "takeaway": "After every proposed check, look for replies that also check your own king. They can reverse the entire attack.",
+        "id": "c11-l02"
+      },
+      {
+        "title": "Ten moves with Morphy",
+        "intro": "Reconstruct the final ten White moves of Paul Morphy’s 1858 Opera Game. Predict Black’s next reply each time, remembering that this is one historical game and other defences exist.",
+        "fen": "rn2kb1r/ppp1qppp/5n2/4p3/2B1P3/1Q6/PPP2PPP/RNB1K2R w KQkq - 4 8",
+        "steps": [
+          {
+            "move": "b1c3",
+            "prompt": "Develop your last knight to its natural square, keeping the initiative.",
+            "hint": "Move from b1 towards the centre.",
+            "why": "Morphy prioritised development over grabbing the pawn on b7.",
+            "auto": false
+          },
+          {
+            "move": "c7c6",
+            "prompt": "Watch the reply.",
+            "hint": "Black guards b5 and clears c7 for the queen.",
+            "why": "Black guards b5 and clears c7 for the queen.",
+            "auto": true
+          },
+          {
+            "move": "c1g5",
+            "prompt": "Develop the c1 bishop and pin the f6 knight to the queen.",
+            "hint": "Use the c1–g5 diagonal.",
+            "why": "The bishop now makes it harder for the f6 knight to move. White can also castle long.",
+            "auto": false
+          },
+          {
+            "move": "b7b5",
+            "prompt": "Watch the reply.",
+            "hint": "Black attacks the bishop on c4. Look at the diagonal from b5 to e8.",
+            "why": "Black attacks the bishop on c4. Look at the diagonal from b5 to e8.",
+            "auto": true
+          },
+          {
+            "move": "c3b5",
+            "prompt": "Offer your knight to pull the c6 pawn away from that diagonal.",
+            "hint": "The knight on c3 can capture the attacking pawn.",
+            "why": "If Black accepts, the bishop can recapture with check.",
+            "auto": false
+          },
+          {
+            "move": "c6b5",
+            "prompt": "Watch the reply.",
+            "hint": "The pawn vacates c6.",
+            "why": "The pawn vacates c6.",
+            "auto": true
+          },
+          {
+            "move": "c4b5",
+            "prompt": "Capture with check on the newly opened diagonal.",
+            "hint": "Use the bishop that Black originally attacked.",
+            "why": "Black must deal with the exposed king.",
+            "auto": false
+          },
+          {
+            "move": "b8d7",
+            "prompt": "Watch the reply.",
+            "hint": "The knight from b8 blocks at d7.",
+            "why": "The knight from b8 blocks at d7.",
+            "auto": true
+          },
+          {
+            "move": "e1c1",
+            "prompt": "Castle so the rook lands on the file of the pinned knight.",
+            "hint": "Move the king from e1 to c1.",
+            "why": "Queenside castling activates the a1 rook immediately. The knight on d7 cannot leave the bishop’s diagonal.",
+            "auto": false
+          },
+          {
+            "move": "a8d8",
+            "prompt": "Watch the reply.",
+            "hint": "Black puts a rook behind the knight.",
+            "why": "Black puts a rook behind the knight.",
+            "auto": true
+          },
+          {
+            "move": "d1d7",
+            "prompt": "Give up your first rook to remove the pinned knight.",
+            "hint": "Take the knight with the rook from d1.",
+            "why": "Your remaining rook can reach d1 in one move, keeping the attack alive.",
+            "auto": false
+          },
+          {
+            "move": "d8d7",
+            "prompt": "Watch the reply.",
+            "hint": "Black recaptures. The rook on d7 now stands between the bishop and king.",
+            "why": "Black recaptures. The rook on d7 now stands between the bishop and king.",
+            "auto": true
+          },
+          {
+            "move": "h1d1",
+            "prompt": "Bring your last rook onto the open file.",
+            "hint": "Slide from h1 across the empty first rank.",
+            "why": "The d7 rook is pinned and under attack again.",
+            "auto": false
+          },
+          {
+            "move": "e7e6",
+            "prompt": "Watch the reply.",
+            "hint": "The queen attacks your queen on b3 and frees the f6 knight.",
+            "why": "The queen attacks your queen on b3 and frees the f6 knight.",
+            "auto": true
+          },
+          {
+            "move": "b5d7",
+            "prompt": "Ignore the attack on your queen and give check with the bishop from b5.",
+            "hint": "Clear the d-file of Black’s rook.",
+            "why": "Your check forces Black to answer before taking your queen.",
+            "auto": false
+          },
+          {
+            "move": "f6d7",
+            "prompt": "Watch the reply.",
+            "hint": "The knight on d7 now guards b8 and blocks the d-file.",
+            "why": "The knight on d7 now guards b8 and blocks the d-file.",
+            "auto": true
+          },
+          {
+            "move": "b3b8",
+            "prompt": "Sacrifice the queen to drag the knight off the d-file.",
+            "hint": "Go straight up the b-file. Picture the rook’s route once the knight leaves d7.",
+            "why": "Black must take the checking queen with the knight. The d-file will be completely open.",
+            "auto": false
+          },
+          {
+            "move": "d7b8",
+            "prompt": "Watch the reply.",
+            "hint": "The knight leaves d7.",
+            "why": "The knight leaves d7.",
+            "auto": true
+          },
+          {
+            "move": "d1d8",
+            "prompt": "Deliver mate with the last rook.",
+            "hint": "The bishop on g5 protects d8 through f6 and e7.",
+            "why": "The king cannot capture the rook, and there is no space between rook and king for a blocking move.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Rebuild a long combination in chunks. Develop, open a line, overload a defender and calculate the finish.",
+        "id": "c11-l03"
+      },
+      {
+        "title": "The Kh7 challenge",
+        "intro": "Play Black from the original screenshot. Follow this seven-move mating line, picturing the next check and escape before moving.",
+        "fen": "k3Q2K/pp6/N2r4/5n2/8/8/b4PPb/7r b - - 0 1",
+        "steps": [
+          {
+            "move": "d6d8",
+            "prompt": "Block the queen’s check with your only legal move.",
+            "hint": "Bring the d6 rook onto the eighth rank.",
+            "why": "The rook blocks the check. Taking it would let you answer with the bishop countercheck on b8.",
+            "auto": false
+          },
+          {
+            "move": "h8h7",
+            "prompt": "Watch the reply.",
+            "hint": "White avoids that trap by stepping off the back rank.",
+            "why": "White avoids that trap by stepping off the back rank.",
+            "auto": true
+          },
+          {
+            "move": "d8e8",
+            "prompt": "Win the queen before following the king.",
+            "hint": "The rook on d8 sits next to the queen.",
+            "why": "White has lost the queen and the rook on e8 is ready to swing across.",
+            "auto": false
+          },
+          {
+            "move": "h7g6",
+            "prompt": "Watch the reply.",
+            "hint": "The white king steps towards the centre.",
+            "why": "The white king steps towards the centre.",
+            "auto": true
+          },
+          {
+            "move": "f5h4",
+            "prompt": "Give a knight check from the h-file.",
+            "hint": "Look for a jump from f5 that attacks g6.",
+            "why": "The knight attacks g6. Keep track of how it also blocks your h1 rook’s path.",
+            "auto": false
+          },
+          {
+            "move": "g6h5",
+            "prompt": "Watch the reply.",
+            "hint": "White chooses h5 in this line. Other king moves lead to different continuations.",
+            "why": "White chooses h5 in this line. Other king moves lead to different continuations.",
+            "auto": true
+          },
+          {
+            "move": "e8g8",
+            "prompt": "Make a quiet rook move cutting off the g-file above the king.",
+            "hint": "Slide the rook from e8 towards the white king’s side.",
+            "why": "The rook will cover g6, g7 and g8 when White tries to climb out.",
+            "auto": false
+          },
+          {
+            "move": "g2g3",
+            "prompt": "Watch the reply.",
+            "hint": "The pawn attacks your knight. Before retreating, look for a bishop check.",
+            "why": "The pawn attacks your knight. Before retreating, look for a bishop check.",
+            "auto": true
+          },
+          {
+            "move": "a2f7",
+            "prompt": "Check along the diagonal towards h5.",
+            "hint": "Trace a2–b3–c4–d5–e6–f7.",
+            "why": "The bishop checks through g6 and controls h5, making it harder for the king to return.",
+            "auto": false
+          },
+          {
+            "move": "h5h6",
+            "prompt": "Watch the reply.",
+            "hint": "White moves one square up the edge.",
+            "why": "White moves one square up the edge.",
+            "auto": true
+          },
+          {
+            "move": "h4f5",
+            "prompt": "Save the attacked knight with check and clear the h-file.",
+            "hint": "Return from h4 to the knight’s original square.",
+            "why": "The knight checks h6. Only one black piece now stands between the h1 rook and the king.",
+            "auto": false
+          },
+          {
+            "move": "h6h7",
+            "prompt": "Watch the reply.",
+            "hint": "The king returns to h7. Find the blocker on the h-file.",
+            "why": "The king returns to h7. Find the blocker on the h-file.",
+            "auto": true
+          },
+          {
+            "move": "h2g1",
+            "prompt": "Move the blocking bishop to the first rank to uncover mate.",
+            "hint": "Move the bishop on h2 diagonally down and left.",
+            "why": "The h1 rook checks and covers h6 and h8. The g8 rook cuts off g6, g7 and g8. White cannot capture or block.",
+            "auto": false
+          }
+        ],
+        "takeaway": "Both rooks finish the job. The final bishop move matters because of the line it opens behind it.",
+        "id": "c11-l04"
+      }
+    ]
+  }
+]

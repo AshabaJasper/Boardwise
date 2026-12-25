@@ -1,0 +1,146 @@
+.bw-meter > div,
+.bw-course h2 + .row,
+.bw-more > summary,
+.bw-course button,
+.bw-course summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+}
+.bw-meter > div > span {
+  color: var(--green);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+.bw-meter progress {
+  height: 5px;
+  display: block;
+  margin-top: 0.7rem;
+  width: 100%;
+  appearance: none;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.bw-meter progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.bw-meter progress::-webkit-progress-value {
+  background: var(--green);
+}
+.bw-lesson h2 svg,
+.bw-lesson button svg {
+  vertical-align: middle;
+}
+.bw-lesson p,
+.bw-lesson small,
+.bw-aside,
+.bw-practice p,
+.bw-practice small {
+  line-height: 1.5;
+}
+.bw-task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.bw-task h2 {
+  line-height: 1.26;
+  font-size: 1.32rem;
+}
+.bw-more,
+.bw-course details,
+.bw-practice details {
+  border-top: 1px solid var(--line);
+  padding-top: 0.5em;
+}
+.bw-more > summary,
+.bw-course summary,
+.bw-practice summary {
+  padding: 0.5em 0;
+  cursor: pointer;
+  font-size: 0.9em;
+  color: var(--green);
+  font-weight: 600;
+}
+.bw-course h2 {
+  flex: 1;
+}
+.bw-course button:not(.primary, .active):where(details *) {
+  background: transparent;
+  border: 0;
+  width: 100%;
+  font-weight: 500;
+  text-align: left;
+}
+.bw-course details button {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+}
+.bw-course details button.active,
+.bw-course details button:hover,
+.bw-quiz .chosen {
+  background: var(--soft);
+  color: var(--green);
+}
+.bw-quiz {
+  display: grid;
+  gap: 6px;
+  font-size: 0.92em;
+}
+.bw-quiz button {
+  text-align: left;
+  justify-content: start;
+}
+.bw-practice label {
+  display: grid;
+  gap: 0.3em;
+  color: var(--muted);
+  font-size: 0.85rem;
+  min-width: 0;
+}
+.bw-practice select,
+.bw-practice input {
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+}
+.bw-2,
+.bw-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.bw-compare {
+  gap: 3px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.bw-compare strong {
+  font-size: 0.85rem;
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+}
+.bw-line {
+  display: contents;
+}
+.bw-line button {
+  font-size: 0.87em;
+  padding: 0.4em;
+  min-height: 28px;
+}
+.bw-line.diff button {
+  border: 2px solid var(--gold);
+}
+.bw-hint {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--gold) 17%, transparent);
+  padding: 0.75em;
+  border-radius: 8px;
+}

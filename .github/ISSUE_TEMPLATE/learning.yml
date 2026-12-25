@@ -1,0 +1,24 @@
+name: Improve a lesson or suggest a feature
+description: Flag a confusing hint, a possible chess mistake or an idea for practice.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Beginners are welcome. You can describe a move in everyday words.
+        Issues are public. Please use built-in examples and leave out private games, names and local files.
+  - type: textarea
+    id: moment
+    attributes:
+      label: What were you trying to learn or do?
+      description: Include the lesson or screen and the side to move if relevant.
+      placeholder: I reached the first rook lesson and wanted to know how to find d7.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What could be clearer or more useful?
+      description: For a possible chess mistake, describe the move and the reply you think should work.
+      placeholder: Could the board highlight the column and row one at a time?
+    validations:
+      required: true

@@ -1,0 +1,1013 @@
+import { moveChoices, quickReason } from './round'
+import { Arena } from './Arena'
+import { cue } from './sound'
+import { lessonFilm } from './lessonFilm'
+import { teachPlan } from './teachPlan'
+import { PlayCircle, CircleCheck, Zap, CornerDownLeft } from 'lucide-react'
+import { Owl, Verdict, useDigits, TutorAudio, type Mood } from './Feedback'
+import { lessonFeedback } from './lessonFeedback'
+import { traceLine } from './trails'
+import { X, MessageCircle } from 'lucide-react'
+import { recall } from './recall'
+import { useEffect, useState, useMemo } from 'react'
+import { ArrowRight, Check, ChevronDown, Eye, Lightbulb, LayoutGrid, RotateCcw, Sparkles } from 'lucide-react'
+import { explain } from '../tutor.js'
+import { Stage } from './Stage'
+import { useDesk } from './desk'
+import {
+  chapters,
+  lessons,
+  replay,
+  aid,
+  accepted,
+  obstacle,
+  record,
+  canEarn,
+  sideName,
+  type Lesson,
+  type Attempt,
+} from './academy'
+import { Puzzles, Lab, Study } from './Practice'
+import { RookGuide, type Part } from './FirstMove'
+import Language from './Language'
+import './training.css'
+import { LessonPath } from './LessonPath'
+import { LessonTrack, Achievement, PaceButton } from './LessonTrack'
+import { startPatch, recommendation } from './journey'
+
+export default function Training() {
+  const { p } = useDesk()
+  switch (p.page) {
+    case 'study':
+      return <Study />
+    case 'lab':
+      return <Lab />
+    case 'puzzles':
+      return p.arenaOpen ? <Arena /> : <Puzzles />
+    default:
+      return <Learn />
+  }
+}
+
+export function Hints({ level, hint }: { level: number; hint: (n: number) => void }) {
+  return (
+    <div className="row bw-hints">
+      {level < 3 && (
+        <button onClick={() => hint(level + 1)}>
+          <Lightbulb size={16} />
+          {['Hint', 'Which piece?', 'Show arrow'][level]}
+        </button>
+      )}
+      {level < 4 && (
+        <button className="link" onClick={() => hint(4)}>
+          <Eye size={16} />
+          Reveal move
+        </button>
+      )}
+    </div>
+  )
+}
+
+type Warmup = NonNullable<ReturnType<typeof teachPlan>['choices']>
+type Option = Warmup['options'][number]
+
+function Spot({
+  q,
+  chosen,
+  answer,
+  hover,
+  over,
+  clue,
+  showClue,
+  pulse,
+}: {
+  q: Warmup
+  chosen?: Option
+  answer: (o: Option) => void
+  hover: string
+  over: (sq: string) => void
+  clue: boolean
+  showClue: () => void
+  pulse: number
+}) {
+  return (
+    <section className="challenge lesson-check">
+      <h3>{q.prompt}</h3>
+      <div className="options">
+        {q.options.map((o, j) => (
+          <button
+            key={o.square}
+            className={(o === chosen ? 'miss ' : '') + (o.square === hover ? 'paired' : '')}
+            aria-label={'Option ' + (j + 1) + ', ' + o.square}
+            onPointerEnter={() => over(o.square)}
+            onPointerLeave={() => over('')}
+            onFocus={() => over(o.square)}
+            onBlur={() => over('')}
+            onClick={() => answer(o)}
+          >
+            <span>{o === chosen ? <X /> : j + 1}</span>
+            {o.square}
+          </button>
+        ))}
+      </div>
+      {chosen && (
+        <Verdict key={pulse} right={false} title="Try again">
+          {chosen.why}
+        </Verdict>
+      )}
+      {clue ? (
+        <div className="coach-clue">
+          <Lightbulb />
+          {q.hint}
+        </div>
+      ) : (
+        <div className="quiz-tools">
+          <button onClick={showClue}>
+            <Lightbulb />
+            Hint
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function QuickQuiz({
+  question,
+  options,
+  answer,
+  choose,
+  pulse,
+}: {
+  question: string
+  options: string[]
+  answer: string
+  choose: (v: string) => void
+  pulse: number
+}) {
+  return (
+    <section className="lesson-quiz">
+      <div className="quiz-heading">
+        <Sparkles />
+        <strong>{question}</strong>
+      </div>
+      <div className="lesson-options">
+        {options.map((x, i) => (
+          <button key={x} className={answer === x ? 'miss' : ''} onClick={() => choose(x)}>
+            <span>{answer === x ? <X /> : i + 1}</span>
+            {x}
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Learn() {
+  const { p, set, go, play, review, ask } = useDesk()
+  const t = p.train.learn ?? {},
+    l = lessons.find((l) => l.id === t.id) ?? lessons[0],
+    chapter = chapters.find((c) => c.lessons.includes(l))!
+  const first = l === lessons[0],
+    second = l === lessons[1]
+  const moves: string[] = t.moves || [],
+    i = moves.length,
+    cursor = t.cursor ?? i,
+    step = l.steps[i],
+    complete = !step
+  const current = replay(l.fen, moves),
+    pos = current.fen()
+  const atHead = cursor === i,
+    next = lessons[lessons.indexOf(l) + 1]
+  const course = !!p.pathOpen
+  const show = (pathOpen: boolean) => set({ pathOpen, pathSuggested: false })
+  const [selected, select] = useState('')
+  const [part, setPart] = useState<Part>('')
+  const [clue, clueOn] = useState(false)
+  const [hover, over] = useState('')
+  const [frame, film] = useState(-1)
+  const [reading, read] = useState<{ text: string; meaning: string }>()
+  const [pulse, animate] = useState(0)
+  const refresh = () => animate((n) => n + 1)
+  const plan = useMemo(() => teachPlan(l, moves), [l, moves.join(' ')])
+  const last = current.history({ verbose: true }).at(-1)
+  const frames = last ? lessonFilm(last, plan.after) : []
+  const scene = frames[frame]
+  const quiz = l.quiz || recall[l.id]
+  const [question, correct, other] = quiz || []
+  const options = l.id.charCodeAt(l.id.length - 1) % 2 ? [other, correct] : [correct, other]
+  const quizAnswer: string = typeof t.quizAnswer === 'string' ? t.quizAnswer : ''
+  const solvedQuiz = !!quiz && quizAnswer === correct
+  const response = quizAnswer ? lessonFeedback(l, solvedQuiz) : ''
+  const q = plan.choices
+  const chosen = q?.options.find((o) => o.square === t.spot)
+  const inLesson = atHead && !course && !scene
+  const spotting = !!(
+    inLesson &&
+    q &&
+    (step?.auto || !(p.prefs.moveFirst || l.test)) &&
+    !selected &&
+    !chosen?.correct &&
+    !t.skipped &&
+    !t.feedback &&
+    !t.hint &&
+    !(first && t.practice)
+  )
+  const choices = useMemo(() => moveChoices(pos, step), [pos, step])
+  const quickMoves =
+    ((!l.test && !p.prefs.moveFirst && chosen?.correct && !t.skipped) || t.numbered) && !t.hint ? choices : []
+  const tappable = !!(inLesson && quickMoves.length && !selected && !part && !reading)
+  function tapMove(n: number) {
+    const move = quickMoves[n]
+    if (!move || !tappable) return
+    over('')
+    advance(move.lan, true)
+  }
+  const checking = inLesson && complete && !!quiz && !solvedQuiz
+  const chooseQuiz = (v: string) => {
+    save({ quizAnswer: v })
+    cue(v === correct ? 'complete' : 'retry', p.prefs)
+    refresh()
+  }
+  function chooseSpot(o: Option) {
+    setPart('')
+    read(undefined)
+    save({ spot: o.square, quick: !!(t.quick || (o.correct && choices.length && !step.auto)) })
+    over('')
+    clueOn(false)
+    refresh()
+    cue(o.correct ? 'success' : 'retry', p.prefs)
+  }
+  function digit(n: number) {
+    if (spotting && q?.options[n]) chooseSpot(q.options[n])
+    else if (tappable) tapMove(n)
+    else if (checking && options[n]) chooseQuiz(options[n])
+  }
+  useDigits(spotting ? 3 : tappable ? quickMoves.length : checking ? 2 : 0, digit)
+  useEffect(() => {
+    if (!inLesson || !(solvedQuiz || (step?.auto && chosen?.correct))) return
+    const key = (e: KeyboardEvent) => {
+      if (
+        e.key !== 'Enter' ||
+        e.repeat ||
+        e.defaultPrevented ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.metaKey ||
+        e.shiftKey ||
+        (e.target as Element)?.closest('input,textarea,select,button,summary,dialog,[contenteditable]') ||
+        document.querySelector('.owl-response,.board.watching,[role="dialog"]')
+      )
+        return
+      e.preventDefault()
+      if (solvedQuiz) {
+        if (next) open(next.id)
+        else go('today')
+      } else advance(step.move)
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
+  const save = (v: any, extra: any = {}) =>
+    set({ train: { ...p.train, learn: { ...t, id: l.id, ...v } }, ...extra })
+  function open(id: string, practice = false, restart = false) {
+    show(false)
+    film(-1)
+    select('')
+    read(undefined)
+    over('')
+    clueOn(false)
+    cue('step', p.prefs)
+    const target = lessons.find((x) => x.id === id)
+    if (target) set(startPatch(p, target, restart || id === l.id, practice))
+  }
+  function mark(outcome: Attempt['outcome']) {
+    return [...p.attempts, record(p.attempts, 'lesson', l.id, [chapter.name], outcome)]
+  }
+  function miss(u: string, feedback: string, illegal = false) {
+    cue('retry', p.prefs)
+    clueOn(false)
+    over('')
+    read(undefined)
+    animate((n) => n + 1)
+    const extra = t.missed || t.helped ? {} : { attempts: mark('incorrect') }
+    save(
+      {
+        feedback,
+        missed: true,
+        attempt: u,
+        lines: illegal ? obstacle(pos, u) : [],
+      },
+      extra,
+    )
+  }
+  function advance(u: string, quick = false) {
+    if (!step || !atHead) return
+    setPart('')
+    read(undefined)
+    clueOn(false)
+    if (!accepted(pos, u, step.move, step.any)) {
+      const b = replay(pos, [u])
+      miss(
+        u,
+        quick
+          ? quickReason(pos, u, step)
+          : first
+            ? u.startsWith('d4')
+              ? 'Your rook can go there. This time, follow the arrow to the gold square.'
+              : 'That’s the king. Try the castle-shaped rook.'
+            : (b.isCheckmate()
+                ? 'You found mate! This exercise follows a different plan. '
+                : 'Legal move. This drill asks for another idea. ') + explain(pos, u),
+      )
+      return
+    }
+    const finished = i + 1 === l.steps.length
+    const independent = !(t.practice || t.helped || t.missed || t.quick || quick) && canEarn(p.attempts, l.id)
+    const end = finished
+      ? {
+          done: {
+            ...p.done,
+            [l.id]: {
+              at: Date.now(),
+              independent: independent || !!p.done[l.id]?.independent,
+            },
+          },
+          attempts: independent ? mark('independent') : p.attempts,
+        }
+      : {}
+    const why = u === step.move ? step.why : 'Another correct solution. ' + explain(pos, u)
+    save(
+      {
+        moves: [...moves, u],
+        quick: !!(t.quick || quick),
+        numbered: false,
+        spotted: !!(t.spotted || chosen?.correct),
+        cursor: i + 1,
+        hint: 0,
+        feedback: '',
+        attempt: '',
+        lines: [],
+        why,
+        independent,
+        thought: step.auto ? t.why : '',
+        waiting: false,
+        spot: '',
+        skipped: false,
+        quizAnswer: '',
+      },
+      end,
+    )
+  }
+  const h =
+    step && !step.auto
+      ? aid(
+          pos,
+          step.move,
+          t.hint || 0,
+          first
+            ? 'Find the castle with a flat top. The piece with a cross is your king.'
+            : second
+              ? 'Scan the rook’s row and column. Where does an enemy piece block its path?'
+              : step.hint,
+        )
+      : null
+  function hint(level: number) {
+    cue('hint', p.prefs)
+    clueOn(false)
+    refresh()
+    save(
+      {
+        hint: level,
+        helped: true,
+        revealed: level === 4 || t.revealed,
+        feedback: '',
+        lines: [],
+        skipped: true,
+        spot: '',
+      },
+      level === 4 && !t.revealed
+        ? { attempts: mark('revealed') }
+        : !t.helped
+          ? { attempts: mark('hinted') }
+          : {},
+    )
+  }
+  const title =
+    chapter.name + ' · ' + 'Lesson ' + (chapter.lessons.indexOf(l) + 1) + ' of ' + chapter.lessons.length
+  const guided = first && inLesson && !complete
+  const picked = selected === 'd4'
+  const showArrow = guided && (picked || t.hint >= 3)
+  useEffect(() => {
+    setPart('')
+    read(undefined)
+    over('')
+    clueOn(false)
+  }, [l.id, course, i, cursor])
+  useEffect(() => {
+    if (selected) {
+      setPart('')
+      read(undefined)
+      clueOn(false)
+      over('')
+    }
+  }, [selected])
+  const selectPart = (part: Part) => {
+    setPart(part)
+    refresh()
+    cue('step', p.prefs)
+  }
+  const changeScene = (n: number) => {
+    film(n)
+    setPart('')
+    read(undefined)
+    refresh()
+    cue('step', p.prefs)
+  }
+  const readMove =
+    cursor > 0 && (!first || !atHead) ? (
+      <Language
+        lessonId={l.id}
+        fen={replay(l.fen, moves.slice(0, cursor - 1)).fen()}
+        move={moves[cursor - 1]}
+        onPart={(pt) => {
+          read(pt)
+          refresh()
+          if (pt) cue('step', p.prefs)
+        }}
+      />
+    ) : null
+  const turn = sideName(pos)
+  const intro =
+    l.id === 'c01-l04' && last?.lan === 'c7c6'
+      ? 'The king is safe again. Follow the diagonal from your queen to the king.'
+      : !i || !plan.after
+        ? plan.idea
+        : plan.after
+  const task = first ? (picked ? 'Click the gold square.' : 'Click the white rook.') : plan.task
+  const failed = !!t.feedback && !selected
+  const missed = spotting && chosen && !chosen.correct
+  const answered = !!chosen?.correct && !selected && !failed && !t.hint
+  const isReply = !!step?.auto
+  const happy = !!(!scene && ((complete && (!quizAnswer || solvedQuiz)) || answered || (guided && picked)))
+  const mood: Mood = scene
+    ? 'ready'
+    : failed || missed || (quizAnswer && !solvedQuiz)
+      ? 'again'
+      : happy
+        ? 'right'
+        : 'ready'
+  const heading = scene
+    ? scene.title
+    : complete
+      ? first
+        ? 'You played Rd7'
+        : current.isCheckmate()
+          ? 'Checkmate'
+          : 'Well played'
+      : first
+        ? 'Your first move'
+        : isReply
+          ? 'Predict the reply'
+          : spotting
+            ? 'Let’s look'
+            : l.test
+              ? 'Your challenge'
+              : 'Your move'
+  const pins = tappable
+    ? quickMoves.map((m, n) => ({
+        square: m.to,
+        number: n + 1,
+        state: t.attempt === m.lan ? ('again' as const) : undefined,
+      }))
+    : spotting && !reading
+      ? q?.options.map((o, n) => ({
+          square: o.square,
+          number: n + 1,
+          state: o === chosen ? ('again' as const) : undefined,
+        }))
+      : undefined
+  const lastPath = last?.lan || ''
+  let focus: string[] = [],
+    arrows: string[] = [],
+    path: string[] = [],
+    tone: Mood = mood
+  if (scene) {
+    focus = scene.focus
+    arrows = scene.arrows
+    path = scene.path
+    tone = frame === 2 ? 'right' : 'ready'
+  } else if (inLesson && !part) {
+    if (reading && last) {
+      const symbol = reading.text
+      const target = reading.meaning.includes('start') ? last.from : last.to
+      focus = [target]
+      if (/^[a-h]$/.test(symbol)) path = Array.from('12345678', (r) => symbol + r)
+      else if (/^[1-8]$/.test(symbol)) path = Array.from('abcdefgh', (f) => f + symbol)
+      else if (symbol === 'x') {
+        arrows = [lastPath]
+        path = traceLine(lastPath)
+        focus = [last.isEnPassant() ? last.to[0] + last.from[1] : last.to]
+      } else if (symbol === '+' || symbol === '#') {
+        arrows = plan.afterArrows.slice(1)
+        path = arrows.flatMap(traceLine)
+      } else path = focus
+      tone = 'ready'
+    } else if (complete) {
+      arrows = plan.afterArrows
+      path = traceLine(lastPath)
+      focus = plan.afterFocus.slice(1)
+      if (!solvedQuiz) tone = 'ready'
+    } else if (failed) {
+      arrows = t.lines?.length ? t.lines : [t.attempt]
+      path = arrows.flatMap(traceLine)
+      focus = [t.attempt?.slice(2, 4)]
+    } else if (spotting && missed && chosen) {
+      focus = [chosen.square]
+      path = focus
+      const origin = isReply
+        ? step.move.slice(0, 2)
+        : q?.prompt.match(/on ([a-h][1-8])/i)?.[1] ||
+          (chapter === chapters[0] && !l.test ? step.move.slice(0, 2) : '')
+      if (origin && origin !== chosen.square) {
+        arrows = [origin + chosen.square]
+        path = traceLine(arrows[0])
+      }
+    } else if (guided && showArrow) {
+      arrows = ['d4d7']
+      path = traceLine('d4d7')
+      focus = ['d4', 'd7']
+      tone = 'ready'
+    } else if (h?.words) {
+      arrows = h.arrows
+      focus = h.highlights
+      path = arrows.length ? arrows.flatMap(traceLine) : focus
+      tone = 'ready'
+    } else if (tappable) {
+      focus = [step.move.slice(0, 2)]
+      tone = 'ready'
+    } else if (answered && chosen) {
+      const start = isReply
+        ? step.move.slice(0, 2)
+        : q?.prompt.match(/on ([a-h][1-8])/i)?.[1] ||
+          (chapter === chapters[0] && !l.test ? step.move.slice(0, 2) : '')
+      focus = [chosen.square]
+      if (start && start !== chosen.square) {
+        arrows = [start + chosen.square]
+        path = traceLine(arrows[0])
+      } else path = focus
+    } else if (!selected) {
+      arrows = spotting && chapter !== chapters[0] ? plan.arrows : []
+      focus = l.test && !current.isCheck() ? [] : plan.focus
+      path = arrows.length ? arrows.flatMap(traceLine) : focus
+    }
+  }
+  const showStep = () => {
+    cue('step', p.prefs)
+    clueOn(false)
+    over('')
+    save({ skipped: true, spot: '' })
+    refresh()
+  }
+  const explainButton = last && (
+    <button className="film-link" onClick={() => changeScene(0)}>
+      <PlayCircle />
+      Show me why
+    </button>
+  )
+  if (course) {
+    const target = p.pathSuggested ? recommendation(p).lesson : l
+    return (
+      <LessonPath
+        active={target.id}
+        close={() => {
+          show(false)
+          if (p.pathSuggested && target !== l) set(startPatch(p, target))
+        }}
+        back={p.pathSuggested ? () => go('learn', { guideOpen: true }) : () => show(false)}
+        open={(id, restart) => open(id, false, restart)}
+      />
+    )
+  }
+  return (
+    <Stage
+      key={l.id}
+      title={l.title}
+      subtitle={title}
+      fen={l.fen}
+      moves={moves}
+      cursor={scene && frame === 0 ? i - 1 : cursor}
+      flip={l.fen.split(' ')[1] === 'b'}
+      isLesson
+      filmStep={frame}
+      locked={!!scene || course || isReply || !atHead || complete}
+      hideMoves={!!scene || course}
+      onMove={advance}
+      onCursor={(j) => save({ cursor: j })}
+      onIllegal={(u, reason) =>
+        miss(
+          u,
+          first && u[0] !== u[2] && u[1] !== u[3] && u.startsWith('d4')
+            ? 'A rook can’t move diagonally. Click the rook again and follow the straight arrow.'
+            : reason,
+          true,
+        )
+      }
+      inlineAsk={course || !!scene}
+      optionSquares={
+        tappable ? quickMoves.map((m) => m.to) : spotting ? q?.options.map((o) => o.square) : undefined
+      }
+      onDigit={spotting || checking || tappable ? digit : undefined}
+      guided={guided}
+      guide={first && inLesson ? part : ''}
+      onSelection={select}
+      onSquare={(s) => {
+        if (tappable) {
+          const n = quickMoves.findIndex((m) => m.to === s)
+          if (n >= 0) {
+            tapMove(n)
+            return true
+          }
+        }
+        if (spotting && q) {
+          const o = q.options.find((o) => o.square === s)
+          if (o) {
+            chooseSpot(o)
+            return true
+          }
+        }
+        if (guided && !picked && s !== 'd4') {
+          selectPart('R')
+          return true
+        }
+        return false
+      }}
+      onHoverSquare={over}
+      hoverSquare={hover}
+      pins={pins}
+      panelView={[course, frame, spotting, t.spot, t.quizAnswer, t.hint, t.feedback].join('-')}
+      arrows={arrows}
+      highlights={focus}
+      trail={{ squares: path, mood: tone, id: i + '-' + pulse + '-' + Number(spotting) + '-' + selected }}
+      actions={
+        <button
+          onClick={() => {
+            show(!course)
+            film(-1)
+          }}
+        >
+          <LayoutGrid size={16} />
+          All lessons
+        </button>
+      }
+    >
+      {!atHead ? (
+        <div className="stack">
+          <div className="owl-heading">
+            <Owl />
+            <h2>Look back</h2>
+            <TutorAudio />
+          </div>
+          <p>{cursor === 0 ? l.intro : l.steps[cursor - 1].why}</p>
+          {readMove}
+          <button className="primary" onClick={() => save({ cursor: i })}>
+            Return to lesson
+          </button>
+          <button onClick={() => review(l.fen, moves, cursor)}>Explore here</button>
+        </div>
+      ) : (
+        <div className="stack bw-lesson owl-lesson" key={l.id + '-' + i}>
+          <div className="owl-heading">
+            <Owl mood={mood} />
+            <div>
+              <small>
+                {scene
+                  ? 'Replay · ' + (frame + 1) + ' of 3'
+                  : complete
+                    ? 'Lesson complete'
+                    : turn + ' to move' + (l.test ? ' · Chapter challenge' : '')}
+              </small>
+              <h2>{heading}</h2>
+            </div>
+            {!scene && !complete && !l.test && <PaceButton />}
+            <TutorAudio />
+          </div>
+          {!scene && (
+            <LessonTrack
+              spotted={!!(chosen?.correct || t.spotted)}
+              lesson={l}
+              index={i}
+              spotting={spotting}
+              solved={solvedQuiz}
+              complete={complete}
+            />
+          )}
+          {scene ? (
+            <section className="lesson-film">
+              <p key={frame}>{scene.text}</p>
+              {frame === 2 && chapter !== chapters[0] && t.why && t.why !== scene.text && (
+                <p className="film-reason">{t.why}</p>
+              )}
+              <div className="film-stops">
+                {['Before', 'Move', 'Effect'].map((s, n) => (
+                  <button key={s} aria-pressed={frame === n} onClick={() => changeScene(n)}>
+                    <span>{n + 1}</span>
+                    {s}
+                  </button>
+                ))}
+              </div>
+              <button className="primary wide" onClick={() => changeScene(frame === 2 ? -1 : frame + 1)}>
+                {['Watch it move', 'What changed?', 'Back to lesson'][frame]} <ArrowRight />
+              </button>
+              {frame !== 2 && (
+                <button className="film-close" onClick={() => changeScene(-1)}>
+                  Back to lesson
+                </button>
+              )}
+            </section>
+          ) : complete ? (
+            <>
+              <Achievement chapter={chapter} />
+              {last && (
+                <div className="move-receipt">
+                  <span>
+                    <img alt="" src={'./' + last.color + last.piece + '.svg'} />
+                    {last.from}
+                    <ArrowRight />
+                    {last.to}
+                    {last.captured && (
+                      <>
+                        <span>×</span>
+                        <img
+                          alt="Captured piece"
+                          src={'./' + (last.color === 'w' ? 'b' : 'w') + last.captured + '.svg'}
+                        />
+                      </>
+                    )}
+                  </span>
+                  {explainButton}
+                </div>
+              )}
+              {checking && (
+                <QuickQuiz
+                  question={question}
+                  options={options}
+                  answer={quizAnswer}
+                  choose={chooseQuiz}
+                  pulse={pulse}
+                />
+              )}
+              {quizAnswer && (
+                <Verdict
+                  key={quizAnswer + pulse}
+                  right={solvedQuiz}
+                  title={solvedQuiz ? 'That’s right!' : 'Look again'}
+                >
+                  {response}
+                </Verdict>
+              )}
+              {next ? (
+                <button
+                  className={'wide next-lesson ' + (solvedQuiz ? 'primary earned' : 'optional-next')}
+                  onClick={() => open(next.id)}
+                >
+                  {first ? 'Try another rook' : next.test ? 'Take the chapter test' : 'Next · ' + next.title}
+                  {solvedQuiz ? <CornerDownLeft size={16} /> : <ArrowRight size={16} />}
+                </button>
+              ) : (
+                <button className="primary" onClick={() => go('today')}>
+                  Back to Today <ArrowRight />
+                </button>
+              )}
+              <small className="round-credit">
+                {t.independent ? 'Solved independently' : 'Practice recorded'}
+              </small>
+              <div className="lesson-tools row">
+                <button onClick={() => open(l.id, true)}>
+                  <RotateCcw />
+                  Replay
+                </button>
+                {first ? (
+                  <details
+                    onToggle={(e) => {
+                      if (!e.currentTarget.open) setPart('')
+                    }}
+                  >
+                    <summary>How to read Rd7</summary>
+                    <RookGuide minimal complete selected={false} part={part} setPart={selectPart} />
+                  </details>
+                ) : (
+                  readMove
+                )}
+                <button
+                  onClick={() => ask({ fen: l.fen, moves, title: l.title })}
+                  title="Open full Coach"
+                  aria-label="Ask about this position"
+                >
+                  <MessageCircle />
+                  Coach
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              {spotting && q && (
+                <>
+                  <div className="round-clue">
+                    {i > 0 ? (
+                      <>
+                        {explainButton}
+                        <span>{intro}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Zap size={16} />
+                        <span>{intro}</span>
+                      </>
+                    )}
+                  </div>
+                  <Spot
+                    q={q}
+                    answer={chooseSpot}
+                    chosen={chosen}
+                    hover={hover}
+                    over={over}
+                    clue={clue}
+                    showClue={() => {
+                      if (!t.helped && !t.missed) save({ helped: true }, { attempts: mark('hinted') })
+                      clueOn(true)
+                      cue('hint', p.prefs)
+                    }}
+                    pulse={pulse}
+                  />
+                </>
+              )}
+              {!spotting && answered && chosen && !tappable && (
+                <Verdict title="You found it!" right>
+                  {chosen.why}
+                </Verdict>
+              )}
+              {isReply ? (
+                <>
+                  <div className="row reply-row">
+                    <button className="primary" onClick={() => advance(step.move)}>
+                      Show reply
+                      <ArrowRight />
+                    </button>
+                    <small>Take your time.</small>
+                  </div>
+                  {readMove}
+                </>
+              ) : (
+                <>
+                  {spotting ? (
+                    <div className="task-skip">
+                      <button onClick={showStep}>
+                        Go to move <ArrowRight />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      {tappable ? (
+                        <section className="challenge lesson-check quick-play">
+                          {!failed && chosen?.correct && (
+                            <strong role="status" className="quick-hit">
+                              <CircleCheck />
+                              You found it! <span>{chosen?.why}</span>
+                            </strong>
+                          )}
+                          <h3>
+                            <img alt="" src={'./' + quickMoves[0].color + quickMoves[0].piece + '.svg'} />
+                            {plan.task}
+                          </h3>
+                          <div className="options">
+                            {quickMoves.map((m, n) => (
+                              <button
+                                key={m.lan}
+                                aria-label={'Play ' + (n + 1) + ', ' + m.to}
+                                className={
+                                  (t.attempt === m.lan ? 'miss ' : '') + (hover === m.to ? 'paired' : '')
+                                }
+                                onPointerEnter={() => over(m.to)}
+                                onPointerLeave={() => over('')}
+                                onFocus={() => over(m.to)}
+                                onBlur={() => over('')}
+                                onClick={() => tapMove(n)}
+                              >
+                                <span>{t.attempt === m.lan ? <X /> : n + 1}</span>
+                                {m.to}
+                              </button>
+                            ))}
+                          </div>
+                          <small>Tap a number or move the piece yourself.</small>
+                        </section>
+                      ) : (
+                        <div className={'move-task ' + (guided ? 'rook-task' : '')}>
+                          <div>
+                            <h3>{task}</h3>
+                            {guided ? (
+                              <p>
+                                {picked
+                                  ? 'Slide straight up the d column.'
+                                  : 'It’s the white piece that looks like a castle.'}
+                              </p>
+                            ) : l.id === 'bw-board-test' && !failed && !t.hint ? (
+                              <p>
+                                {!selected
+                                  ? 'Click your piece, then the one you want to take.'
+                                  : selected === 'c2'
+                                    ? 'Which black piece is in a straight line?'
+                                    : 'That’s your king. Look for the castle-shaped rook.'}
+                              </p>
+                            ) : !l.test && !failed && !answered && !t.hint && !selected ? (
+                              <p>{plan.idea}</p>
+                            ) : null}
+                          </div>
+                        </div>
+                      )}
+                      {failed && (
+                        <Verdict key={pulse} right={false} title="Try another move">
+                          {t.feedback}
+                        </Verdict>
+                      )}
+                      {h?.words && (
+                        <Verdict right={false} title={t.hint === 4 ? 'Here’s the move' : 'A clue'}>
+                          {h.words}
+                        </Verdict>
+                      )}
+                      {l.test && choices.length > 0 && !selected && !t.hint && !t.numbered && (
+                        <button
+                          className="number-help"
+                          onClick={() => {
+                            cue('hint', p.prefs)
+                            save(
+                              { helped: true, numbered: true, feedback: '', attempt: '', lines: [] },
+                              t.missed || t.helped ? {} : { attempts: mark('hinted') },
+                            )
+                          }}
+                        >
+                          <Zap size={17} /> Practise with numbers
+                        </button>
+                      )}
+                      <Hints level={t.hint || 0} hint={hint} />
+                    </>
+                  )}
+                  {first && (
+                    <div className="rook-guide">
+                      <RookGuide
+                        complete={false}
+                        minimal
+                        selected={picked}
+                        part={part}
+                        setPart={selectPart}
+                      />
+                    </div>
+                  )}
+                  {i > 0 && readMove}
+                </>
+              )}
+            </>
+          )}
+          {!scene && (!first || complete) && (
+            <details className="bw-more">
+              <summary>
+                Practise this position <ChevronDown size={15} />
+              </summary>
+              <div className="stack">
+                <p>{complete ? l.takeaway : l.intro}</p>
+                {complete && <p>{plan.after}</p>}
+                {i > 0 && <p>{t.why}</p>}
+                <button onClick={() => play(l.fen)}>Play either side from the start</button>
+                {!current.isCheckmate() &&
+                  !current.isStalemate() &&
+                  !current.isInsufficientMaterial() &&
+                  i > 0 && <button onClick={() => play(pos)}>Play it out</button>}
+                <button onClick={() => review(l.fen, moves)}>Explore in Review</button>
+                {t.attempt && replaySafe(pos, t.attempt) && (
+                  <button onClick={() => review(l.fen, [...moves, t.attempt])}>Explore my alternative</button>
+                )}
+                {!complete && (
+                  <button onClick={() => open(l.id, !!(t.missed || t.helped || t.practice || i))}>
+                    Restart lesson
+                  </button>
+                )}
+                <button onClick={() => go('study')}>
+                  <Sparkles size={15} /> The king’s escape to h7
+                </button>
+              </div>
+            </details>
+          )}
+        </div>
+      )}
+    </Stage>
+  )
+}
+
+function replaySafe(fen: string, u: string) {
+  try {
+    replay(fen, [u])
+    return true
+  } catch {
+    return false
+  }
+}

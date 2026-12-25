@@ -1,0 +1,133 @@
+{
+  "fen": "k3Q2K/pp6/N2r4/5n2/8/8/b4PPb/7r b - - 0 1",
+  "previous": "Qe8+",
+  "note": "The partially obscured piece on h1 is treated as a black rook.",
+  "branches": [
+    {
+      "label": "The king chase in eight",
+      "moves": [
+        "d6d8",
+        "h8h7",
+        "d8e8",
+        "h7g6",
+        "f5h4",
+        "g6g5",
+        "e8g8",
+        "g5f6",
+        "g8g6",
+        "f6e7",
+        "h4f5",
+        "e7d8",
+        "h1d1",
+        "d8c8",
+        "a2e6"
+      ],
+      "san": [
+        "Rd8",
+        "Kh7",
+        "Rxe8",
+        "Kg6",
+        "Nh4+",
+        "Kg5",
+        "Rg8+",
+        "Kf6",
+        "Rg6+",
+        "Ke7",
+        "Nf5+",
+        "Kd8",
+        "Rd1+",
+        "Kc8",
+        "Be6#"
+      ],
+      "notes": [
+        "The rook comes up from d6 and blocks the queen’s check.",
+        "White steps off the eighth rank. Taking the rook instead would lose to …Bb8+ and …Rxh4#.",
+        "Black’s rook takes the queen. White’s king is exposed.",
+        "The king heads for the centre, away from the rook on h1.",
+        "The knight jumps from f5 to h4, checking the king on g6.",
+        "The king stays on the g-file, where Black can check with the rook.",
+        "The rook slides from e8 to g8 and checks down the file.",
+        "White steps to f6. Black can keep checking or win faster with …Re1.",
+        "The rook drops to g6. White has only one legal reply.",
+        "The king escapes to e7, where a knight check awaits.",
+        "The knight returns to f5 and attacks e7.",
+        "The king reaches the back rank. Watch the rook on h1.",
+        "Black’s other rook swings across to d1, checking up the d-file.",
+        "White steps to c8. The bishop on h2 already covers c7 and b8.",
+        "The bishop on a2 checks along e6–d7–c8. The rook seals the d-file and Black’s king guards b7."
+      ]
+    },
+    {
+      "label": "The faster line in seven",
+      "moves": [
+        "d6d8",
+        "h8h7",
+        "d8e8",
+        "h7g6",
+        "f5h4",
+        "g6h5",
+        "e8g8",
+        "g2g3",
+        "a2f7",
+        "h5h6",
+        "h4f5",
+        "h6h7",
+        "h2g1"
+      ],
+      "san": [
+        "Rd8",
+        "Kh7",
+        "Rxe8",
+        "Kg6",
+        "Nh4+",
+        "Kh5",
+        "Rg8",
+        "g3",
+        "Bf7+",
+        "Kh6",
+        "Nf5+",
+        "Kh7",
+        "Bg1#"
+      ],
+      "notes": [
+        "The rook comes up from d6 and blocks the queen’s check.",
+        "White steps off the eighth rank. Taking the rook instead would lose to …Bb8+ and …Rxh4#.",
+        "Black’s rook takes the queen. White’s king is exposed.",
+        "The king heads for the centre, away from the rook on h1.",
+        "The knight jumps from f5 to h4, checking the king on g6.",
+        "This time White goes to h5. Compare this with Kg5 in the longer line.",
+        "The rook cuts off the g-file. Black’s own bishop still blocks the rook on h1.",
+        "White attacks the knight on h4 with the g-pawn.",
+        "The bishop comes from a2 to f7, checking along f7–g6–h5.",
+        "White’s king climbs the edge of the board.",
+        "The knight jumps back to f5 and checks h6.",
+        "White returns to h7. The bishop on h2 is about to move out of the way.",
+        "The bishop moves to g1, uncovering the rook on h1. The rook on g8 seals every escape to the left."
+      ]
+    },
+    {
+      "label": "Taking the rook",
+      "moves": [
+        "d6d8",
+        "e8d8",
+        "h2b8",
+        "d8h4",
+        "h1h4"
+      ],
+      "san": [
+        "Rd8",
+        "Qxd8+",
+        "Bb8+",
+        "Qh4",
+        "Rxh4#"
+      ],
+      "notes": [
+        "Black blocks the check.",
+        "White takes the rook, exposing a hidden danger.",
+        "The bishop blocks the queen and uncovers the rook on h1. White must answer the check.",
+        "The only legal reply blocks the h-file.",
+        "Black removes the last shield."
+      ]
+    }
+  ]
+}

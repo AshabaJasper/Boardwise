@@ -1,0 +1,418 @@
+export type Quiz = [question: string, correct: string, distractor: string]
+export const recall: Record<string, Quiz> = {
+  'c01-l01': [
+    'Why could the rook go three squares?',
+    'The column was clear.',
+    'Only its first move can go that far.',
+  ],
+  'c01-l02': [
+    'Why did the rook stop on f3?',
+    'The knight was there. The rook took its place.',
+    'Rooks can only travel four squares.',
+  ],
+  'c01-l03': [
+    'What stayed the same as the bishop moved?',
+    'The colour of the squares it crossed.',
+    'The letter of its column.',
+  ],
+  'c01-l04': [
+    'How did the queen reach both targets?',
+    'She moved diagonally on one turn and straight on the next.',
+    'She turned a corner in a single move.',
+  ],
+  'c01-l05': [
+    'How did the knight get past its own pawns?',
+    'A knight can jump over pieces.',
+    'The pawns moved aside for one turn.',
+  ],
+  'c01-l06': [
+    'Why can’t your pawn keep pushing?',
+    'A black pawn stands in the way.',
+    'Pawns may only move twice per game.',
+  ],
+  'c01-l07': [
+    'Which way does a pawn take a piece?',
+    'One square diagonally forward.',
+    'One square straight ahead.',
+  ],
+  'c01-l08': [
+    'Why would d3 be unsafe for your king?',
+    'The black king is right beside it.',
+    'Kings must stay on their own side.',
+  ],
+  'c02-l01': [
+    'How did the king escape?',
+    'It stepped off the attacker’s line.',
+    'It captured a checking piece.',
+  ],
+  'c02-l02': [
+    'Why did the block work?',
+    'The rook cannot jump over a bishop.',
+    'Checks stop after one turn.',
+  ],
+  'c02-l03': [
+    'When can you take a checking piece?',
+    'When the capture leaves your king safe.',
+    'Only with your king.',
+  ],
+  'c02-l04': [
+    'Why can’t Black step forward?',
+    'Black’s own pawns fill those squares.',
+    'A king cannot leave its home rank.',
+  ],
+  'c02-l05': [
+    'Is the black king attacked?',
+    'No. That makes this stalemate.',
+    'Yes. That makes this checkmate.',
+  ],
+  'c02-l06': ['What protects the queen?', 'Her own king.', 'The fact that she gives check.'],
+  'c03-l01': [
+    'Can you castle if you move your king back?',
+    'No, that right is gone.',
+    'Yes, as long as the path is clear.',
+  ],
+  'c03-l02': [
+    'Why was the attack on b1 harmless?',
+    'Only the rook passed through b1.',
+    'Castling ignores every attack.',
+  ],
+  'c03-l03': [
+    'When can you make this capture?',
+    'Only immediately after the double step.',
+    'Any time before that pawn moves again.',
+  ],
+  'c03-l04': [
+    'Does the new queen get another move now?',
+    'No. Promotion is part of the pawn move.',
+    'Yes. Promotion earns an extra turn.',
+  ],
+  'c03-l05': [
+    'Why choose a knight?',
+    'Its jump attacked two pieces at once.',
+    'A queen cannot give check on promotion.',
+  ],
+  'c04-l01': [
+    'How many turns does O-O use?',
+    'One turn for both pieces.',
+    'One for the king and another for the rook.',
+  ],
+  'c04-l02': ['Which piece is usually worth about five pawns?', 'A rook.', 'A knight.'],
+  'c04-l03': ['Why leave the rook alone?', 'A pawn could take your queen.', 'A queen cannot capture a rook.'],
+  'c04-l04': [
+    'What made the exchange affordable?',
+    'Your pawn could recapture.',
+    'Bishops are always worth more than knights.',
+  ],
+  'c04-l05': [
+    'Does the same arrangement always count?',
+    'The same turn and legal options must recur.',
+    'Yes, even with different castling rights.',
+  ],
+  'c05-l01': [
+    'What did castling accomplish?',
+    'The king has shelter and a rook joins the game.',
+    'The king can no longer be checked.',
+  ],
+  'c05-l02': [
+    'What made the final check decisive?',
+    'No capture, block or safe king move remained.',
+    'A queen’s first check always wins.',
+  ],
+  'c05-l03': [
+    'How did pushing the g-pawn help?',
+    'It blocked the diagonal.',
+    'It gave your king a second turn.',
+  ],
+  'c05-l04': [
+    'Why can’t the king take the queen?',
+    'A bishop guards the queen.',
+    'Kings cannot take queens.',
+  ],
+  'c05-l05': [
+    'What changed when the queen went to f3?',
+    'She attacked f7 down a file.',
+    'She stopped attacking f7 altogether.',
+  ],
+  'c05-l06': [
+    'What makes the last check hard to answer?',
+    'A knight’s check cannot be blocked.',
+    'Checks by knights can never be captured.',
+  ],
+  'c06-l01': [
+    'What did the king’s reply cost Black?',
+    'Time to save the queen.',
+    'The right to promote a pawn.',
+  ],
+  'c06-l02': [
+    'How can a pawn attack two pieces?',
+    'It attacks both forward diagonals.',
+    'Its two-square move captures twice.',
+  ],
+  'c06-l03': [
+    'Why can’t the knight recapture?',
+    'Moving it exposes the king.',
+    'Knights cannot capture queens.',
+  ],
+  'c06-l04': [
+    'Why is this still a draw?',
+    'A king and bishop cannot mate a bare king.',
+    'Winning a queen ends the game immediately.',
+  ],
+  'c06-l05': [
+    'Which piece gave the discovered check?',
+    'The piece revealed by the jump.',
+    'The piece that would move on the next turn.',
+  ],
+  'c06-l06': [
+    'Why delay taking the queen?',
+    'A defender could have recaptured.',
+    'A queen may only be taken with check.',
+  ],
+  'c07-l01': ['What trapped the king?', 'The pawns in front of it.', 'The absence of a queen.'],
+  'c07-l02': [
+    'Why use two rooks?',
+    'One cuts off the next row while the other checks.',
+    'Both must attack the king directly.',
+  ],
+  'c07-l03': [
+    'What is the knight doing?',
+    'Guarding the rook and an escape square.',
+    'Checking along the h-file.',
+  ],
+  'c07-l04': [
+    'What smothers the king?',
+    'Its own pieces occupy the exits.',
+    'The knight attacks every adjacent square.',
+  ],
+  'c07-l05': ['Which line delivered mate?', 'The h-file.', 'The long diagonal.'],
+  'c08-l01': [
+    'Why develop before a wing attack?',
+    'More pieces can join while the king is safe.',
+    'Pawns may only attack after castling.',
+  ],
+  'c08-l02': [
+    'Why move the bishop before e3?',
+    'It gets outside the pawn chain.',
+    'It prevents Black from castling.',
+  ],
+  'c08-l03': ['What did the c-pawn exchange create?', 'Pressure down the c-file.', 'An open h-file.'],
+  'c08-l04': ['Which piece may still need a route out?', 'The bishop on c8.', 'The knight on f6.'],
+  'c08-l05': [
+    'Why did the bishop leave c8 before e6?',
+    'The pawn would block its diagonal.',
+    'A bishop can only move before a pawn.',
+  ],
+  'c09-l01': [
+    'What makes d5 a useful outpost?',
+    'The adjacent enemy pawns have passed it.',
+    'Knights cannot be taken in the centre.',
+  ],
+  'c09-l02': [
+    'What is valuable about the seventh rank?',
+    'A rook can attack several pawns sideways.',
+    'Rooks promote on the next rank.',
+  ],
+  'c09-l03': [
+    'Why make an escape square early?',
+    'There may be no time once check arrives.',
+    'The enemy must stop attacking it.',
+  ],
+  'c09-l04': [
+    'Why did opening the file help White?',
+    'A rook was already lined up.',
+    'The file became safe from all attacks.',
+  ],
+  'c09-l05': [
+    'Why does promotion with check matter?',
+    'The opponent must answer before racing on.',
+    'The new queen cannot be taken.',
+  ],
+  'c10-l01': [
+    'What ended the pawn race?',
+    'The king caught the pawn.',
+    'The pawn ran out of moves on the seventh rank.',
+  ],
+  'c10-l02': [
+    'Why was the promotion safe?',
+    'Your king guards e8.',
+    'Pawns can never be taken on the last rank.',
+  ],
+  'c10-l03': [
+    'How can a side with no legal moves draw?',
+    'Its king must be out of check.',
+    'Its king must be in check.',
+  ],
+  'c10-l04': [
+    'Which job belongs to the king here?',
+    'Cover the escape squares beside the file.',
+    'Check the other king directly.',
+  ],
+  'c10-l05': [
+    'Why place the rook behind the passer?',
+    'It keeps supporting the pawn as it advances.',
+    'It can jump the pawn later.',
+  ],
+  'c10-l06': [
+    'What is the result against a bare king?',
+    'Draw with king and a lone knight.',
+    'A forced mate with king and a lone knight.',
+  ],
+  'c11-l01': [
+    'Why leave one escape?',
+    'Avoid stalemate before giving check.',
+    'Keep the enemy king free to castle.',
+  ],
+  'c11-l02': ['What prevented Qxb8?', 'The rook’s check on the h-file.', 'Queens cannot capture bishops.'],
+  'c11-l03': [
+    'What was the purpose of the queen sacrifice?',
+    'Draw the knight away from the d-file.',
+    'Prevent a pawn promotion.',
+  ],
+  'c11-l04': [
+    'Why did the bishop’s last move check?',
+    'It uncovered the h1 rook.',
+    'It attacked along a file.',
+  ],
+  'bw-two-checks': [
+    'How can you answer double check?',
+    'Move the king to safety.',
+    'Block one attacker and ignore the other.',
+  ],
+  'bw-safety-test': [
+    'What did the king have to leave?',
+    'The checking rook’s file.',
+    'Its own half of the board.',
+  ],
+  'bw-transit': ['Which crossing square ruled out short castling?', 'f1.', 'b1.'],
+  'bw-window': [
+    'What ended the capture window?',
+    'Choosing another move.',
+    'The enemy pawn reaching the last rank.',
+  ],
+  'bw-disambiguation': ['Which letter identified the source file?', 'The b in Nbd2.', 'The d in Nbd2.'],
+  'bw-dead-test': [
+    'What makes a position dead?',
+    'Mate is impossible in every legal continuation.',
+    'Neither side sees an immediate mate.',
+  ],
+  'bw-decline-legal': [
+    'Why decline the queen?',
+    'A knight is part of a mating threat.',
+    'A bishop cannot take the queen.',
+  ],
+  'bw-scholar-black': ['Which threat did the knight move miss?', 'Mate on f7.', 'Promotion on a8.'],
+  'bw-legal-black': [
+    'Which candidate needed checking first?',
+    'White’s forcing bishop check.',
+    'White’s next pawn move.',
+  ],
+  'bw-opening-test': [
+    'How did the new knight help?',
+    'It added another defender of e5.',
+    'It gave immediate check.',
+  ],
+  'bw-relative': [
+    'May the pinned knight move?',
+    'Yes, even if its queen is lost.',
+    'No, a queen is protected by rule.',
+  ],
+  'bw-deflect': ['Who was pulled away?', 'The defending king.', 'The attacking rook.'],
+  'bw-magnet': ['Why give up the first rook?', 'To attract the king onto g8.', 'To block your other rook.'],
+  'bw-interference': ['Who blocked the rook’s defence?', 'Its own king.', 'A white knight.'],
+  'bw-clear': ['Who needed the rook’s starting square?', 'The promoting pawn.', 'The enemy king.'],
+  'bw-zwischenzug': [
+    'What came before taking the queen?',
+    'A forcing bishop check.',
+    'A quiet waiting move.',
+  ],
+  'bw-overload-test': [
+    'Why is the queen overloaded?',
+    'It must guard a rook and the back rank.',
+    'It has no legal moves.',
+  ],
+  'bw-mate-test': [
+    'Why did the rooks share a file?',
+    'The second could replace the first.',
+    'It prevented the first from being taken.',
+  ],
+  'bw-qg': [
+    'What did e3 allow?',
+    'The bishop could recover the pawn.',
+    'White could castle queenside immediately.',
+  ],
+  'bw-deviation': [
+    'What changed the opening plan?',
+    'Black attacked e4.',
+    'Black defended e5 with a knight.',
+  ],
+  'bw-plans-test': ['Which pawn did Black undermine?', 'The d4 pawn.', 'The b2 pawn.'],
+  'bw-sleeping': [
+    'Which plan brought more pieces into play?',
+    'Developing the queenside.',
+    'Moving a kingside pawn twice.',
+  ],
+  'bw-bishop-pair': [
+    'What helped the bishops work together?',
+    'Opening the centre.',
+    'Blocking every diagonal.',
+  ],
+  'bw-plan-test': [
+    'What mattered more than a pawn?',
+    'Avoiding a back-rank mate.',
+    'Preserving a castling right.',
+  ],
+  'bw-queen-box': [
+    'What allowed the queen to approach?',
+    'Protection by her own king.',
+    'A queen can never be captured by a king.',
+  ],
+  'bw-keys': ['Which piece went ahead first?', 'The king.', 'The pawn.'],
+  'bw-distant': [
+    'Why is the outside pawn dangerous?',
+    'The enemy king is far away.',
+    'It can capture straight ahead.',
+  ],
+  'bw-lucena': ['Who protects the bridge on b4?', 'The king on b5.', 'The pawn on b7.'],
+  'bw-philidor': [
+    'When should you switch to rear checks?',
+    'Once the pawn reaches your third rank.',
+    'As soon as you see a pawn.',
+  ],
+  'bw-race-test': [
+    'What saved a turn in the race?',
+    'The initial double step.',
+    'Promotion before the last rank.',
+  ],
+  'bw-opera': [
+    'What repeatedly gave Morphy time?',
+    'Development with immediate threats.',
+    'Collecting every loose pawn.',
+  ],
+  'bw-simple': [
+    'Why take the checking rook?',
+    'It ends the check and removes the attacker.',
+    'A king may never leave its original file.',
+  ],
+  'bw-calc-test': ['Who gave the third check?', 'The queen behind the rooks.', 'The first rook.'],
+  'bw-time': [
+    'Where is extra thinking time useful?',
+    'Before a difficult, irreversible choice.',
+    'Only after your clock expires.',
+  ],
+  'bw-rally': ['What made the material count irrelevant?', 'An immediate mate.', 'The right to castle.'],
+  'bw-loss': [
+    'What should you save for review?',
+    'The choice before the mistake.',
+    'Only the final checkmate.',
+  ],
+  'bw-repertoire': [
+    'What helps when the opponent deviates?',
+    'Knowing the purpose of your usual move.',
+    'Ignoring the change and playing from memory.',
+  ],
+  'bw-club-test': [
+    'What must you calculate before a sacrifice?',
+    'What happens if the opponent declines.',
+    'Only what happens if they accept.',
+  ],
+}
