@@ -254,11 +254,13 @@ export default function Language({
   move,
   onPart,
 }: { lessonId: string; fen: string; move: string } & SelectPart) {
-  if (!move) return null
-  try {
-    const value = decodeMove(fen, move)
-    return <Explainer key={fen + move} value={value} lessonId={lessonId} onPart={onPart} />
-  } catch {
-    return null
-  }
+  const value = React.useMemo(() => {
+    if (!move) return null
+    try {
+      return decodeMove(fen, move)
+    } catch {
+      return null
+    }
+  }, [fen, move])
+  return value ? <Explainer key={fen + move} value={value} lessonId={lessonId} onPart={onPart} /> : null
 }

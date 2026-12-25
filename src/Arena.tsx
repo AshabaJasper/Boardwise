@@ -22,13 +22,14 @@ import { type Square } from 'chess.js'
 import { pieceNames, replay } from './academy'
 import { locked, useDesk } from './desk'
 import { Owl, TutorAudio, Verdict, useDigits } from './Feedback'
-import { practiceTrail, lastFact } from './PracticeGuide'
+import { practiceTrail } from './PracticeGuide'
 import { cue } from './sound'
 import { Stage } from './Stage'
 import {
   assess,
   deck,
   exits,
+  exitDiagram,
   fresh,
   kinds,
   location,
@@ -52,7 +53,7 @@ const packs = {
     icon: ShieldCheck,
     piece: 'wk',
     label: 'Start here',
-    description: 'Read their last move. Stop the threat before it grows.',
+    description: 'Read their move and stop the threat.',
   },
   forced: {
     title: 'Only one way out',
@@ -66,28 +67,28 @@ const packs = {
     icon: Flag,
     piece: 'wn',
     label: 'Defence',
-    description: 'Several moves stop the check. Some lose the very next turn.',
+    description: 'Escape check without walking into mate.',
   },
   capture: {
     title: 'Free captures',
     icon: Crosshair,
     piece: 'bb',
     label: 'Vision',
-    description: 'Find a piece you can take without an immediate recapture or mate.',
+    description: 'Take a piece safely.',
   },
   net: {
     title: 'Close every exit',
     icon: Crown,
     piece: 'wr',
     label: 'Checkmate',
-    description: 'Mate in one. Tap around the king to see why it worked.',
+    description: 'Checkmate in one.',
   },
   combo: {
     title: 'Two moves ahead',
     icon: Swords,
     piece: 'bq',
     label: 'Calculation',
-    description: 'Force mate, predict their reply and finish the job.',
+    description: 'Predict their reply and finish with mate.',
   },
   personal: {
     title: 'From my games',
@@ -303,14 +304,58 @@ function counterResult(board: ReturnType<typeof location>, wrong: string, counte
   return move
 }
 
+function KingExits({
+  board,
+  flip,
+  selected,
+  reason,
+  tap,
+}: {
+  board: ReturnType<typeof location>
+  flip: boolean
+  selected?: Square
+  reason?: string
+  tap: (square: Square) => void
+}) {
+  const king = board.findPiece({ type: 'k', color: board.turn() })[0]
+  const { squares, columns } = exitDiagram(king, flip)
+  return (
+    <div className="ar-exits">
+      <div
+        className="ar-map"
+        role="group"
+        aria-label="Squares around the king"
+        style={{ gridTemplateColumns: 'repeat(' + columns + ',1fr)' }}
+      >
+        {squares.map((s) => {
+          const tone = board.squareColor(s)
+          return s === king ? (
+            <span key={s} data-tone={tone}>
+              <img src={'./' + board.turn() + 'k.svg'} alt={side(board.turn()) + ' king on ' + king} />
+            </span>
+          ) : (
+            <button key={s} data-tone={tone} aria-pressed={s === selected} onClick={() => tap(s)}>
+              {s}
+            </button>
+          )
+        })}
+      </div>
+      <div>
+        <strong>Why can’t the king escape?</strong>
+        <p aria-live="polite">{reason || 'Tap a square to see what stops the king.'}</p>
+      </div>
+    </div>
+  )
+}
+
 function Round({ run, card, save, hover, over, number, total, menu, again, next }: RoundProps) {
   const { p, play, review } = useDesk()
   const { kind, scene } = card
   const { moves, wrong, hint = 0, picked, counter, show, done } = run
   const pack = packs[kind]
   const initial = useMemo(() => location(card), [card])
-  const board = useMemo(() => location(card, moves), [card, moves])
-  const q = useMemo(() => (done ? undefined : question(card, moves)), [card, moves, done])
+  const board = useMemo(() => (moves.length ? location(card, moves) : initial), [card, moves, initial])
+  const q = useMemo(() => (done ? undefined : question(card, moves, board)), [card, moves, done, board])
   const scanning = !!q && picked !== q.answer
   const waiting = !!wrong && !!show && !!counter
   // Show the learner's attempt first so the opponent's reply has a visible cause.
@@ -320,12 +365,15 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
     const id = window.setTimeout(() => preview(false), 700)
     return () => window.clearTimeout(id)
   }, [previewing])
-  const displayed = [...card.setup, ...moves, ...(waiting ? [wrong!, ...(previewing ? [] : [counter!])] : [])]
+  const displayed = useMemo(
+    () => [...card.setup, ...moves, ...(waiting ? [wrong!, ...(previewing ? [] : [counter!])] : [])],
+    [card, moves, waiting, wrong, previewing, counter],
+  )
   const mate = !!done && board.isCheckmate()
   const doors = useMemo(() => (mate ? exits(board) : []), [mate, board])
   const checking = doors.find((d) => d.square === run.inspect)
   const suggestions = useMemo(
-    () => (done || !hint || scanning ? '' : solution(card, moves)),
+    () => (done || hint < 2 || scanning ? '' : solution(card, moves)),
     [card, moves, done, hint, scanning],
   )
   const { goal, hint: clue } = task(card, moves)
@@ -468,15 +516,12 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
       ? 'Your attempt'
       : 'Their reply'
     : done
-      ? 'Challenge complete'
+      ? mate
+        ? 'Checkmate!'
+        : 'You found it!'
       : scanning && kind === 'capture'
         ? 'Spot the target'
         : firstLabel
-  const summary = waiting
-    ? previewing
-      ? 'Watch what changes.'
-      : side(board.turn() === 'w' ? 'b' : 'w') + ' replied on ' + counter.slice(2, 4) + '.'
-    : undefined
   const feedback = waiting && !previewing ? counterResult(board, wrong, counter) : run.note
   return (
     <Stage
@@ -530,38 +575,19 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
           </div>
           <TutorAudio compact />
         </div>
-        <div className="ar-steps" aria-label="Challenge progress">
-          {steps.map((step, n) => (
-            <span key={step} className={n < phase ? 'passed' : n === phase ? 'current' : ''}>
-              {n < phase && <CircleCheck />}
-              {step}
-            </span>
-          ))}
-        </div>
+        {steps.length > 1 && (
+          <div className="ar-steps" aria-label="Challenge progress">
+            {steps.map((step, n) => (
+              <span key={step} className={n < phase ? 'passed' : n === phase ? 'current' : ''}>
+                {n < phase && <CircleCheck />}
+                {step}
+              </span>
+            ))}
+          </div>
+        )}
         {done ? (
           <div className="ar-finish">
-            <Verdict title={mate ? 'Checkmate!' : 'You found it!'} right>
-              {feedback}
-            </Verdict>
-            {mate && (
-              <div className="ar-exits">
-                <strong>Why can’t the king escape?</strong>
-                <p aria-live="polite">
-                  {checking?.reason || 'Tap a square next to the king to see what stops it.'}
-                </p>
-                <div className="row">
-                  {doors.map((d) => (
-                    <button
-                      key={d.square}
-                      aria-pressed={d.square === run.inspect}
-                      onClick={() => tap(d.square)}
-                    >
-                      {d.square}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            {!mate && feedback && <p role="status">{feedback}</p>}
             <div className="ar-advance">
               <button className="primary" onClick={next}>
                 {total === 1 ? 'Play again' : 'Next challenge'}
@@ -574,6 +600,15 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
                 </button>
               )}
             </div>
+            {mate && (
+              <KingExits
+                board={board}
+                flip={initial.turn() === 'b'}
+                selected={run.inspect}
+                reason={checking?.reason}
+                tap={tap}
+              />
+            )}
             <div className="row">
               <button className="link" onClick={() => review(card.fen, displayed, displayed.length)}>
                 <MoveUpRight />
@@ -590,10 +625,6 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
           <>
             {scanning && q ? (
               <div className="challenge ar-pick">
-                {card.setup.length > 0 && !picked && (
-                  <small>Tap a number. Use Watch to replay their move.</small>
-                )}
-                {q.reply && <small>{lastFact(board)}</small>}
                 <h3>{q.question}</h3>
                 <div className="options">
                   {q.options.map((s, n) => (
@@ -618,7 +649,7 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
               </div>
             ) : waiting ? (
               <div className="ar-counter">
-                <Verdict title={summary!} right={false}>
+                <Verdict title={previewing ? 'Watch what changes.' : 'Try another move.'} right={false}>
                   {feedback}
                 </Verdict>
                 <button className="primary" onClick={retry}>
@@ -629,11 +660,11 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
             ) : (
               <>
                 {!wrong && picked && feedback && (
-                  <Verdict title="That’s right!" right>
+                  <p className="ar-confirm" role="status">
+                    <CircleCheck aria-hidden />
                     {feedback}
-                  </Verdict>
+                  </p>
                 )}
-                {moves.length === 2 && !wrong && <p>{lastFact(board)}</p>}
                 <h3 className="ar-goal">{goal}</h3>
                 {wrong && (
                   <Verdict title="Look again" right={false}>

@@ -26,10 +26,13 @@ const icons: Record<PuzzleSet, LucideIcon> = {
   endgame: Milestone,
   deep: Telescope,
 }
-const counts = Object.fromEntries(
-  setNames.map((key) => [key, puzzles.filter(puzzleSets[key].matches).length]),
-)
-const number = (n: number) => n.toLocaleString('en-US')
+const number = new Intl.NumberFormat('en-US').format
+let sizes: Record<string, number> | undefined
+function totals() {
+  return (sizes ??= Object.fromEntries(
+    setNames.map((key) => [key, puzzles.filter(puzzleSets[key].matches).length]),
+  ))
+}
 export function currentSet(f: Filter) {
   const selected =
     f.theme || f.side || f.size || f.min || (f.max && f.max < 4000) || (f.queue && f.queue !== 'Adaptive')
@@ -37,6 +40,7 @@ export function currentSet(f: Filter) {
 }
 export function PuzzleShelf({ filter, choose }: { filter: Filter; choose: (pack: PuzzleSet) => void }) {
   const active = currentSet(filter)
+  const counts = totals()
   return (
     <section className="puzzle-shelf" aria-label="Puzzle sets">
       <header>
@@ -60,10 +64,7 @@ export function PuzzleShelf({ filter, choose }: { filter: Filter; choose: (pack:
               <span className="puzzle-art">
                 <Icon aria-hidden />
               </span>
-              <span>
-                {data.name}
-                <small>{number(counts[key])}</small>
-              </span>
+              <span>{data.name}</span>
               {active === key && <Check className="puzzle-chosen" aria-hidden />}
             </button>
           )
@@ -93,13 +94,22 @@ export function PuzzleMeter({
       <div>
         <strong>
           <i data-colour={side} />
-          You play {side}
+          Play as {side}
         </strong>
         <small>{rating ? 'Difficulty ' + rating : 'Personal retry · local analysis'}</small>
       </div>
       {total > 1 && (
-        <div className="puzzle-track">
-          <span>{done ? 'Solved' : moves % 2 ? 'Their reply' : 'Your move ' + (n + 1) + ' of ' + total}</span>
+        <div
+          className="puzzle-track"
+          role="progressbar"
+          aria-label="Puzzle progress"
+          aria-valuenow={done ? total : n}
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuetext={
+            done ? 'Solved' : moves % 2 ? 'Their reply' : 'Your move ' + (n + 1) + ' of ' + total
+          }
+        >
           {Array.from({ length: total }, (_, j) => (
             <i key={j} className={j < n || done ? 'filled' : j === n && !done ? 'current' : ''} />
           ))}

@@ -276,22 +276,6 @@
 .owl-deeper {
   justify-self: center;
 }
-.owl-lesson + .moves {
-  display: flex;
-  align-items: baseline;
-  gap: 0.72em;
-  flex-wrap: wrap;
-  margin-top: 0.8rem;
-  padding-top: 0.8rem;
-}
-.owl-lesson + .moves .row button {
-  font-size: 0.84em;
-  padding: 0.35em 0.62em;
-}
-.owl-lesson + .moves .moveline {
-  margin-top: 0.55em;
-  gap: 0.22em;
-}
 .lesson-film {
   display: grid;
   gap: clamp(14px, 3vh, 34px);

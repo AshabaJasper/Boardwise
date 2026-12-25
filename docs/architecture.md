@@ -17,10 +17,14 @@ flowchart LR
   Bridge <-->|User selects a file| Export["Backup, PGN or FEN"]
 ```
 
-- [Build](../tools/phone.mjs) hashes all public assets to name the cache. [The service worker](../mobile/offline.js) fetches that list during installation and handles only those files and the entry URL. A new worker waits for open sessions to close before clearing its own old caches. Profiles stay outside the cache.
+- [Build](../tools/phone.mjs) hashes all public assets to name the cache. [The service worker](../mobile/offline.js) downloads a bundle of small assets and seven larger files. It checks the larger files against build-time hashes, retries failed downloads and reuses files that survived a failed install. Only those assets and the entry URL are served from its cache. A new worker waits for open sessions to close before clearing its own old caches. Profiles stay outside the cache.
 - [Storage](../src/mobileStore.ts) serializes saves, detects stale writes from another tab and keeps the previous profile for recovery. Reset clears both slots. JSON backups share the desktop format and checksum.
 - [The worker bridge](../src/mobileEngine.ts) validates positions and replies, cancels stale searches and frees idle workers. The single-threaded engine runs locally with a 1,200 ms cap.
 - [Phone verification](phone.md#run-the-phone-build-locally) uses Playwright device profiles. The [deployment workflow](../.github/workflows/phone.yml) publishes only the checked output directory from main.
+
+## Board display
+
+[BoardLine](../src/boardLine.ts) reuses a game’s unchanged prefix when a move is added, undone or replaced. The display can start from the last matching position. The game rules still use the full history to evaluate repetition. [History](../src/MoveHistory.tsx) mounts its move list and notation explainer on demand. Review starts with the list open.
 
 ## Runtime boundaries
 

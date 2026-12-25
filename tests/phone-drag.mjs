@@ -56,6 +56,7 @@ try {
   await tap('Start game')
   await page.locator('.match-clocks').waitFor()
   await drag('e2', 'e4')
+  await tap('History')
   await page.waitForFunction(() => document.querySelectorAll('.moveline button').length === 2)
   const data = await page.evaluate(() => window.bw.load())
   assert.equal(data.game.moves[0], 'e2e4')

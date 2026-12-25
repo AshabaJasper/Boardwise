@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { LineProgress } from './LineProgress'
+import { useEffect, useMemo, useState } from 'react'
 import Plans from './Plans'
-import { CircleHelp, Undo2 } from 'lucide-react'
+import { ArrowRight, CircleHelp, Undo2 } from 'lucide-react'
 import { CalculationGuide } from './CalculationGuide'
 import { nextDrill } from './calculationExamples'
 import { explain } from '../tutor.js'
@@ -9,7 +10,7 @@ import { Stage } from './Stage'
 import { PracticeGuide, delayedReply, practiceTrail, lastFact } from './PracticeGuide'
 import { cue } from './sound'
 import { Hints } from './Training'
-import { puzzles, importedIds, independentCount, replay, aid, sideName } from './academy'
+import { puzzles, puzzleById, importedIds, independentCount, replay, aid, sideName } from './academy'
 
 const choices = [1, 2, 3, 5, 7, 10]
 const kinds = { guided: 'Guided', fading: 'Fading hints', frozen: 'Frozen board' }
@@ -60,9 +61,10 @@ function Compare({
   const pv = result.pv.slice(0, 5)
   return (
     <div className="stack note">
-      <small>
-        Stockfish after your {first < 0 ? 'line' : 'alternative'} · {score(result)}
-      </small>
+      <details>
+        <summary>Engine details</summary>
+        <small>Stockfish · {score(result)}</small>
+      </details>
       <strong>Best reply found · {replay(current.fen(), pv).history().join(' ')}</strong>
       <span>{explain(current.fen(), result.best)}</span>
       <button onClick={() => onBranch([...prefix, ...pv])}>Play through the reply</button>
@@ -85,14 +87,22 @@ function Drills() {
   }
   const mode: Mode = t.mode || 'guided',
     frozen = mode === 'frozen'
-  const length = t.length || Math.ceil((puzzles.find((d) => d.id === t.id)?.moves.length || 3) / 2)
-  const options = puzzles.filter((x) => x.moves.length === 2 * length - 1)
-  const x =
-    options.find((x) => x.id === t.id) ||
-    options.reduce((a, b) => ((a.rating ?? Infinity) <= (b.rating ?? Infinity) ? a : b))
-  const moves: string[] = t.moves || [],
-    i = moves.length,
-    current = replay(x.fen, moves)
+  const active = puzzleById(t.id)
+  const length = t.length || Math.ceil((active?.moves.length || 3) / 2)
+  const options = useMemo(
+    () => puzzles.filter((x) => x.moves.length === 2 * length - 1),
+    [length, puzzles.length],
+  )
+  const x = useMemo(
+    () =>
+      active?.moves.length === 2 * length - 1
+        ? active
+        : options.reduce((a, b) => ((a.rating ?? Infinity) <= (b.rating ?? Infinity) ? a : b)),
+    [active, length, options],
+  )
+  const moves: string[] = t.moves || []
+  const i = moves.length
+  const current = useMemo(() => replay(x.fen, moves), [x, t.moves])
   const done = !!t.submitted,
     target = x.moves,
     end =
@@ -153,8 +163,8 @@ function Drills() {
           'Imagine their best check. Which of your forcing moves limits their choices?',
         )
       : null
-  const predict = replay(x.fen, moves).history(),
-    lesson = replay(x.fen, target).history()
+  const predict = useMemo(() => current.history(), [current])
+  const lesson = useMemo(() => (done ? replay(x.fen, target).history() : []), [x, done])
   const shown = done ? replay(x.fen, boardLine.slice(0, t.cursor)) : current
   const position = shown.fen()
   const trail = done
@@ -206,7 +216,7 @@ function Drills() {
   return (
     <Stage
       title="Calculation lab"
-      subtitle={kinds[mode] + ' · ' + length + (length === 1 ? ' decision' : ' decisions')}
+      subtitle="Think one reply ahead"
       fen={x.fen}
       key={x.id + mode}
       moves={boardLine}
@@ -229,25 +239,7 @@ function Drills() {
       }
     >
       <div className="stack bw-practice">
-        <div className="calc-what">
-          <strong>Think one reply ahead</strong>
-          <button onClick={() => showExample(true)}>
-            <CircleHelp size={16} />
-            How to calculate
-          </button>
-        </div>
         {controls}
-        {!done && (
-          <small className="calc-mode">
-            {frozen
-              ? 'Enter both sides from memory. The board stays still until you submit.'
-              : mode === 'fading'
-                ? 'Hints for your first move only. Replies play automatically.'
-                : length === 1
-                  ? 'Play one move. Then decide who stands better.'
-                  : 'Picture their reply before you reveal it. Then make your next move.'}
-          </small>
-        )}
         {length === 10 && (
           <label>
             Ten-decision drill
@@ -262,30 +254,12 @@ function Drills() {
         )}
         {!done ? (
           <>
-            <div className="calc-progress">
-              <strong>
-                {compare
-                  ? 'Assess the position'
-                  : auto
-                    ? 'Their reply'
-                    : frozen && i % 2
-                      ? 'Their reply'
-                      : 'Your move'}
-              </strong>
-              <small>
-                {Math.ceil(i / 2)} of {length} {length === 1 ? 'decision' : 'decisions'}
-              </small>
-              <div aria-hidden="true">
-                {target.map((_, j) => (
-                  <i key={j} className={j < i ? 'played' : j === i ? 'now' : ''} />
-                ))}
-              </div>
-            </div>
+            <LineProgress value={i} length={target.length} label="Prediction progress" />
             {compare ? (
               <>
                 <PracticeGuide
                   title={!frozen && first >= 0 ? 'A different candidate' : 'Evaluate the result'}
-                  text="Who has the advantage? Choose Level for an even position. Your guess won’t change your score."
+                  text="Who stands better? Pick Level if it’s even."
                 />
                 <div className="row">
                   {['White', 'Level', 'Black', 'Unsure'].map((s) => (
@@ -328,10 +302,8 @@ function Drills() {
                     title={'Imagine ' + sideName(current.fen()) + '’s move'}
                     text={
                       i
-                        ? 'Keep the pieces in your head. Enter the next move for ' +
-                          sideName(current.fen()) +
-                          '.'
-                        : 'The board stays still. Record both colours by selecting two squares or typing a move.'
+                        ? 'Picture the board before moving.'
+                        : 'The board stays still. Enter both sides from memory.'
                     }
                   />
                 ) : (
@@ -340,7 +312,7 @@ function Drills() {
                     text={
                       i
                         ? lastFact(current) + ' Which of your moves leaves fewer replies?'
-                        : 'Look for a check, a capture or a threat. Try your idea on the board.'
+                        : 'Try a check, a capture or a threat.'
                     }
                   />
                 )}
@@ -357,11 +329,19 @@ function Drills() {
             )}
             {i > 0 && (
               <>
-                <ol className="prediction-line" aria-label="Recorded half-moves">
-                  {moves.map((m, j) => (
-                    <li key={j}>{m}</li>
-                  ))}
-                </ol>
+                {frozen && (
+                  <details>
+                    <summary>My line</summary>
+                    <ol className="prediction-line" aria-label="Recorded moves">
+                      {moves.map((m, j) => (
+                        <li key={j}>
+                          {m.slice(0, 2)} <ArrowRight size={14} /> {m.slice(2, 4)}
+                          {m[4] ? '=' + m[4].toUpperCase() : ''}
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                )}
                 <button
                   onClick={() =>
                     save({
@@ -377,32 +357,36 @@ function Drills() {
                 </button>
               </>
             )}
-            <details>
-              <summary>How does this drill work?</summary>
+            <div className="drill-help">
+              <button onClick={() => showExample(true)}>
+                <CircleHelp size={16} /> How to calculate
+              </button>
               <small>
-                Only your moves count. This drill has {length} of yours and {length - 1}{' '}
-                {length === 2 ? 'reply' : 'replies'}. See how many of your moves match the example in a row
-                without help. Other moves can work too. For a position with several good plans, try Quiet
-                plans.
+                {mode === 'guided'
+                  ? 'Reveal each reply'
+                  : frozen
+                    ? 'Both sides from memory'
+                    : 'Automatic replies'}
               </small>
-            </details>
+            </div>
           </>
         ) : (
           <>
+            <button className="link" onClick={() => showExample(true)}>
+              <CircleHelp size={16} /> How to calculate
+            </button>
             <PracticeGuide
               title={correct + ' of ' + length + ' unaided'}
               mood={first < 0 ? 'right' : 'ready'}
               text={
                 first < 0
-                  ? 'You followed the training line. Select either column to replay each move.'
+                  ? 'Tap either column to replay a move.'
                   : 'First difference at half-move ' +
                     (first + 1) +
                     '. Compare your move with the example. Both may work.'
               }
             />
-            <small>
-              Consecutive decisions matching the line · Your assessment was {t.evaluation.toLowerCase()}.
-            </small>
+            <small>Your assessment · {t.evaluation}</small>
             {!!t.cursor && <small>{lastFact(shown)}</small>}
             <div className="bw-compare">
               <strong>Yours</strong>

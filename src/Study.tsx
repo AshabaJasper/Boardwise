@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { type Square } from 'chess.js'
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import study from '../content/kh7.json'
+import { LineProgress } from './LineProgress'
 import { Stage } from './Stage'
 import { PracticeGuide, delayedReply, practiceTrail, lastFact } from './PracticeGuide'
 import { cue } from './sound'
@@ -133,7 +134,7 @@ export default function Study() {
     '2:4': 'The queen on h4 is the only shield between the rook and the king.',
   }
   const tip = !cursor
-    ? 'White’s queen on e8 attacks the black king. Black must stop the check. We’re treating the hidden piece on h1 as a black rook.'
+    ? 'The queen on e8 gives check. Can Black block it?'
     : free
       ? lastFact(current)
       : safeNotes[branch + ':' + cursor] || b.notes[cursor - 1]
@@ -183,7 +184,7 @@ export default function Study() {
       key={mode + branch}
       title="The king’s escape to h7"
       actions={<button onClick={() => go('puzzles', { arenaOpen: true })}>Challenge room</button>}
-      subtitle="Personal study · After Qe8+"
+      subtitle="After Qe8+"
       fen={fen}
       moves={moves}
       cursor={cursor}
@@ -210,11 +211,11 @@ export default function Study() {
     >
       <div className="stack bw-practice">
         <label>
-          Study line
+          Line
           <select value={branch} onChange={(e) => start(+e.target.value)}>
-            <option value="2">The immediate trap · 3</option>
-            <option value="1">The faster mating line · 7</option>
-            <option value="0">The longer king chase · 8</option>
+            <option value="2">The immediate trap</option>
+            <option value="1">The faster mating line</option>
+            <option value="0">The longer king chase</option>
           </select>
         </label>
         <label>
@@ -227,20 +228,12 @@ export default function Study() {
             ))}
           </select>
         </label>
-        <small>
-          {free
-            ? 'Exploration'
-            : 'Black’s moves · ' + Math.ceil(cursor / 2) + ' of ' + Math.ceil(b.moves.length / 2)}{' '}
-          · {mate ? 'Checkmate' : sideName(pos) + ' to move'}
-        </small>
+        {!free && <LineProgress value={cursor} length={b.moves.length} label="Study progress" />}
         <PracticeGuide
           mood={t.feedback && !t.square ? 'again' : mate ? 'right' : 'ready'}
           title={heading}
           text={t.feedback || h?.words || tip}
         />
-        {cursor === 1 && branch === 2 && mode === 'watch' && (
-          <small>Compare this with the two longer lines. What changes if the king steps away?</small>
-        )}
         {!live ? (
           <button
             className="primary"
@@ -249,12 +242,9 @@ export default function Study() {
             Return to line
           </button>
         ) : annotated ? (
-          <>
-            <p>Choose a square next to the white king to see what prevents the escape.</p>
-          </>
+          <small>Tap a square beside the king to see who guards it.</small>
         ) : mate ? null : auto ? (
           <>
-            {critical && <small>Predict the next move before revealing it.</small>}
             <div className="row">
               <button className="primary" onClick={() => step(next)}>
                 Show move
@@ -291,10 +281,13 @@ export default function Study() {
           <button onClick={() => review(fen, moves, cursor)}>Branch here</button>
           {!current.isGameOver() && <button onClick={() => play(pos)}>Play it out</button>}
         </div>
-        <small>
-          Each sample ends in a verified mate. The count measures Black’s turns in that line. Other replies
-          and faster wins may exist.
-        </small>
+        <details>
+          <summary>About this position</summary>
+          <small>
+            The piece on h1 is a black rook. Each line shows one route to checkmate. Other replies may work
+            too.
+          </small>
+        </details>
       </div>
     </Stage>
   )

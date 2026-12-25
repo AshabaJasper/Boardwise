@@ -10,6 +10,7 @@ import { PuzzleMeter, PuzzleShelf } from './PuzzleShelf'
 import { pickPuzzle, puzzleSets, rememberPuzzles, signature } from './puzzleMix'
 import {
   puzzles,
+  puzzleById,
   importedIds,
   record,
   canEarn,
@@ -27,7 +28,7 @@ import {
 export { default as Lab } from './Lab'
 export { default as Study } from './Study'
 
-const themes = [...new Set(puzzles.flatMap((x) => x.themes))].sort()
+const noMoves: string[] = []
 const concepts: Record<string, string> = {
   underPromotion:
     'A knight can give a check that a new queen cannot. A smaller piece can also prevent stalemate.',
@@ -74,6 +75,7 @@ function PuzzleFilters({
 }) {
   const [f, update] = useState<Filter>(filter)
   const { p } = useDesk()
+  const themes = useMemo(() => [...new Set(puzzles.flatMap((x) => x.themes))].sort(), [])
   const matches = matchingPuzzles(f, p.attempts, p.retries).length
   const Field = ({ name, title, list }: { name: keyof Filter; title: string; list: string[][] }) => (
     <label>
@@ -187,17 +189,16 @@ export function Puzzles() {
   const [filters, show] = useState(false)
   const t = p.train.puzzles || {}
   const f: Filter = { theme: t.theme, ...t.filter }
-  const pool = useMemo(
-    () => (t.id ? [] : candidates(f, p.attempts, p.retries)),
+  const item = useMemo(
+    () => (t.id ? puzzleById(t.id, p.retries) : candidates(f, p.attempts, p.retries)[0]),
     [t.filter, t.theme, p.attempts, p.retries, t.id],
   )
-  const item: Puzzle = t.id ? [...p.retries, ...puzzles].find((x) => x.id === t.id) : pool[0]
   const x = item || puzzles[0],
     tags = x.themes || ['personal']
-  const moves: string[] = item ? t.moves || [] : [],
+  const moves: string[] = item ? t.moves || noMoves : noMoves,
     i = moves.length,
     cursor = item ? (t.cursor ?? i) : 0
-  const current = replay(x.fen, moves),
+  const current = useMemo(() => replay(x.fen, moves), [x.fen, moves]),
     pos = current.fen()
   const complete = i >= x.moves.length || current.isCheckmate(),
     auto = !!(i % 2) && !complete
@@ -258,7 +259,7 @@ export function Puzzles() {
     const b = replay(pos, [u]),
       mate = b.isCheckmate()
     if (u !== x.moves[i] && !mate) {
-      miss(u, 'Legal, outside this line. ' + lastFact(b) + ' Compare another move.')
+      miss(u, 'Legal, outside this line. ' + lastFact(b))
       return
     }
     const end = i + 1 === x.moves.length || mate
@@ -292,14 +293,10 @@ export function Puzzles() {
     if (!item || !auto || filters || cursor !== i || t.paused) return
     return delayedReply(() => advance(x.moves[i]), 1950)
   }, [item?.id, auto, filters, cursor, i, t])
-  const h = complete
-    ? null
-    : aid(
-        pos,
-        x.moves[i],
-        t.hint || 0,
-        'First check your king. Then list checks, captures and threats for both colours.',
-      )
+  const h =
+    complete || !t.hint
+      ? null
+      : aid(pos, x.moves[i], t.hint || 0, 'Is your king safe? Look for checks, captures and threats.')
   const skill = signature(x)
   const theme = concepts[skill] ? skill : Object.keys(concepts).find((k) => tags.includes(k))
   const pack = f.pack && puzzleSets[f.pack]
@@ -402,10 +399,7 @@ export function Puzzles() {
             />
             {complete ? (
               <>
-                <h2>
-                  {current.isCheckmate() ? (t.alternative ? 'Another mate!' : 'Checkmate') : 'Line complete'}
-                </h2>
-
+                {current.isCheckmate() && <h2>{t.alternative ? 'Another mate!' : 'Checkmate'}</h2>}
                 <PracticeGuide
                   mood="right"
                   title={t.outcome === 'independent' ? 'Independent solve' : 'Practice recorded'}
@@ -419,14 +413,14 @@ export function Puzzles() {
                           : 'This is one line from your game. Other moves may work too.'
                   }
                 />
-                <small>{tags.map(readable).join(' · ')}</small>
-                <details>
-                  <summary>Why this move worked</summary>
-                  <p>{t.why}</p>
-                </details>
                 <button className="primary" onClick={() => fresh()}>
                   Next puzzle <ArrowRight size={15} />
                 </button>
+                <details>
+                  <summary>Why this move worked</summary>
+                  <p>{t.why}</p>
+                  <small>{tags.map(readable).join(' · ')}</small>
+                </details>
                 {theme &&
                   x.rating &&
                   f.theme !== theme &&
@@ -444,17 +438,11 @@ export function Puzzles() {
               </>
             ) : auto ? (
               <>
-                <PracticeGuide
-                  title="Predict the reply"
-                  mood="right"
-                  text={lastFact(current) + ' How might your opponent respond?'}
-                />
-                {t.paused ? (
+                <PracticeGuide title="Predict the reply" mood="right" text={lastFact(current)} />
+                {t.paused && (
                   <button className="primary" onClick={() => advance(x.moves[i])}>
                     Show reply
                   </button>
-                ) : (
-                  <small>Your opponent will move automatically.</small>
                 )}
               </>
             ) : (
@@ -468,10 +456,10 @@ export function Puzzles() {
                     title={i ? 'Continue your idea' : 'Find a strong move'}
                     text={
                       i
-                        ? lastFact(current) + ' What can you do now?'
+                        ? lastFact(current)
                         : current.isCheck()
-                          ? 'Your king is in check. Which replies would keep it safe?'
-                          : pack?.prompt || 'What’s under attack? Try a check, a capture or a threat.'
+                          ? 'You’re in check. How can you escape?'
+                          : pack?.prompt || puzzleSets.mixed.prompt
                     }
                   />
                 )}

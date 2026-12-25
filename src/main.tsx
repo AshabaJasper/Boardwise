@@ -17,7 +17,7 @@ import {
   Settings,
 } from 'lucide-react'
 import { Desk, hydrate, locked, type Info, type Position } from './desk'
-import { lessons, chapters, puzzles, candidates, record } from './academy'
+import { lessons, chapters, puzzleById, candidates, record } from './academy'
 import Training from './Training'
 import { demos } from './calculationExamples'
 import { Onboarding } from './Onboarding'
@@ -131,7 +131,7 @@ function App({ data, info }: { data: any; info: Info }) {
     const item =
       key === 'puzzles'
         ? t.id
-          ? [...p.retries, ...puzzles].find((x) => x.id === t.id)
+          ? puzzleById(t.id, p.retries)
           : candidates({ theme: t.theme, ...t.filter }, p.attempts, p.retries)[0]
         : null
     const active =

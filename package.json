@@ -1,7 +1,7 @@
 {
   "name": "boardwise",
   "productName": "Boardwise",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Offline chess training, local games and review for Windows, macOS and Linux",
   "author": "Boardwise contributors",
   "private": true,

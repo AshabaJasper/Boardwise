@@ -8,7 +8,7 @@
 
 Learn on the board, practise tactics and play six computer levels. Available offline on Android, iPhone, Windows, macOS and Linux.
 
-[**Play on your phone**](https://ashabajasper.github.io/Boardwise/) · [**Download for desktop**](https://github.com/AshabaJasper/Boardwise/releases/latest) · [**Watch a lesson with sound**](https://github.com/AshabaJasper/Boardwise/releases/download/v1.6.0/Boardwise-practice.webm) · [**Screenshot tour**](docs/tour.md)
+[**Play now**](https://ashabajasper.github.io/Boardwise/) · [**Download for desktop**](https://github.com/AshabaJasper/Boardwise/releases/latest) · [**Take the tour**](docs/tour.md)
 
 [![Phone checks](https://github.com/AshabaJasper/Boardwise/actions/workflows/phone.yml/badge.svg)](https://github.com/AshabaJasper/Boardwise/actions/workflows/phone.yml)
 [![Desktop packages](https://github.com/AshabaJasper/Boardwise/actions/workflows/desktop.yml/badge.svg?event=push)](https://github.com/AshabaJasper/Boardwise/actions/workflows/desktop.yml)
@@ -17,7 +17,26 @@ Learn on the board, practise tactics and play six computer levels. Available off
 
 </div>
 
-![Boardwise Today in dark mode. Continue a lesson, train for a rematch or start a short daily routine.](docs/screenshots/today-dark.png)
+## Start playing
+
+Open [**Boardwise in your browser**](https://ashabajasper.github.io/Boardwise/) to play immediately. No account required. On a phone, scan the code to jump in.
+
+<a href="https://ashabajasper.github.io/Boardwise/"><img align="right" src="docs/phone-qr.png" width="144" alt="Scan to open Boardwise"></a>
+
+| Device | How to get started |
+| --- | --- |
+| **Android** | Open in Chrome. Tap **Install Boardwise** or use the menu to add it to your home screen. |
+| **iPhone or iPad** | Open in Safari. Tap **Share → Add to Home Screen**. If offered, turn on **Open as Web App**. |
+| **Windows** | Download the [x64 installer](https://github.com/AshabaJasper/Boardwise/releases/latest) and run it. Launch **Boardwise** from Start or the desktop. |
+| **Mac** | Choose the [Mac ZIP](https://github.com/AshabaJasper/Boardwise/releases/latest) for Apple silicon (`arm64`) or Intel (`x64`). Unzip it and drag Boardwise.app into Applications. |
+| **Linux** | Get the [Linux archive](https://github.com/AshabaJasper/Boardwise/releases/latest) for Intel or AMD (`x64`) or ARM (`arm64`). Extract it and run `./Boardwise/boardwise` from the parent folder. |
+| **Chromebook** | Open the [browser app](https://ashabajasper.github.io/Boardwise/) in Chrome. |
+
+<br clear="right" />
+
+**Going offline?** Open the new home screen icon while connected. Wait for **Ready offline** before leaving Wi-Fi. [Phone setup and backup guide](docs/phone.md) · [Desktop download details](#install-boardwise)
+
+The Windows installer is unsigned. Mac builds are ad hoc signed and lack Apple notarization. If your system blocks a download, you can play in the browser.
 
 ## Why I built it
 
@@ -25,22 +44,15 @@ My cousin calls himself a grandmaster. I built Boardwise because I want to beat 
 
 I’ll keep track of my progress here in this repository until I become a grandmaster myself.
 
-## Take the next lesson with you
+## Your first game
 
-<a href="https://ashabajasper.github.io/Boardwise/"><img align="right" src="docs/phone-qr.png" width="138" alt="Scan to open Boardwise on your phone" /></a>
+**Play → Computer → Easy → Start game**. Make a move. The two diagrams show where your piece went and how your opponent replied. Choose **Why?** for the idea or **Show on board** for an arrow. Open **History** when you want to replay a turn.
 
-[**Open Boardwise**](https://ashabajasper.github.io/Boardwise/) on your phone, or scan the code. There’s no account to set up.
+![A friendly game with a piece, starting square and destination for each side.](docs/screenshots/owl-friendly.png)
 
-- **Android** — Open the link in Chrome. Tap **Install Boardwise** if offered, or choose **Install app** or **Add to Home screen** from the menu.
-- **iPhone** — Open the link in Safari. Tap **Share → Add to Home Screen**. Turn on **Open as Web App** if shown and tap **Add**.
-
-Open the new icon once while online. Wait for **Ready offline** before leaving Wi-Fi. [Phone guide and progress transfer](docs/phone.md)
-
-<br clear="right" />
-
-| Learn a move | See the fork | Play a game |
+| Learn a move | See a fork | Play a game |
 | --- | --- | --- |
-| ![The rook reached d7. A green arrow shows the path and the next lesson is ready.](docs/screenshots/phone-lesson.png) | ![Black must escape the knight check. The knight also attacks the queen.](docs/screenshots/phone-fork.png) | ![The computer has answered e4 with a central pawn move.](docs/screenshots/phone-game.png) |
+| ![An arrow shows the rook’s path and the owl asks why it worked.](docs/screenshots/phone-lesson.png) | ![The knight attacks the king and queen.](docs/screenshots/phone-fork.png) | ![A computer reply on a phone.](docs/screenshots/phone-game.png) |
 
 ## Try a move right here
 
@@ -63,33 +75,23 @@ No. The rook now guards that whole row. The king can stay on g8 for the moment, 
 
 ## Inside a lesson
 
-Tap a numbered square, press **1**, **2** or **3**, or move a piece yourself. A missed attempt gives you a clue. **Show me why** breaks a move into three frames so you can see what changed. The owl responds with expressions and optional sound effects. There’s no voice narration.
+Tap a number on the board or move a piece yourself. Try another square after a miss. **How it works** explains the rule. **Show me why** replays it in three steps, with sound and arrows.
 
-| Find the piece | Play the move |
+| Spot the move | Check your idea |
 | --- | --- |
-| [![Choose the rook on a four-by-four practice board.](docs/screenshots/find-rook.png)](docs/screenshots/find-rook.png) | [![Numbered destinations, a rook and a guide to the meaning of Rd7.](docs/screenshots/tap.png)](docs/screenshots/tap.png) |
+| ![The rook’s path and three choices.](docs/screenshots/spot.png) | ![A quick question checks why the move worked.](docs/screenshots/check.png) |
 
-**103 lessons across 12 chapters** take you from piece movement to calculation and endgames. Guided turns count as practice. Chapter tests start without numbered destinations, and Progress keeps independent solves separate.
-
-### What if I try a different move?
-
-In **Special moves → Catch a passing pawn**, watch Black move two squares. Can you land on the square it crossed? Pause the replay to see why White lands on a different square from the pawn it captures.
-
-| Find the square | Rehearse the capture |
-| --- | --- |
-| [![Find the empty square Black crossed between d7 and d5.](docs/screenshots/en-passant.png)](docs/screenshots/en-passant.png) | [![The practice board shows a move from e5 to d6 and identifies the pawn that leaves d5.](docs/screenshots/practice-board.png)](docs/screenshots/practice-board.png) |
-
-Use **Practise this position → Free play** to move both sides and undo a move. Back in the lesson, **Next lesson** takes you to the next unfinished position. The [chapter map](docs/tour.md#catch-a-passing-pawn) remembers where you paused.
+There are **103 lessons across 12 chapters**. Use **Practise this position** to try both sides without losing your place. [Watch a passing capture with sound](https://github.com/AshabaJasper/Boardwise/releases/download/v1.6.0/Boardwise-practice.webm) · [See the chapter map](docs/tour.md#catch-a-passing-pawn)
 
 ## Learn to see the reply
 
-**Calculation** means thinking through a short sequence before you move. Here White’s knight can attack the king and queen at once. Try to picture which piece Black must save and what White can take next.
+Imagine your move, their reply and your next move. That’s **Calculation**. What can White take once Black’s king moves?
 
-| You move | They reply |
+| Predict a reply | Find the escape squares |
 | --- | --- |
-| [![Pick the square where the knight can attack both pieces.](docs/screenshots/calculation-intro.png)](docs/screenshots/calculation-intro.png) | [![The knight checks Black’s king while attacking the queen. Find the only escape.](docs/screenshots/calculation-reply.png)](docs/screenshots/calculation-reply.png) |
+| ![A knight forks the king and queen.](docs/screenshots/calculation-reply.png) | ![In the Challenge room, tap the king’s neighbours to see what covers them.](docs/screenshots/why-mate-a8b8.png) |
 
-**Try it yourself** in Calculation. You’ll play both sides of three short examples. Choose **How to calculate** to bring them back. In a Guided drill, stop and predict the reply before you reveal it.
+On a phone, open **More → Calculation**. Start with two decisions and try **Guided**. Wait to tap **Show reply** until you have a guess.
 
 ## Train for the game you actually play
 
@@ -135,19 +137,17 @@ flowchart LR
 
 ## Install Boardwise
 
-On Android and iPhone use the [installable web app](docs/phone.md). The downloads below are for desktop computers.
+Choose one file from [the latest release](https://github.com/AshabaJasper/Boardwise/releases/latest). Leave the Stockfish source archive and network file there unless you want to rebuild the engine. Every player download already includes it.
 
-Open [Releases](https://github.com/AshabaJasper/Boardwise/releases/latest) and choose the file for your computer. Checksums accompany the downloads. No sign-in, server or API key is required.
-
-| Desktop | Download | How to open |
+| Computer | File name | Notes |
 | --- | --- | --- |
-| Windows x64 | `Boardwise-Setup-….exe` | Run the per-user installer. Use the Desktop or Start menu shortcut. The installer is unsigned. |
-| macOS | `…-macOS-arm64.zip` for Apple silicon or `…-macOS-x64.zip` for Intel | Unzip and move Boardwise.app to Applications. These builds are ad hoc signed and lack Apple notarization. macOS may block the first launch. |
-| Linux | `…-Linux-x64.tar.gz` or `…-Linux-arm64.tar.gz` | Extract the archive, keep the folder intact and run `./Boardwise/boardwise` from its parent directory. Use a graphical desktop with Electron’s required libraries and sandbox support. |
+| Windows | `Boardwise-Setup-….exe` | Installs for the current user. |
+| Mac | `…-macOS-arm64.zip` or `…-macOS-x64.zip` | Check **Apple menu → About This Mac** for your chip. |
+| Linux | `…-Linux-x64.tar.gz` or `…-Linux-arm64.tar.gz` | Keep the extracted folder together. Use a graphical desktop with Electron’s libraries and sandbox support. |
 
-Find the rook, take the pawn and choose **Learn the basics**. For a short challenge try **Train for a rematch → Beat the trap**.
+### First launch
 
-**Settings → Replay introduction** brings back the mini board without changing your progress. You can also turn on **Move first**, mute the sounds, reduce motion or change the board colours.
+Find the rook, take the black pawn and choose **Learn the basics**. Use **Settings → Replay introduction** to try again. Turn on **Move first** to skip the opening question.
 
 ### Saves and privacy
 
@@ -185,7 +185,7 @@ Development uses a separate profile. The first build downloads tools and depende
 
 ### How it works
 
-React and TypeScript render the board. Chess.js handles legal moves. Electron’s main process manages SQLite, file operations and a local Stockfish.js 19 Lite worker. Evaluations are estimates at a limited search depth. Boardwise is a practice tool, and unusual tournament draw or clock disputes may need an arbiter.
+The same React board and chess.js rules run on phone and desktop. Electron stores desktop games in SQLite. The browser version keeps progress in IndexedDB and caches the course and engine for offline play. Stockfish runs locally in both versions. Its estimates depend on the search time.
 
 [Architecture and data-flow diagrams](docs/architecture.md) · [Course format and examples](CONTENT.md) · [Contributing](CONTRIBUTING.md)
 

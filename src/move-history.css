@@ -1,0 +1,98 @@
+.pane .moves.replay-controls {
+  display: block;
+  padding-top: 0.7rem;
+  margin-top: 0.7rem;
+  container-type: inline-size;
+}
+.replay-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(36px, 1fr)) minmax(94px, 2.45fr) repeat(2, minmax(36px, 1fr));
+  gap: 3px;
+  align-items: center;
+}
+.replay-bar button {
+  padding: 0;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: 42px;
+  font-size: 0.87rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.replay-bar button svg {
+  width: 18px;
+  height: 18px;
+}
+.replay-bar button.history-toggle {
+  background: var(--soft);
+  color: var(--green);
+}
+.replay-bar .history-toggle svg:last-child {
+  width: 14px;
+}
+.replay-bar .history-toggle[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.replay-controls .moveline {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  position: relative;
+  padding: 4px;
+  gap: 3px;
+  max-height: 12rem;
+  border-radius: 12px;
+  background: var(--bg);
+}
+.replay-controls .moveline button {
+  padding: 0.3rem 0.5rem;
+  justify-content: flex-start;
+  gap: 0.4em;
+  border-radius: 8px;
+  font-weight: 650;
+  min-height: 40px;
+}
+.replay-controls .moveline button[data-side='w'] {
+  grid-column: 1;
+}
+.replay-controls .moveline button[data-side='b'] {
+  grid-column: 2;
+}
+.replay-controls .moveline small {
+  font-size: 0.81em;
+  color: inherit;
+  opacity: 0.8;
+  min-width: 1.8em;
+}
+.replay-controls .moveline img {
+  width: 1.35em;
+  height: 1.35em;
+}
+@container (max-width: 310px) {
+  .replay-bar .history-toggle svg:first-child {
+    display: none;
+  }
+  .replay-controls .moveline button {
+    font-size: 0.85rem;
+    gap: 3px;
+    padding-inline: 4px;
+  }
+}
+@container (max-width: 255px) {
+  .replay-bar {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .replay-bar .history-toggle svg:first-child {
+    display: inline-block;
+  }
+  .replay-bar .history-toggle span,
+  .replay-bar .history-toggle svg:last-child {
+    display: none;
+  }
+  .replay-controls .moveline {
+    grid-template-columns: 1fr;
+  }
+  .replay-controls .moveline button[data-side] {
+    grid-column: 1;
+  }
+}

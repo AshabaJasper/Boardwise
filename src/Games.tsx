@@ -12,6 +12,15 @@ import {
   Cpu,
   Users,
   ArrowRight,
+  CircleAlert,
+  Crosshair,
+  Flag,
+  LockKeyhole,
+  Plus,
+  RotateCcw,
+  History,
+  Handshake,
+  Timer,
 } from 'lucide-react'
 import { Stage } from './Stage'
 import { OpponentPicker, StartSelect } from './OpponentSetup'
@@ -40,7 +49,7 @@ import {
   type Opponent,
 } from './match'
 import { coachFact } from './coachFacts'
-import { GameReaction, PlayChallenges, RematchLesson } from './GameReaction'
+import { GameReaction, MoveDiagram, PlayChallenges, RematchLesson } from './GameReaction'
 import { cousinTally, friendlyNotes, reactionTrail } from './gameReactions'
 import Review from './Review'
 import './games.css'
@@ -136,10 +145,7 @@ function Setup({
   return (
     <Stage
       title={selected?.name || 'Play'}
-      subtitle={
-        selected?.goal ||
-        (fen === DEFAULT_POSITION ? 'Start from move one or try a new position.' : 'From your position')
-      }
+      subtitle={selected?.goal || (fen === DEFAULT_POSITION ? 'From the start' : 'From your position')}
       actions={
         <button className="shuffle-start" onClick={() => position(shuffleStart(fen, p.games).id)}>
           <Shuffle /> Shuffle start
@@ -204,8 +210,8 @@ function Setup({
             <label>
               Game type
               <select value={s.mode} onChange={(e) => change({ ...s, mode: e.target.value as Game['mode'] })}>
-                <option value="friendly">Friendly with coaching</option>
-                <option value="quiet">Quiet competition</option>
+                <option value="friendly">Friendly</option>
+                <option value="quiet">Competition</option>
               </select>
             </label>
           )}
@@ -239,21 +245,19 @@ function Setup({
           </div>
         )}
         {s.mode !== 'friendly' && (
-          <small>
-            Competition locks other workspaces, coaching, exports and takebacks until the game ends.
+          <small className="match-rule">
+            <LockKeyhole /> Stay in Play until the game ends. No help, exports or takebacks.
           </small>
         )}
         {time !== '0' && (
-          <small>
-            Pause stops both clocks. Minimising leaves them running. Reopening the app restores the last saved
-            second, paused.
+          <small className="match-rule">
+            <Timer /> Pause before leaving. Clocks keep running in the background.
           </small>
         )}
         {error && <p role="alert">{error}</p>}
         {live && replace && (
           <p className="note">
-            Starting this game will replace the unfinished friendly game. Return to it first to export your
-            moves.
+            This replaces your current game. Return to it first if you want to export it.
           </p>
         )}
         <button
@@ -332,6 +336,7 @@ function Match({
   const [confirm, request] = useState('')
   const [cursor, seek] = useState(game.moves.length)
   const [showHint, hint] = useState(false)
+  const [selectedSquare, selectPiece] = useState('')
   const [shown, illustrate] = useState(false)
   const [offer, offerDraw] = useState<Color | null>(null)
   const [claimNext, claiming] = useState(false)
@@ -462,17 +467,16 @@ function Match({
   const history = useMemo(() => board.history({ verbose: true }), [board])
   const last = history.at(-1)
   const coaching = friendly && running && !done && cursor === n
+  const canHint = coaching && !bot
+  const canUndo = friendly && n > (g.side === turn ? 1 : 0)
+  const opening = canHint && !n && g.fen === DEFAULT_POSITION
   const notes = useMemo(() => (coaching ? friendlyNotes(game, history) : []), [coaching, history, game.side])
   const recent = notes.at(-1)
   const threat = useMemo(
-    () => (coaching && showHint && !bot ? coachFact(board, 'threat') : undefined),
-    [coaching, board, showHint, bot],
+    () => (canHint && showHint ? coachFact(board, 'threat') : undefined),
+    [canHint, board, showHint],
   )
   const mark = !threat && shown ? recent : undefined
-  const line = history
-    .slice(-2)
-    .map((m) => m.san)
-    .join('   ')
   async function save() {
     try {
       tell((await window.bw.exportText('pgn', gamePgn(game))) ? 'PGN saved.' : 'Export cancelled.')
@@ -524,7 +528,10 @@ function Match({
         mark ? reactionTrail(mark, 'match' + n) : coaching ? practiceTrail(last?.lan, 'ready', n) : undefined
       }
       arrows={threat?.arrows || mark?.arrows}
-      highlights={threat?.highlights}
+      highlights={
+        threat ? threat.highlights : opening && !selectedSquare ? ['d4', 'e4', 'd5', 'e5'] : undefined
+      }
+      onSelection={selectPiece}
       locked={done || bot || !running || cursor !== n}
       onCursor={competitive ? undefined : seek}
       hideMoves={competitive}
@@ -547,102 +554,132 @@ function Match({
         </div>
       }
     >
-      <div className="stack">
+      <div className="stack match-panel">
         {done ? (
           <>
-            <h2>{result === '1/2-1/2' ? 'Draw' : result === '1-0' ? 'White wins' : 'Black wins'}</h2>
-            <p>
-              {g.reason} · {result}
-            </p>
+            <div className="match-result">
+              {result === '1/2-1/2' ? <Handshake /> : <Trophy />}
+              <div>
+                <h2>{result === '1/2-1/2' ? 'Draw' : result === '1-0' ? 'White wins' : 'Black wins'}</h2>
+                <small>{g.reason}</small>
+              </div>
+              <strong>{result === '1/2-1/2' ? '½–½' : result}</strong>
+            </div>
             {cousin && <Score />}
             <RematchLesson game={game} />
-            <button className="wide" onClick={() => review(g.fen, g.moves, 0)}>
-              Review game
-            </button>
-            <div className="row">
-              <button onClick={() => begin(startGame(g.fen, g))}>Rematch</button>
+            <div className="match-repeat">
+              <button onClick={() => begin(startGame(g.fen, g))}>
+                <RotateCcw /> Rematch
+              </button>
+              <button onClick={() => review(g.fen, g.moves, 0)}>
+                <History /> Review game
+              </button>
               <button onClick={() => begin(startGame(g.fen, { ...g, side: other(g.side) }))}>
                 <ArrowLeftRight size={15} /> Swap colours
               </button>
-              <button onClick={setup}>New game</button>
+              <button onClick={setup}>
+                <Plus /> New game
+              </button>
             </div>
           </>
         ) : (
           <>
-            <h2>
-              {!running
-                ? 'Game paused'
-                : bot
-                  ? 'Computer thinking…'
-                  : cousin
-                    ? names[turn] + ' to move'
-                    : 'Your move'}
-            </h2>
-            {board.isCheck() && <strong>{names[turn]} is in check.</strong>}
-            {competitive && line && (
-              <p>
-                Latest moves · <b>{line}</b>
-              </p>
+            <div className="match-status">
+              <h2 aria-live="polite">
+                {!running
+                  ? 'Game paused'
+                  : cursor !== n
+                    ? 'Earlier position'
+                    : bot
+                      ? 'Thinking…'
+                      : cousin && turn !== g.side
+                        ? 'Cousin’s move'
+                        : 'Your move'}
+              </h2>
+              <button className={running ? 'link' : 'primary'} onClick={pause}>
+                {running ? (
+                  <>
+                    <Pause /> Pause
+                  </>
+                ) : (
+                  <>
+                    <Play /> Resume game
+                  </>
+                )}
+              </button>
+            </div>
+            {cursor === n && board.isCheck() && (
+              <strong className="match-check">
+                <CircleAlert /> {names[turn]} is in check.
+              </strong>
+            )}
+            {competitive && !!last && (
+              <div className="match-latest" aria-label="Latest moves" aria-live="polite">
+                {history.slice(-2).map((move) => (
+                  <div key={move.color}>
+                    <small>{names[move.color]}</small>
+                    <MoveDiagram move={move} />
+                  </div>
+                ))}
+              </div>
             )}
             {cursor !== n && (
               <button className="primary" onClick={() => seek(n)}>
                 Return to live position
               </button>
             )}
-            {!running && <p>Both clocks are stopped. Your game is saved locally.</p>}
+            {!running && <small>Game saved{g.base ? ' · Clocks stopped' : ''}</small>}
             {coaching &&
               (threat ? (
-                <PracticeGuide title="Look for threats" text={threat.text} />
+                <PracticeGuide title={threat.title} text={threat.text} />
               ) : recent ? (
-                <GameReaction notes={notes} side={g.side} visible={shown} toggle={() => illustrate(!shown)} />
+                <GameReaction
+                  key={n}
+                  notes={notes}
+                  history={history}
+                  side={g.side}
+                  visible={shown}
+                  toggle={() => illustrate(!shown)}
+                />
               ) : !bot ? (
                 <PracticeGuide
                   title={
                     board.isCheck()
                       ? 'How can you get out of check?'
-                      : setting?.name || 'Which squares can you control?'
+                      : setting?.name || (opening ? 'Aim for the centre' : 'Find a move')
                   }
                   text={
                     board.isCheck()
                       ? coachFact(board, 'hint').text
-                      : setting?.goal ||
-                        'Pick a piece to see its possible moves. Look for a way to reach the centre.'
+                      : setting?.goal || 'Select a piece to see its moves.'
                   }
                 />
               ) : null)}
-            <div className="row">
-              <button className={running ? '' : 'primary wide'} onClick={pause}>
-                {running ? (
-                  <>
-                    <Pause size={15} /> Pause
-                  </>
-                ) : (
-                  <>
-                    <Play size={15} /> Resume game
-                  </>
+            {(canHint || canUndo) && (
+              <div className="match-actions">
+                {canHint && (
+                  <button
+                    aria-pressed={showHint}
+                    onClick={() => {
+                      illustrate(false)
+                      hint(!showHint)
+                    }}
+                  >
+                    <Crosshair /> {showHint ? 'Hide hint' : 'Check threats'}
+                  </button>
                 )}
-              </button>
-              {coaching && !bot && (
-                <button
-                  onClick={() => {
-                    illustrate(false)
-                    hint(!showHint)
-                  }}
-                >
-                  {showHint ? 'Hide hint' : 'Check threats'}
-                </button>
-              )}
-              {friendly && n > (g.side === turn ? 1 : 0) && (
-                <button
-                  onClick={() => {
-                    store(undo(g), running)
-                    tell('Move taken back.')
-                  }}
-                >
-                  <Undo2 size={15} /> Take back
-                </button>
-              )}
-            </div>
+                {canUndo && (
+                  <button
+                    onClick={() => {
+                      store(undo(g), running)
+                      tell('Move taken back.')
+                    }}
+                  >
+                    <Undo2 size={15} /> Take back
+                  </button>
+                )}
+              </div>
+            )}
             {!bot && running && canClaim && (
               <button
                 className="primary"
@@ -674,9 +711,11 @@ function Match({
                   </div>
                 </div>
               ) : (
-                <button onClick={() => offerDraw(turn)}>Offer draw</button>
+                <button onClick={() => offerDraw(turn)}>
+                  <Handshake /> Offer draw
+                </button>
               ))}
-            {confirm === 'resign' ? (
+            {confirm === 'resign' && (
               <div className="note">
                 <p>End this game as a loss for {names[cousin ? turn : g.side]}?</p>
                 <div className="row">
@@ -686,30 +725,32 @@ function Match({
                   <button onClick={() => request('')}>Cancel</button>
                 </div>
               </div>
-            ) : (
-              <div className="row">
-                {friendly && (
-                  <button
-                    onClick={() => {
-                      pauseIfActive()
-                      setup()
-                    }}
-                  >
-                    New game
-                  </button>
-                )}
-                <button className="link" onClick={() => request('resign')}>
-                  Resign
-                </button>
-              </div>
             )}
-            {competitive && <small>Competition · coaching, export and review unlock when you finish.</small>}
           </>
         )}
-        {!competitive && (
-          <button onClick={save}>
-            <Download size={15} /> Export PGN
-          </button>
+        {(!competitive || confirm !== 'resign') && (
+          <div className="match-secondary">
+            {friendly && !done && confirm !== 'resign' && (
+              <button
+                onClick={() => {
+                  pauseIfActive()
+                  setup()
+                }}
+              >
+                <Plus /> New game
+              </button>
+            )}
+            {!competitive && (
+              <button onClick={save}>
+                <Download /> Export PGN
+              </button>
+            )}
+            {!done && confirm !== 'resign' && (
+              <button onClick={() => request('resign')}>
+                <Flag /> Resign
+              </button>
+            )}
+          </div>
         )}
         {message && <p aria-live="polite">{message}</p>}
         {error && <p role="alert">{error}</p>}

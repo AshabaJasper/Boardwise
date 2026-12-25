@@ -281,23 +281,66 @@
   letter-spacing: -0.012em;
   font-weight: 680;
 }
-.ar-exits {
-  gap: 9px;
+.ar-round .ar-exits {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1em;
+}
+.ar-confirm {
+  display: flex;
+  gap: 0.55em;
+  align-items: center;
+  color: var(--green);
+  font-size: 0.92em;
+}
+.ar-confirm svg {
+  flex: none;
+  width: 1.3em;
+}
+.ar-exits > div:last-child {
+  flex: 1 1 9em;
 }
 .ar-exits p {
   font-size: 0.94em;
+  margin-top: 0.3em;
 }
-.ar-exits .row {
-  gap: 6px;
+.ar-map {
+  display: grid;
+  flex: none;
+  width: max-content;
+  border-radius: 0.65em;
+  overflow: hidden;
+  border: 1px solid var(--line);
 }
-.ar-exits button {
-  padding: 0.47em 0.72em;
-  border-radius: 10px;
-  box-shadow: var(--tactile);
+.ar-round .ar-map > * {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--lightSq);
+  color: #13251e;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 0.93em;
 }
-.ar-round .ar-exits button[aria-pressed='true'] {
-  background: var(--btn);
-  color: white;
+.ar-round .ar-map [data-tone='dark'] {
+  background: color-mix(in srgb, var(--darkSq), white 26%);
+}
+/* Mirror the board after a manual flip, keeping each square readable. */
+.workspace:has(button[aria-label='Flip board'][aria-pressed='true']) :is(.ar-map, .ar-map > *) {
+  rotate: 180deg;
+}
+.ar-map img {
+  width: 85%;
+}
+.ar-round .ar-map button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  background: #ffd664;
+  box-shadow: inset 0 0 0 3px #9a6208;
+  color: #13251e;
+  outline-offset: -3px;
 }
 .ar-advance .primary {
   flex: 1;

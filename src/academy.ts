@@ -73,7 +73,14 @@ export function replay(fen: string, moves: string[]) {
   for (const m of moves) b.move(m)
   return b
 }
-const puzzleIndex = new Map(puzzles.map((x) => [x.id, x]))
+// The library is immutable. Build one index on first use for both practice rooms.
+let puzzleIndex: Map<string, Puzzle> | undefined
+function library() {
+  return (puzzleIndex ??= new Map(puzzles.map((p) => [p.id, p])))
+}
+export function puzzleById(id: string, retries?: Puzzle[]) {
+  return retries?.find((p) => p.id === id) ?? library().get(id)
+}
 
 export interface Filter {
   pack?: PuzzleSet
@@ -86,31 +93,29 @@ export interface Filter {
 }
 
 export function matchingPuzzles(filter: Filter, attempts: Attempt[], retries: Puzzle[], exclude?: string) {
-  const mine = new Set<string>()
-  for (const a of attempts)
-    if (a.kind === 'puzzle') {
-      if (a.outcome === 'independent') mine.delete(a.id)
-      else mine.add(a.id)
-    }
-  const due = new Set(dueNow(attempts).map((a) => a.id))
-  let pool =
-    filter.queue === 'My mistakes'
-      ? [...retries, ...puzzles.filter((x) => mine.has(x.id))]
-      : filter.queue === 'Personal'
-        ? retries
-        : filter.queue === 'Due now'
-          ? [...puzzles, ...retries].filter((x) => due.has(x.id))
-          : puzzles
-  pool = pool.filter(
+  let pool = puzzles
+  if (filter.queue === 'Personal') pool = retries
+  else if (filter.queue === 'My mistakes') {
+    const mine = new Set<string>()
+    for (const a of attempts)
+      if (a.kind === 'puzzle') {
+        if (a.outcome === 'independent') mine.delete(a.id)
+        else mine.add(a.id)
+      }
+    pool = [...retries, ...puzzles.filter((x) => mine.has(x.id))]
+  } else if (filter.queue === 'Due now') {
+    const due = new Set(dueNow(attempts).map((a) => a.id))
+    pool = [...puzzles, ...retries].filter((x) => due.has(x.id))
+  }
+  return pool.filter(
     (x) =>
       x.id !== exclude &&
       (!filter.pack || puzzleSets[filter.pack]?.matches(x)) &&
       (!filter.theme || x.themes?.includes(filter.theme)) &&
-      (!filter.side || x.fen.split(' ')[1] === filter.side) &&
+      (!filter.side || x.fen[x.fen.indexOf(' ') + 1] === filter.side) &&
       (!x.rating || (x.rating >= (filter.min || 0) && x.rating <= (filter.max || 5000))) &&
       (!filter.size || (filter.size === 'long' ? x.moves.length >= 7 : x.themes?.includes(filter.size))),
   )
-  return pool
 }
 
 export function candidates(
@@ -122,7 +127,7 @@ export function candidates(
 ) {
   const pool = matchingPuzzles(filter, attempts, retries, exclude)
   return !filter.queue || filter.queue === 'Adaptive'
-    ? rotatePuzzles(pool, puzzleIndex, attempts, history, exclude)
+    ? rotatePuzzles(pool, library(), attempts, history, exclude)
     : pool
 }
 

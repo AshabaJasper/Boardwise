@@ -45,39 +45,22 @@ export function LessonTrack({
   const short = p.prefs.moveFirst || lesson.test
   const total = lesson.steps.length
   const line = lesson.steps.map((step, i) => ({
-    label: step.auto ? 'Predict' : i === index && spotting ? 'Spot it' : 'Play',
+    label: step.auto ? 'Predict' : i === index && spotting ? 'Spot' : 'Play',
     done: i < index,
     key: i,
   }))
   const parts =
     total === 1
       ? [
-          ...(!short ? [{ label: 'Spot it', done: !spotting, key: -1 }] : []),
-          { label: 'Play it', done: complete, key: 0 },
-          { label: 'Quick check', done: solved, key: 1 },
+          ...(!short ? [{ label: 'Spot', done: !spotting, key: -1 }] : []),
+          { label: 'Play', done: complete, key: 0 },
+          { label: 'Check', done: solved, key: 1 },
         ]
       : [...line, { label: 'Check', done: solved, key: total }]
   const current = parts.findIndex((step) => !step.done)
   const long = parts.length > 4
-  const caption = complete
-    ? solved
-      ? 'Lesson complete'
-      : 'Quick check'
-    : lesson.steps[index]?.auto
-      ? 'Predict the reply'
-      : spotting
-        ? 'Spot it'
-        : 'Play your move'
   return (
     <div className={'lesson-steps' + (long ? ' long' : '')} role="group" aria-label="Lesson progress">
-      {long && (
-        <div className="step-caption">
-          <span>{caption}</span>
-          <span>
-            {index} of {total} moves
-          </span>
-        </div>
-      )}
       <div className="steps-row">
         {parts.map((step, i) => (
           <div
@@ -120,12 +103,7 @@ export function Achievement({ chapter }: { chapter: Chapter }) {
         <Trophy />
         <Burst />
       </span>
-      <div>
-        <strong>{chapter.name} complete</strong>
-        <div>
-          {n} of {chapter.lessons.length} lessons finished
-        </div>
-      </div>
+      <strong>{chapter.name} complete</strong>
     </div>
   )
 }

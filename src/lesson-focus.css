@@ -1,0 +1,267 @@
+/* Keep the learner's decision visually stronger than the turn, tips and tools. */
+.pane.with-owl .owl-lesson.lesson-focus {
+  gap: clamp(9px, 1.45vh, 18px);
+}
+.lesson-focus .owl-heading .owl {
+  width: clamp(48px, 7.5vh, 74px);
+}
+.lesson-focus .owl-heading .focus-status {
+  display: flex;
+  align-items: center;
+  gap: 0.42em;
+  color: var(--green);
+}
+.lesson-focus .focus-status h2 {
+  font-size: clamp(1em, 1.33vw, 1.23em);
+  font-weight: 720;
+  letter-spacing: -0.025em;
+}
+.focus-status svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
+.lesson-focus .owl-heading .round-credit {
+  color: var(--muted);
+  font-weight: 550;
+}
+.lesson-focus .bw-hints button:first-child:not(.link) {
+  background: var(--soft);
+  color: var(--green);
+  border-color: var(--line);
+}
+.lesson-focus .bw-hints button:first-child:not(.link):hover {
+  background: var(--btn);
+  color: #fff;
+}
+.lesson-focus .studio-next.primary.pending {
+  color: var(--green);
+  background: var(--paper);
+  border-color: var(--line);
+  box-shadow: none;
+}
+.lesson-focus .studio-next.primary.pending small {
+  color: var(--muted);
+}
+.lesson-focus .studio-next.primary.pending:hover {
+  border-color: var(--green);
+}
+.lesson-focus .step-slot .step-fill {
+  height: 5px;
+}
+.lesson-focus .step-slot {
+  font-size: 0.76em;
+}
+.lesson-focus .lesson-prompt {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1vw, 20px);
+}
+.lesson-focus .lesson-check h3,
+.lesson-focus .move-task h3 {
+  font-size: clamp(1.13em, 1.6vw, 1.55em);
+  font-weight: 790;
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+  text-wrap: pretty;
+}
+.lesson-focus .lesson-check {
+  gap: 0.86em;
+  padding: clamp(12px, 2.1vh, 22px);
+}
+.lesson-focus .lesson-check:has(.task-skip) {
+  padding-bottom: 0.56em;
+}
+.lesson-focus .task-skip {
+  gap: 0.3em;
+}
+.lesson-focus .task-skip .skip-spot {
+  margin-left: auto;
+}
+.lesson-focus .lesson-context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em 1.1em;
+  align-items: center;
+}
+.lesson-context .lesson-idea[open] {
+  flex-basis: 100%;
+}
+.lesson-context .lesson-idea summary {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 2.2em;
+  color: var(--green);
+  font-size: 0.91em;
+  font-weight: 650;
+}
+.lesson-context summary::-webkit-details-marker {
+  display: none;
+}
+.lesson-context .lesson-idea p {
+  margin-top: 0.35em;
+  font-size: 0.95em;
+}
+.piece-pattern {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  width: clamp(72px, 6.1vw, 100px);
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px #08251b1a;
+}
+.piece-pattern > span {
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: var(--lightSq);
+}
+.piece-pattern > span:nth-child(even) {
+  background: var(--darkSq);
+}
+.piece-pattern > span i {
+  width: 41%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #075037;
+  outline: 1px solid #ffffffad;
+}
+.piece-pattern img {
+  position: absolute;
+  width: 160%;
+  max-width: none;
+  z-index: 1;
+  filter: drop-shadow(0px 1px 1px #06291b55);
+}
+.lesson-focus .decode-only .decode {
+  padding: 0.73em 0.9em;
+  gap: 0.52em;
+}
+.lesson-focus .decode h3 {
+  font-size: 0.94em;
+  font-weight: 560;
+  line-height: 1.3;
+}
+.lesson-focus .decode h3 b {
+  font-weight: 810;
+}
+.lesson-focus .decode p:empty {
+  display: none;
+}
+.lesson-focus .decode .locate {
+  text-decoration: none;
+  gap: 0.3em;
+}
+.lesson-focus .decode .tokens {
+  gap: 6px;
+}
+.lesson-focus .decode .tokens button {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 0.86em;
+  padding: 0.55em 0.2em;
+  min-height: 44px;
+}
+.lesson-focus .decode .tokens button[aria-pressed='true'] {
+  border-color: var(--green);
+  background: var(--soft);
+}
+.lesson-focus .decode .tokens button b {
+  height: auto;
+  font-size: 1.42em;
+  border-radius: 6px;
+  box-shadow: none;
+}
+.lesson-focus .decode .tokens span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.23em;
+  line-height: 1;
+}
+.lesson-focus .tokens span :is(img, svg) {
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--green);
+}
+.lesson-focus .tokens img {
+  background: var(--lightSq);
+  border-radius: 3px;
+}
+.lesson-focus .studio-launch {
+  padding: 0.55em 0.75em;
+  font-size: 0.91em;
+}
+.pawn-push {
+  display: flex;
+  gap: 0.5em;
+  color: var(--green);
+  align-items: center;
+  justify-content: center;
+}
+.pawn-push > div {
+  display: grid;
+  gap: 0.25em;
+  flex: 1;
+  max-width: 5.8em;
+  text-align: center;
+  font-weight: 720;
+}
+.pawn-push > svg {
+  margin-bottom: 1.75em;
+  width: 1.15em;
+}
+.pawn-push span {
+  display: grid;
+  place-items: center;
+  border-radius: 0.68em;
+  background: var(--lightSq);
+  aspect-ratio: 1;
+}
+.pawn-push div:nth-of-type(2) span {
+  background: var(--darkSq);
+}
+.pawn-push > div.crossed span {
+  background: #ffda63;
+}
+.pawn-push i {
+  width: 36%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.18em dashed #795200;
+}
+.pawn-push img {
+  width: 85%;
+}
+@media (max-width: 980px), (max-height: 700px) {
+  .lesson-focus .lesson-prompt .piece-pattern {
+    width: 60px;
+  }
+  .lesson-focus .owl-heading .focus-status {
+    font-size: 0.95em;
+  }
+  .lesson-focus .lesson-check {
+    gap: 0.58em;
+    padding: 12px;
+  }
+  .lesson-focus .task-skip {
+    font-size: 0.92em;
+  }
+}
+@media (max-width: 400px) {
+  .lesson-focus .owl-heading .pace-button {
+    padding: 0.35em 0.45em;
+  }
+  .lesson-focus .owl-heading .pace-button svg {
+    display: none;
+  }
+}
+html[data-mobile] .lesson-focus .lesson-idea summary {
+  min-height: 42px;
+}
+html[data-mobile] .pane.with-owl .owl-lesson.lesson-focus .studio-next {
+  order: 0;
+}

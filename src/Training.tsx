@@ -8,7 +8,7 @@ import { usePassingMove } from './PassingMove'
 import { MoveTutorial } from './MoveTutorial'
 import { PracticeRoom } from './PracticeRoom'
 import './lesson-studio.css'
-import { PlayCircle, CircleCheck, Zap, CornerDownLeft } from 'lucide-react'
+import { PlayCircle, BookOpen, CheckCircle2, Zap, CornerDownLeft } from 'lucide-react'
 import { Owl, Verdict, useDigits, TutorAudio, type Mood } from './Feedback'
 import { lessonFeedback } from './lessonFeedback'
 import { traceLine } from './trails'
@@ -28,22 +28,12 @@ import {
 import { explain } from '../tutor.js'
 import { Stage } from './Stage'
 import { useDesk } from './desk'
-import {
-  chapters,
-  lessons,
-  replay,
-  aid,
-  accepted,
-  obstacle,
-  record,
-  canEarn,
-  sideName,
-  type Attempt,
-} from './academy'
+import { chapters, lessons, replay, aid, accepted, obstacle, record, canEarn, type Attempt } from './academy'
 import { Puzzles, Lab, Study } from './Practice'
-import { RookGuide, type Part } from './FirstMove'
+import { RookGuide, PiecePattern, type Part } from './FirstMove'
 import Language from './Language'
 import './training.css'
+import './lesson-focus.css'
 import { LessonPath } from './LessonPath'
 import { LessonTrack, Achievement, PaceButton } from './LessonTrack'
 import { startPatch, recommendation, nextLesson, savedLesson } from './journey'
@@ -84,7 +74,21 @@ export function Hints({ level, hint }: { level: number; hint: (n: number) => voi
 type Warmup = NonNullable<ReturnType<typeof teachPlan>['choices']>
 type Option = Warmup['options'][number]
 
+function Idea({ label, children }: { label: string; children: string }) {
+  return (
+    <details className="lesson-idea">
+      <summary>
+        <BookOpen size={16} />
+        {label}
+      </summary>
+      <p>{children}</p>
+    </details>
+  )
+}
+
 function Spot({
+  diagram,
+  skip,
   q,
   chosen,
   answer,
@@ -94,6 +98,8 @@ function Spot({
   showClue,
   pulse,
 }: {
+  diagram?: string
+  skip?: () => void
   q: Warmup
   chosen?: Option
   answer: (o: Option) => void
@@ -105,7 +111,10 @@ function Spot({
 }) {
   return (
     <section className="challenge lesson-check">
-      <h3>{q.prompt}</h3>
+      <div className="lesson-prompt">
+        {diagram && <PiecePattern id={diagram} />}
+        <h3>{q.prompt}</h3>
+      </div>
       <div className="options">
         {q.options.map((o, j) => (
           <button
@@ -128,17 +137,25 @@ function Spot({
           {chosen.why}
         </Verdict>
       )}
-      {clue ? (
+      {clue && (
         <div className="coach-clue">
           <Lightbulb />
           {q.hint}
         </div>
-      ) : (
-        <div className="quiz-tools">
-          <button onClick={showClue}>
-            <Lightbulb />
-            Hint
-          </button>
+      )}
+      {(!clue || skip) && (
+        <div className="quiz-tools task-skip">
+          {!clue && (
+            <button onClick={showClue}>
+              <Lightbulb />
+              Hint
+            </button>
+          )}
+          {skip && (
+            <button className="skip-spot" onClick={skip}>
+              Go to move <ArrowRight />
+            </button>
+          )}
         </div>
       )}
     </section>
@@ -462,7 +479,6 @@ function Learn() {
         }}
       />
     ) : null
-  const turn = sideName(pos)
   const intro =
     l.id === 'c01-l04' && last?.lan === 'c7c6'
       ? 'The king is safe again. Follow the diagonal from your queen to the king.'
@@ -491,15 +507,17 @@ function Learn() {
         : current.isCheckmate()
           ? 'Checkmate'
           : 'Well played'
-      : first
-        ? 'Your first move'
-        : isReply
-          ? 'Predict the reply'
-          : spotting
-            ? 'Let’s look'
+      : answered
+        ? 'You found it!'
+        : first
+          ? 'Your first move'
+          : isReply
+            ? 'Predict the reply'
             : l.test
               ? 'Your challenge'
-              : 'Your move'
+              : spotting
+                ? 'Pick a square'
+                : 'Make your move'
   const pins = tappable
     ? quickMoves.map((m, n) => ({
         square: m.to,
@@ -720,19 +738,27 @@ function Learn() {
           <button onClick={() => review(l.fen, moves, cursor)}>Explore here</button>
         </div>
       ) : (
-        <div className="stack bw-lesson owl-lesson" key={l.id + '-' + i}>
+        <div className={'stack bw-lesson owl-lesson' + (scene ? '' : ' lesson-focus')} key={l.id + '-' + i}>
           <div className="owl-heading">
             <Owl mood={mood} />
-            <div>
-              <small>
-                {scene
-                  ? 'Replay · ' + (frame + 1) + ' of 3'
-                  : complete
-                    ? 'Lesson complete'
-                    : turn + ' to move' + (l.test ? ' · Chapter challenge' : '')}
-              </small>
-              <h2>{heading}</h2>
-            </div>
+            {scene ? (
+              <div>
+                <small>Replay · {frame + 1} of 3</small>
+                <h2>{heading}</h2>
+              </div>
+            ) : (
+              <div className="focus-status" aria-live="polite">
+                {(answered || complete) && <CheckCircle2 />}
+                <div>
+                  <h2>{heading}</h2>
+                  {complete && (
+                    <small className="round-credit">
+                      {t.independent ? 'Solved independently' : 'Practice recorded'}
+                    </small>
+                  )}
+                </div>
+              </div>
+            )}
             {!scene && !complete && !l.test && <PaceButton />}
             <TutorAudio />
           </div>
@@ -750,6 +776,24 @@ function Learn() {
             <MoveTutorial scene={scene} frame={frame} change={changeScene} />
           ) : complete ? (
             <>
+              {checking && (
+                <QuickQuiz
+                  question={question}
+                  options={options}
+                  answer={quizAnswer}
+                  choose={chooseQuiz}
+                  pulse={pulse}
+                />
+              )}
+              {quizAnswer && (
+                <Verdict
+                  key={quizAnswer + pulse}
+                  right={solvedQuiz}
+                  title={solvedQuiz ? 'That’s right!' : 'Look again'}
+                >
+                  {response}
+                </Verdict>
+              )}
               <Achievement chapter={chapter} />
               {last && (
                 <div className="move-receipt earned-move">
@@ -771,27 +815,9 @@ function Learn() {
                   {explainButton}
                 </div>
               )}
-              {checking && (
-                <QuickQuiz
-                  question={question}
-                  options={options}
-                  answer={quizAnswer}
-                  choose={chooseQuiz}
-                  pulse={pulse}
-                />
-              )}
-              {quizAnswer && (
-                <Verdict
-                  key={quizAnswer + pulse}
-                  right={solvedQuiz}
-                  title={solvedQuiz ? 'That’s right!' : 'Look again'}
-                >
-                  {response}
-                </Verdict>
-              )}
               {next ? (
                 <button
-                  className={'wide next-lesson primary studio-next ' + (solvedQuiz ? 'earned' : '')}
+                  className={'wide next-lesson primary studio-next ' + (checking ? 'pending' : 'earned')}
                   aria-label={
                     first && next === lessons[1]
                       ? 'Try another rook'
@@ -825,9 +851,6 @@ function Learn() {
                   Back to Today <ArrowRight />
                 </button>
               )}
-              <small className="round-credit">
-                {t.independent ? 'Solved independently' : 'Practice recorded'}
-              </small>
               <div className="lesson-tools row">
                 <button onClick={() => open(l.id, true)}>
                   <RotateCcw />
@@ -840,7 +863,7 @@ function Learn() {
                     }}
                   >
                     <summary>How to read Rd7</summary>
-                    <RookGuide minimal complete selected={false} part={part} setPart={selectPart} />
+                    <RookGuide part={part} setPart={selectPart} />
                   </details>
                 ) : (
                   readMove
@@ -857,42 +880,23 @@ function Learn() {
             </>
           ) : (
             <>
-              {lead.replay}
               {spotting && q && (
-                <>
-                  <div className="round-clue">
-                    {i > 0 ? (
-                      <>
-                        {explainButton}
-                        <span>{intro}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Zap size={16} />
-                        <span>{intro}</span>
-                      </>
-                    )}
-                  </div>
-                  <Spot
-                    q={q}
-                    answer={chooseSpot}
-                    chosen={chosen}
-                    hover={hover}
-                    over={over}
-                    clue={clue}
-                    showClue={() => {
-                      if (!t.helped && !t.missed) save({ helped: true }, { attempts: mark('hinted') })
-                      clueOn(true)
-                      cue('hint', p.prefs)
-                    }}
-                    pulse={pulse}
-                  />
-                </>
-              )}
-              {!spotting && answered && chosen && !tappable && (
-                <Verdict title="You found it!" right>
-                  {chosen.why}
-                </Verdict>
+                <Spot
+                  diagram={i === 0 && !l.test ? l.id : undefined}
+                  skip={isReply ? undefined : showStep}
+                  q={q}
+                  answer={chooseSpot}
+                  chosen={chosen}
+                  hover={hover}
+                  over={over}
+                  clue={clue}
+                  showClue={() => {
+                    if (!t.helped && !t.missed) save({ helped: true }, { attempts: mark('hinted') })
+                    clueOn(true)
+                    cue('hint', p.prefs)
+                  }}
+                  pulse={pulse}
+                />
               )}
               {isReply ? (
                 <>
@@ -903,26 +907,13 @@ function Learn() {
                     </button>
                     <small>Take your time.</small>
                   </div>
-                  {readMove}
                 </>
               ) : (
                 <>
-                  {spotting ? (
-                    <div className="task-skip">
-                      <button onClick={showStep}>
-                        Go to move <ArrowRight />
-                      </button>
-                    </div>
-                  ) : (
+                  {!spotting && (
                     <>
                       {tappable ? (
                         <section className="challenge lesson-check quick-play">
-                          {!failed && chosen?.correct && (
-                            <strong role="status" className="quick-hit">
-                              <CircleCheck />
-                              You found it! <span>{chosen?.why}</span>
-                            </strong>
-                          )}
                           <h3>
                             <img alt="" src={'./' + quickMoves[0].color + quickMoves[0].piece + '.svg'} />
                             {plan.task}
@@ -946,7 +937,6 @@ function Learn() {
                               </button>
                             ))}
                           </div>
-                          <small>Tap a number or move the piece yourself.</small>
                         </section>
                       ) : (
                         <div className={'move-task ' + (guided ? 'rook-task' : '')}>
@@ -966,8 +956,6 @@ function Learn() {
                                     ? 'Which black piece is in a straight line?'
                                     : 'That’s your king. Look for the castle-shaped rook.'}
                               </p>
-                            ) : !l.test && !failed && !answered && !t.hint && !selected ? (
-                              <p>{plan.idea}</p>
                             ) : null}
                           </div>
                         </div>
@@ -999,20 +987,25 @@ function Learn() {
                       <Hints level={t.hint || 0} hint={hint} />
                     </>
                   )}
-                  {first && (
-                    <div className="rook-guide">
-                      <RookGuide
-                        complete={false}
-                        minimal
-                        selected={picked}
-                        part={part}
-                        setPart={selectPart}
-                      />
-                    </div>
-                  )}
-                  {i > 0 && readMove}
                 </>
               )}
+              {(lead.replay || explainButton || (!l.test && !failed && !t.hint && !selected)) && (
+                <div className="lesson-context">
+                  {lead.replay}
+                  {explainButton}
+                  {answered && chosen ? (
+                    <Idea label="Why that square?">{chosen.why}</Idea>
+                  ) : !l.test && !failed && !t.hint && !selected ? (
+                    <Idea label={i > 0 ? 'What changed?' : 'How it works'}>{intro}</Idea>
+                  ) : null}
+                </div>
+              )}
+              {first && (
+                <div className="rook-guide">
+                  <RookGuide part={part} setPart={selectPart} />
+                </div>
+              )}
+              {i > 0 && readMove}
             </>
           )}
           {!scene && (
@@ -1030,9 +1023,7 @@ function Learn() {
               <span>
                 <Dumbbell />
               </span>
-              <span>
-                Practise this position<small>Try it again or play both sides</small>
-              </span>
+              <span>Practise this position</span>
               <ChevronRight size={18} />
             </button>
           )}

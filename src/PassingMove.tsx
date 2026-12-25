@@ -48,24 +48,31 @@ function Preview({
       <div className="stack bw-lesson owl-lesson passing-preview">
         <div className="owl-heading">
           <Owl />
-          <div>
-            <small>Black’s last move</small>
-            <h2>Two steps in one turn</h2>
-          </div>
+          <h2>Watch the black pawn</h2>
           <TutorAudio />
         </div>
         <section className="lesson-film" aria-live="polite">
+          <div className="pawn-push" aria-hidden="true">
+            <div>
+              <span>{!moved && <img src="./bp.svg" alt="" />}</span>
+              {move.from}
+            </div>
+            <ArrowRight />
+            <div className={moved ? 'crossed' : ''}>
+              <span>{moved && <i />}</span>
+              {moved ? crossed : '…'}
+            </div>
+            <ArrowRight />
+            <div>
+              <span>{moved && <img src="./bp.svg" alt="" />}</span>
+              {move.to}
+            </div>
+          </div>
           <p>
             {moved
-              ? 'The pawn crossed ' + crossed + ' and stopped on ' + move.to + '.'
-              : 'Watch the black pawn on ' + move.from + '.'}
+              ? 'It passed through ' + crossed + ' to reach ' + move.to + '.'
+              : 'It can move two squares from ' + move.from + '.'}
           </p>
-          <div className="move-receipt">
-            <span>
-              <img src="./bp.svg" alt="Black pawn" />
-              {move.from} <ArrowRight /> {moved ? crossed : '…'} <ArrowRight /> {move.to}
-            </span>
-          </div>
           {manual && (
             <button onClick={() => setMoved(!moved)}>
               {moved ? <RotateCcw /> : <PlayCircle />}
@@ -89,8 +96,7 @@ export function usePassingMove(lesson: Lesson, enabled: boolean, autoplay: boole
   useEffect(() => {
     if (!push) setSession(undefined)
   }, [push])
-  const animate =
-    !!push && !!p.prefs.motion && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const animate = !!push && !!p.prefs.motion && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const manual = session?.id === lesson.id && session.manual
   const active = !!push && (manual || (autoplay && animate && session?.id !== lesson.id))
   const preview = active && push && (

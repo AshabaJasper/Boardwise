@@ -110,6 +110,7 @@ try {
   await click('Casual')
   await click('Start game')
   await move('e2e4')
+  await page.getByRole('button', { name: 'History', exact: true }).click()
   await page.locator('.moveline button').nth(1).waitFor({ timeout: 15000 })
   assert.equal((await saved()).game.moves.length, 2)
   await click('Export PGN')

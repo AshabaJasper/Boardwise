@@ -1,6 +1,6 @@
 import { Chess, SQUARES, type Square, type Color, type Move } from 'chess.js'
 import extra from '../content/challenges.json'
-import { puzzles, pieceNames, replay, type Puzzle } from './academy'
+import { puzzleById, pieceNames, replay, type Puzzle } from './academy'
 
 export type Kind = 'trap' | 'forced' | 'survive' | 'capture' | 'net' | 'combo' | 'personal'
 type Situation = {
@@ -295,7 +295,6 @@ export const traps: Scenario[] = [
 
 // Pre-index the shipped bank to keep launch and switching packs instant.
 // Tests reconstruct and verify each choice. A source is used at most once.
-const source = new Map(puzzles.map((p) => [p.id, p]))
 const index = {
   forced:
     '0EMws 06GFd 0C587 0Imhd 06scF 031PB 0AFRX 07ZWX 01FCo 0A7eV 00XL2 0Ew8N 0971v 0FTtN 0MtG8 0MwR1 04ntl 0C4FM 04bxb 02Mfp 04k1Y 05nsE 0BDFq 0HJPY 00ICz 0FuFJ 0JGVg 00l68 0FAkv 0263h 07YoN 0B9iA 05HoS 074ux 0CmCn 05HEv 00rva 07wr7 0Clgm 01NPD 0KJ2C 0G5it 0NtlP 0DogY 0AFYZ 08zLJ 0LGm1 0Bz7e 0L3FE 0ABBc 0G0L9 0Ltas 0NUCt 01Jpm 0I4GW 0M6e1 0Kk46 0GpY2 0Og4O 06pDG 0ByKg 01d2J 06CUg 0NrDF 09KPu 0NYWd 01riG 0Kfdk 029M7 0LcG1 01Z1w 09c6n 051YJ 0KP8g 0OhZ5 097wk 0Ay2s 058MB 0OdFq 0A5sQ 05FEk 07tSd 0FRXk 0KpcZ 0JblX 08RJX 0I1MJ 0KXc1 0Bc8V 07Hd9 0CYaa 0LiLg 04DZk 0Mvwc 09nfc 08px6 0JQZ4 03Iup 0Cb7u 0O753 01wET 0E5pf 0M5Ln 062e9 0Bsf6 0IKMV 0IxiY 0J4hX 03uRJ 0HLAQ 0K3Ll 07iyz 0LWV1 0NDot 01JEA 0H1aa 0HE1I 0HY7v 0K4vt 0Iz8I 0KfyN'.split(
@@ -323,7 +322,7 @@ export type Deck = Record<Kind, Card[]>
 function bank(kind: keyof typeof index) {
   const reverse = kind === 'forced' || kind === 'survive'
   return [...index[kind], ...extra[kind]].flatMap((id) => {
-    const entry = source.get(id)
+    const entry = puzzleById(id)
     if (!entry) return []
     return [
       {
@@ -336,20 +335,23 @@ function bank(kind: keyof typeof index) {
     ]
   })
 }
-const built: Omit<Deck, 'personal'> = {
-  trap: traps.map((scene, i) => ({
-    kind: 'trap',
-    id: 'trap-' + (i + 1),
-    fen: scene.fen,
-    setup: [scene.last],
-    line: [scene.move],
-    scene,
-  })),
-  forced: bank('forced'),
-  survive: bank('survive'),
-  capture: bank('capture'),
-  net: bank('net'),
-  combo: bank('combo'),
+let bundled: Omit<Deck, 'personal'> | undefined
+function builtInDeck() {
+  return (bundled ??= {
+    trap: traps.map((scene, i) => ({
+      kind: 'trap',
+      id: 'trap-' + (i + 1),
+      fen: scene.fen,
+      setup: [scene.last],
+      line: [scene.move],
+      scene,
+    })),
+    forced: bank('forced'),
+    survive: bank('survive'),
+    capture: bank('capture'),
+    net: bank('net'),
+    combo: bank('combo'),
+  })
 }
 export function deck(retries: Puzzle[] = []): Deck {
   const personal: Card[] = []
@@ -367,7 +369,7 @@ export function deck(retries: Puzzle[] = []): Deck {
       /* Ignore an unavailable or malformed review position. */
     }
   }
-  return { ...built, personal }
+  return { ...builtInDeck(), personal }
 }
 export type Run = {
   mixed?: boolean
@@ -431,17 +433,19 @@ const piece = (b: Chess, s: Square) =>
   b.get(s) ? pieceNames[b.get(s)!.type] + ' on ' + s : 'empty square ' + s
 const mate = (b: Chess) => b.moves({ verbose: true }).find((m) => m.san.endsWith('#'))
 const canMate = (b: Chess) => b.moves().some((m) => m.endsWith('#'))
-export function free(m: Move) {
-  if (!m.captured || m.isEnPassant()) return false
-  return !new Chess(m.after).moves({ verbose: true }).some((r) => r.to === m.to || r.san.endsWith('#'))
+function punishment(m: Move) {
+  return new Chess(m.after).moves({ verbose: true }).find((r) => r.to === m.to || r.san.endsWith('#'))
 }
+export function free(m: Move) {
+  return !!m.captured && !m.isEnPassant() && !punishment(m)
+}
+const safeEscape = (m: Move) => !canMate(new Chess(m.after))
 export function escapeMoves(b: Chess) {
-  return b.moves({ verbose: true }).filter((m) => !canMate(new Chess(m.after)))
+  return b.moves({ verbose: true }).filter(safeEscape)
 }
 export function solution(c: Card, moves: string[]) {
-  const b = location(c, moves)
-  if (c.kind === 'survive') return escapeMoves(b)[0].lan
-  if (c.kind === 'combo' && moves.length === 2) return mate(b)!.lan
+  if (c.kind === 'survive') return location(c, moves).moves({ verbose: true }).find(safeEscape)!.lan
+  if (c.kind === 'combo' && moves.length === 2) return mate(location(c, moves))!.lan
   return c.line[moves.length]
 }
 
@@ -467,8 +471,8 @@ function enemySquares(b: Chess) {
     .filter((p) => p && p.color !== b.turn() && p.type !== 'k')
     .map((p) => p!.square)
 }
-export function question(c: Card, moves: string[] = []): Choice | undefined {
-  const b = location(c, moves)
+export function question(c: Card, moves: string[] = [], board?: Chess): Choice | undefined {
+  const b = board ?? location(c, moves)
   if (
     moves.length === 1 &&
     (c.kind === 'combo' || c.kind === 'personal') &&
@@ -513,7 +517,7 @@ export function question(c: Card, moves: string[] = []): Choice | undefined {
     const checker = b.attackers(king, other(b.turn()))[0]
     const options = trio(c.id, checker, enemySquares(b), [])
     return {
-      question: 'Which enemy piece is checking your king?',
+      question: 'Which piece is checking your king?',
       answer: checker,
       options,
       hint: 'Trace attacks toward your king on ' + king + '. A knight can jump.',
@@ -526,30 +530,37 @@ export function question(c: Card, moves: string[] = []): Choice | undefined {
   }
   if (c.kind === 'capture') {
     const moves = b.moves({ verbose: true })
-    const safe = moves.filter(free).map((m) => m.to)
     const target = c.line[0].slice(2, 4) as Square
+    // A second piece could capture the same target safely. Exclude that square
+    // from the alternatives and reuse each tested reply in the feedback.
+    const safe = new Set([target])
+    const counters = new Map<Square, { grab: Move; reply: Move }>()
+    for (const grab of moves) {
+      if (!grab.captured || grab.isEnPassant() || safe.has(grab.to)) continue
+      const reply = punishment(grab)
+      if (!reply) safe.add(grab.to)
+      else if (!counters.has(grab.to)) counters.set(grab.to, { grab, reply })
+    }
     const options = trio(
       c.id,
       target,
       [...moves.filter((m) => m.captured).map((m) => m.to), ...enemySquares(b)],
-      safe,
+      [...safe],
     )
     return {
-      question: 'Which enemy piece can you take without an immediate recapture or mate?',
+      question: 'Which piece can you take safely?',
       answer: target,
       options,
-      hint: 'Trace your attacks. Could an enemy piece land on that same square next?',
+      hint: 'After you take it, can they take back or give mate?',
       notes: options.map((s) => {
         if (s === target)
           return 'You can take the ' + piece(b, s) + ' without being taken back on that square.'
-        const grabs = moves.filter((m) => m.captured && !m.isEnPassant() && m.to === s)
-        if (!grabs.length) return 'You have no legal capture on ' + s + '.'
-        const r = new Chess(grabs[0].after)
-          .moves({ verbose: true })
-          .find((m) => m.to === s || m.san.endsWith('#'))!
-        return r.san.endsWith('#')
-          ? 'That capture allows mate on ' + r.to + '.'
-          : 'After the ' + name(grabs[0]) + ' takes, the ' + name(r) + ' can take back.'
+        const counter = counters.get(s)
+        if (!counter) return 'You have no legal capture on ' + s + '.'
+        const { grab, reply } = counter
+        return reply.san.endsWith('#')
+          ? 'That capture allows mate on ' + reply.to + '.'
+          : 'After the ' + name(grab) + ' takes, the ' + name(reply) + ' can take back.'
       }),
     }
   }
@@ -558,6 +569,13 @@ export function neighbours(s: Square) {
   return SQUARES.filter(
     (q) => q !== s && Math.abs(q.charCodeAt(0) - s.charCodeAt(0)) <= 1 && Math.abs(+q[1] - +s[1]) <= 1,
   )
+}
+// Keep the diagram in the same orientation and clip it at the board edges.
+export function exitDiagram(king: Square, flip: boolean) {
+  const nearby = neighbours(king)
+  const squares = SQUARES.filter((s) => s === king || nearby.includes(s))
+  const columns = new Set(squares.map((s) => s[0])).size
+  return { squares: flip ? squares.reverse() : squares, columns }
 }
 export function exits(b: Chess) {
   const king = b.findPiece({ type: 'k', color: b.turn() })[0]
@@ -700,14 +718,12 @@ export function task(c: Card, moves: string[]) {
   const stageTwo = moves.length === 2
   const goal = {
     trap: c.scene?.goal || '',
-    forced: 'Only one legal move stops the check. Find it.',
-    survive: 'Stop the check without allowing mate on the very next move.',
-    capture: 'Take an enemy piece without allowing an immediate recapture on that square or mate.',
-    net: 'Deliver checkmate in one move.',
-    combo: stageTwo
-      ? 'Finish with checkmate now.'
-      : 'Force mate in at most two of your moves. Every reply must lead to mate.',
-    personal: stageTwo ? 'Find the follow-up saved in Review.' : 'Find the move from your saved analysis.',
+    forced: 'Find the only way out of check.',
+    survive: 'Escape check and survive their next move.',
+    capture: 'Take a piece. Avoid an immediate recapture or mate.',
+    net: 'Checkmate in one.',
+    combo: stageTwo ? 'Finish with checkmate now.' : 'Force checkmate in two moves or fewer.',
+    personal: stageTwo ? 'Find the follow-up saved in Review.' : 'Recall the move you saved.',
   }[c.kind]
   const hint = {
     trap: c.scene?.hint || '',

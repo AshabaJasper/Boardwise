@@ -1,7 +1,39 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { puzzles, candidates, matchingPuzzles, record, type Attempt, type Puzzle } from '../src/academy'
-import { rememberPuzzles, pickPuzzle, signature, setNames } from '../src/puzzleMix'
+import {
+  puzzles,
+  puzzleById,
+  candidates,
+  matchingPuzzles,
+  record,
+  type Attempt,
+  type Puzzle,
+} from '../src/academy'
+import { rememberPuzzles, rotatePuzzles, pickPuzzle, signature, setNames } from '../src/puzzleMix'
+
+test('Adaptive shortlist keeps the same order as a stable full ranking, even at a tied cutoff', () => {
+  const pool = puzzles.slice(0, 200).map((p, i) => ({ ...p, rating: 600 + (i % 12) - 3 }))
+  const index = new Map(pool.map((p) => [p.id, p]))
+  const sorted = [...pool].sort((a, b) => Math.abs(a.rating - 600) - Math.abs(b.rating - 600))
+  assert.deepEqual(rotatePuzzles(pool, index, []), sorted.slice(0, 22))
+  assert.deepEqual(rotatePuzzles(pool.slice(0, 2), index, []), [pool[1], pool[0]])
+  assert.deepEqual(rotatePuzzles([], index, []), [])
+})
+
+test('Resume prefers a saved retry. The mistakes queue respects the latest puzzle attempt.', () => {
+  const first = puzzles[0],
+    second = puzzles[1]
+  const retry = { ...first, themes: ['personal'] }
+  assert.equal(puzzleById(first.id), first)
+  assert.equal(puzzleById(first.id, [retry]), retry)
+  assert.equal(puzzleById('missing'), undefined)
+  const attempts = [
+    record([], 'puzzle', first.id, first.themes, 'incorrect', 1),
+    record([], 'puzzle', second.id, second.themes, 'hinted', 2),
+    record([], 'puzzle', first.id, first.themes, 'independent', 3),
+  ]
+  assert.deepEqual(matchingPuzzles({ queue: 'My mistakes' }, attempts, [retry]), [retry, second])
+})
 
 test('Every puzzle set offers distinct boards from both perspectives', () => {
   for (const pack of setNames) {

@@ -1,17 +1,8 @@
 import { useState, useRef, useMemo, useEffect, useLayoutEffect, type ReactNode } from 'react'
 import { Chess, SQUARES, type Square, type Move } from 'chess.js'
-import {
-  ArrowLeftRight,
-  MoveUpRight,
-  Crosshair,
-  Keyboard,
-  MessageCircle,
-  PlayCircle,
-  ChevronLeft,
-  ChevronRight,
-  X,
-} from 'lucide-react'
-import Language from './Language'
+import { ArrowLeftRight, MoveUpRight, Crosshair, Keyboard, MessageCircle, PlayCircle, X } from 'lucide-react'
+import { MoveHistory } from './MoveHistory'
+import { boardLine, type BoardLine } from './boardLine'
 import { useInlineOwl } from './InlineOwl'
 import { cue } from './sound'
 import { traceLine } from './trails'
@@ -60,14 +51,7 @@ interface Props {
   isLesson?: boolean
   onSquare?: (sq: string) => boolean
 }
-function position(fen: string, moves: string[]) {
-  const b = new Chess(fen)
-  const history = moves.map((u) => b.move(u))
-  return {
-    history,
-    at: (i: number) => new Chess(i ? history[i - 1].after : fen),
-  }
-}
+const reversedSquares = [...SQUARES].reverse()
 function pieces(placement: string) {
   const map: Record<string, string> = {}
   placement
@@ -117,13 +101,19 @@ export function Stage(props: Props) {
   const competitive = props.competitive || locked(p),
     assist = !competitive && !setup && !frozen
   const key = moves.join(' ')
-  const { history, at } = useMemo(() => position(fen, moves), [fen, key])
+  const previous = useRef<BoardLine | undefined>(undefined)
+  const line = useMemo(() => boardLine(fen, moves, previous.current), [fen, key])
+  useLayoutEffect(() => {
+    previous.current = line
+  }, [line])
+  const { history } = line
   const [showing, watch] = useState<'before' | 'moving' | 'idle'>('idle')
   const watching = showing !== 'idle' && cursor > 0
-  const board = useMemo(() => at(cursor), [history, cursor])
+  const board = useMemo(() => new Chess(history[cursor - 1]?.after ?? fen), [history, cursor, fen])
   const pos = board.fen(),
     last = frozen || setup ? undefined : history[cursor - 1]
-  const shown = frozen ? new Chess(fen) : watching && showing === 'before' ? at(cursor - 1) : board
+  const diagram = frozen ? fen : watching && showing === 'before' ? history[cursor - 1]?.before : undefined
+  const shown = useMemo(() => (diagram ? new Chess(diagram) : board), [diagram, board])
   useEffect(() => {
     if (showing === 'idle') return
     const t = setTimeout(
@@ -161,14 +151,15 @@ export function Stage(props: Props) {
   } | null>(null)
   const box = useRef<HTMLDivElement>(null),
     pane = useRef<HTMLElement>(null)
-  const visible = pieces(setup || shown.fen())
+  const placement = setup || diagram || pos
+  const visible = useMemo(() => pieces(placement), [placement])
   const selected = ghost ? dragStart.current?.s || '' : from
   const legal = useMemo(
     () => (selected ? board.moves({ square: selected as Square, verbose: true }) : []),
     [pos, selected],
   )
   const passing = legal.find((m) => m.isEnPassant())
-  const order = flipped ? [...SQUARES].reverse() : SQUARES
+  const order = flipped ? reversedSquares : SQUARES
   const idx = (sq: string) => order.indexOf(sq as Square)
   function squareAt(clientX: number, clientY: number) {
     const rect = box.current!.getBoundingClientRect()
@@ -647,6 +638,7 @@ export function Stage(props: Props) {
               <button
                 title="Flip board"
                 aria-label="Flip board"
+                aria-pressed={reversed}
                 onClick={() => {
                   clear()
                   reverse(!reversed)
@@ -732,37 +724,13 @@ export function Stage(props: Props) {
             </div>
           )}
           {!answering && onCursor && !props.hideMoves && !frozen && history.length > 0 && (
-            <div className="moves">
-              <div className="row">
-                <button aria-label="Previous move" disabled={!cursor} onClick={() => onCursor(cursor - 1)}>
-                  <ChevronLeft />
-                </button>
-                <button onClick={() => onCursor(0)}>Start</button>
-                <button onClick={() => onCursor(history.length)}>Latest</button>
-                <button
-                  disabled={cursor === history.length}
-                  aria-label="Next move"
-                  onClick={() => onCursor(cursor + 1)}
-                >
-                  <ChevronRight />
-                </button>
-              </div>
-              <div className="moveline">
-                {history.map((m, i) => (
-                  <button key={i} aria-current={i === cursor - 1} onClick={() => onCursor(i + 1)}>
-                    {m.color === 'w' || i === 0
-                      ? m.before.split(' ')[5] + (m.color === 'w' ? '. ' : '… ')
-                      : ''}
-                    {m.san}
-                  </button>
-                ))}
-              </div>
-              {assist && p.page !== 'learn' && last && (
-                <div className="read-last">
-                  <Language lessonId="" move={last.lan} fen={last.before} />
-                </div>
-              )}
-            </div>
+            <MoveHistory
+              history={history}
+              cursor={cursor}
+              seek={onCursor}
+              review={p.page === 'review'}
+              explain={assist && p.page !== 'learn'}
+            />
           )}
           {qa.input}
         </aside>

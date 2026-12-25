@@ -1,0 +1,42 @@
+.line-progress {
+  display: flex;
+  gap: clamp(2px, 0.35vw, 6px);
+  height: 6px;
+}
+.line-progress i {
+  flex: 2;
+  border-radius: 4px;
+  background: var(--line);
+}
+.line-progress i:nth-child(even) {
+  flex: 1;
+}
+.line-progress .is-done {
+  background: #21ae78;
+}
+.line-progress .is-next {
+  background: #ecb037;
+}
+.bw-practice .drill-help {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.65em;
+  flex-wrap: wrap;
+  font-size: 0.87rem;
+  align-items: center;
+}
+.drill-help > button {
+  padding: 0.35em 0.6em;
+}
+.bw-practice .prediction-line li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0.3em 0.5em;
+  background: var(--paper);
+  border-radius: 0.55em;
+}
+.prediction-line li img {
+  width: 1.4em;
+  height: 1.4em;
+}

@@ -40,16 +40,63 @@
   padding: 0.42em 0.62em;
   border-radius: 9px;
 }
-.reaction-list {
+.reaction-list,
+.match-latest {
   display: grid;
-  gap: 0.45em;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
 }
-.reaction-line {
-  padding: 0.62em 0.72em;
-  border-radius: 11px;
+.reaction-line,
+.match-latest > div {
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+  align-content: start;
+  padding: 0.8em 0.25em;
+  border-radius: 12px;
   background: var(--paper);
-  box-shadow: var(--tactile);
-  animation: reaction-in 0.3s ease-out;
+  text-align: center;
+  animation: reaction-in 0.25s ease-out;
+}
+.match-latest > div {
+  background: var(--bg);
+}
+.reaction-line:only-child {
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5em;
+  padding-inline: 0.75em;
+}
+.reaction-line small,
+.match-latest small {
+  font-size: 0.78em;
+  font-weight: 680;
+}
+.move-diagram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.34em;
+  font-size: clamp(1rem, 1.38vw, 1.3rem);
+  font-variant-numeric: tabular-nums;
+}
+.move-diagram b {
+  letter-spacing: -0.03em;
+  font-weight: 780;
+}
+.move-diagram img {
+  width: 1.92em;
+  aspect-ratio: 1;
+  padding: 0.13em;
+  border-radius: 0.48em;
+  background: var(--lightSq);
+}
+.move-diagram svg {
+  width: 1em;
+  height: 1em;
+  color: var(--green);
+  stroke-width: 2.4;
 }
 .reaction-line.again,
 .rematch-drill[data-result='again'] {
@@ -62,35 +109,62 @@
   color: var(--correct-ink);
 }
 .reaction-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.89em;
-  gap: 0.3em 0.7em;
-  flex-wrap: wrap;
-}
-.reaction-label span {
   display: inline-flex;
+  justify-content: center;
   gap: 0.35em;
   align-items: center;
-  font-weight: 760;
+  line-height: 1.25;
+  font-size: 0.86em;
+  font-weight: 680;
   color: var(--green);
 }
-.reaction-line.again .reaction-label span {
+.reaction-line.again :is(.reaction-label, small) {
   color: var(--retry-ink);
 }
 .reaction-label svg,
 .cousin-record svg {
-  width: 1.23em;
-  height: 1.23em;
+  flex: none;
+  width: 1.16em;
+  height: 1.16em;
 }
-.reaction-label b {
-  font-weight: 650;
-  font-size: 0.93em;
-  opacity: 0.89;
-  font-variant-numeric: tabular-nums;
+.game-reaction .reaction-heading {
+  gap: 0.25em;
 }
-.reaction-line p,
+.game-reaction .reaction-heading .owl {
+  width: 2.9em;
+}
+.game-reaction .reaction-why,
+.rematch-reason summary {
+  border: none;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  padding: 0.27em 0.4em;
+  font-size: 0.88em;
+}
+.rematch-reason summary::-webkit-details-marker {
+  display: none;
+}
+.rematch-reason summary svg {
+  width: 1.16em;
+  height: 1.16em;
+}
+.game-reaction .reaction-why[aria-expanded='true'] svg,
+.rematch-reason[open] summary svg {
+  rotate: 180deg;
+}
+.reaction-explanation {
+  display: grid;
+  gap: 0.5em;
+  animation: reaction-in 0.22s ease-out;
+}
+.reaction-explanation b {
+  display: block;
+  font-size: 0.9em;
+  color: var(--green);
+}
+.reaction-explanation p,
 .rematch-lesson p,
 .rematch-drill p {
   font-size: 0.94em;
@@ -118,10 +192,10 @@
   font-size: 0.91rem;
   list-style: none;
 }
-.cousin-record summary > svg:last-child {
+.cousin-record summary > svg:last-of-type {
   margin-left: auto;
 }
-.cousin-record[open] summary > svg:last-child {
+.cousin-record[open] summary > svg:last-of-type {
   transform: rotate(180deg);
 }
 .cousin-record summary b {
@@ -182,11 +256,73 @@
     gap: 0.48em;
     padding: 0.65em;
   }
-  .reaction-line p {
+  .reaction-explanation p {
     font-size: 0.89em;
   }
 }
 
+.practice-guide.game-reaction,
+.match-latest {
+  container-type: inline-size;
+}
+@container (max-width: 315px) {
+  .move-diagram {
+    gap: 0.25em;
+    font-size: 0.94rem;
+  }
+  .move-diagram:has(img:nth-of-type(2)) {
+    gap: 0.13em;
+    font-size: 0.78rem;
+  }
+  .reaction-line:only-child {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .reaction-label {
+    font-size: 0.79em;
+  }
+  .game-reaction .reaction-heading .owl {
+    width: 2.35em;
+  }
+  .game-reaction .reaction-heading button {
+    font-size: 0.8rem;
+    padding-inline: 0.42em;
+  }
+}
+@container (max-width: 242px) {
+  .reaction-line .reaction-label svg {
+    display: none;
+  }
+  .move-diagram {
+    font-size: 0.86rem;
+  }
+}
+@container (max-width: 360px) {
+  .cousin-record summary {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+  }
+  .cousin-record summary b {
+    grid-column: 1 / -1;
+  }
+  .cousin-record summary > svg:last-of-type {
+    grid-area: 1 / 3;
+  }
+  .cousin-track {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 550px) {
+  .match-panel .practice-guide.game-reaction {
+    padding: 7px;
+    gap: 4px;
+  }
+  .match-panel .reaction-line {
+    padding-block: 7px;
+    gap: 3px;
+  }
+}
 .room:has(.review-tools) header .row > button.primary {
   color: #fffaf0;
 }

@@ -14,47 +14,47 @@ const tagged =
 export const puzzleSets = {
   mixed: {
     name: 'Mixed',
-    prompt: 'Look for checks, captures and threats. What can they do in reply?',
+    prompt: 'Try a check, capture or threat.',
     matches: () => true,
   },
   quick: {
     name: 'Quick wins',
-    prompt: 'One or two moves of your own. What can you win?',
+    prompt: 'What can you win quickly?',
     matches: (x: Puzzle) => !!x.rating && x.rating <= 950 && x.moves.length <= 3,
   },
   mate: {
     name: 'Checkmate',
-    prompt: 'Can you check the king and cover every escape?',
+    prompt: 'Can you check the king and seal every exit?',
     matches: tagged('mate'),
   },
   tactics: {
     name: 'Forks & pins',
-    prompt: 'Can one piece attack two targets, or tie a defender to a more valuable piece?',
+    prompt: 'Attack two targets or pin a defender.',
     matches: tagged('fork', 'pin'),
   },
   defence: {
     name: 'Defence',
-    prompt: 'What is their biggest threat? Find a move that stops it.',
+    prompt: 'Stop their biggest threat.',
     matches: tagged('defensiveMove'),
   },
   pawns: {
     name: 'Pawns',
-    prompt: 'Which pawn can break through or stop the other side?',
+    prompt: 'Which pawn can break through or block a threat?',
     matches: tagged('advancedPawn', 'promotion', 'underPromotion', 'pawnEndgame', 'enPassant'),
   },
   opening: {
     name: 'Openings',
-    prompt: 'Look for a loose piece or an exposed king in the opening.',
+    prompt: 'Spot an undefended piece or an exposed king.',
     matches: tagged('opening'),
   },
   endgame: {
     name: 'Endgames',
-    prompt: 'Only a few pieces remain. Which king or pawn needs attention?',
+    prompt: 'Which king or pawn needs attention?',
     matches: tagged('endgame'),
   },
   deep: {
     name: 'Long lines',
-    prompt: 'Plan for at least four moves of your own. Start with the most forcing move.',
+    prompt: 'Which move gives them the fewest replies?',
     matches: (x: Puzzle) => x.moves.length >= 7,
   },
 } satisfies Record<string, SetInfo>
@@ -88,11 +88,20 @@ const motifs = [
   'endgame',
   'middlegame',
 ]
+// Library entries never change. Resolve each position’s main motif just once.
+const signatures = new WeakMap<Puzzle, string>()
 export function signature(x: Puzzle) {
-  return motifs.find((t) => x.themes?.includes(t)) || 'mixed'
+  let skill = signatures.get(x)
+  if (!skill) {
+    skill = motifs.find((t) => x.themes?.includes(t)) || 'mixed'
+    signatures.set(x, skill)
+  }
+  return skill
 }
 
 const recentLimit = 64
+const shortlist = 22
+const stages = ['opening', 'middlegame', 'endgame']
 export function rememberPuzzles(history: string[] = [], ...ids: (string | undefined)[]) {
   return [
     ...history.filter((id) => !ids.includes(id)),
@@ -134,32 +143,39 @@ export function rotatePuzzles(
       return r ? n + (r - n) * 0.15 + (a.outcome === 'independent' ? 55 : -50) : n
     }, 600)
   const target = Math.max(500, Math.min(2700, estimate)) + shift
+  const recentIndex = new Map(recent.map((id, i) => [id, i]))
+  const previousStage = stages.filter((t) => previous?.themes.includes(t))
+  const previousSide = previous && previous.fen[previous.fen.indexOf(' ') + 1]
   const score = (x: Puzzle) => {
-    const recentIndex = recent.lastIndexOf(x.id)
+    const index = recentIndex.get(x.id)
     const distance = Math.abs(target - (x.rating || target))
-    const skill = signature(x)
-    const lastTime = lastSkills.indexOf(skill)
-    const sameSide = previous && x.fen.split(' ')[1] === previous.fen.split(' ')[1]
+    const lastTime = lastSkills.length ? lastSkills.indexOf(signature(x)) : -1
+    const sameSide = previousSide && x.fen[x.fen.indexOf(' ') + 1] === previousSide
     const sameLength = previous && x.moves.length === previous.moves.length
-    const sameStage =
-      previous &&
-      ['opening', 'middlegame', 'endgame'].some((t) => x.themes.includes(t) && previous.themes.includes(t))
+    const sameStage = previousStage.some((t) => x.themes.includes(t))
     // Preserve rating bounds while preferring a fresh motif, a different
     // colour and varied line lengths over a run of similar one-move mates.
     return (
       distance +
-      (recentIndex >= 0 ? 10000 + recentIndex * 3500 : seen.has(x.id) ? 650 : 0) +
+      (index !== undefined ? 10000 + index * 3500 : seen.has(x.id) ? 650 : 0) +
       (lastTime < 0 ? 0 : [330, 155, 85, 40][lastTime]) +
       (sameSide ? 170 : 0) +
       (sameLength ? 85 : 0) +
       (sameStage ? 35 : 0)
     )
   }
-  return pool
-    .map((x) => ({ x, score: score(x) }))
-    .sort((a, b) => a.score - b.score)
-    .slice(0, 22)
-    .map((s) => s.x)
+  // Keep only the best 22, inserting after ties to preserve library order.
+  // Most positions miss the cutoff so don't allocate a score record for them.
+  const best: { puzzle: Puzzle; score: number }[] = []
+  for (const puzzle of pool) {
+    const value = score(puzzle)
+    if (best.length === shortlist && value >= best[shortlist - 1].score) continue
+    let index = best.length
+    while (index && best[index - 1].score > value) index--
+    best.splice(index, 0, { puzzle, score: value })
+    if (best.length > shortlist) best.pop()
+  }
+  return best.map((entry) => entry.puzzle)
 }
 
 // Random, personal and recall queues keep their exact membership. Shuffle

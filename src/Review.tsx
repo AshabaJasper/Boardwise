@@ -263,7 +263,7 @@ function StudyRoom({ t, archive, open }: { t: Study; archive: Study[]; open: (t:
         {editing ? (
           <>
             <h2>Place the pieces</h2>
-            <p>Pick a piece, then select squares to place it. Set each king once.</p>
+            <p>Pick a piece, then a square. Include both kings.</p>
             {['KQRBNP', 'kqrbnp'].map((row) => (
               <div className="review-pieces" key={row}>
                 {[...row].map((ch) => {
@@ -368,10 +368,7 @@ function StudyRoom({ t, archive, open }: { t: Study; archive: Study[]; open: (t:
                 {!n ? (
                   <>
                     <h2>Explore a position</h2>
-                    <p>
-                      Make a move, open a saved game or paste PGN or FEN in Files. Rewind and try a different
-                      move to start a variation.
-                    </p>
+                    <p>Move a piece or open a game to replay it.</p>
                     <button className="primary" onClick={() => show('Files')}>
                       Open game or position
                     </button>
@@ -387,7 +384,7 @@ function StudyRoom({ t, archive, open }: { t: Study; archive: Study[]; open: (t:
                   </>
                 ) : (
                   <>
-                    <h3>{terminalHere?.reason || turnHere + ' to move'}</h3>
+                    {terminalHere && <h3>{terminalHere.reason}</h3>}
                     {drill ? (
                       <RematchDrill
                         drill={drill}
@@ -405,14 +402,12 @@ function StudyRoom({ t, archive, open }: { t: Study; archive: Study[]; open: (t:
                             toggle={() => illustrate(picture ? '' : path)}
                           />
                         )}
-                        <small>
-                          {i === n
-                            ? 'Step back to try another move.'
-                            : 'Make another move to start a variation.'}{' '}
-                          {document.documentElement.hasAttribute('data-mobile')
-                            ? 'Tap ↗ below the board and drag to draw an arrow.'
-                            : 'Right-drag to draw an arrow.'}
-                        </small>
+                        <details>
+                          <summary>Try a different move</summary>
+                          <small>
+                            Go back in History, then play your idea. Your original line stays saved.
+                          </small>
+                        </details>
                       </>
                     )}
                     <button className="primary" onClick={() => show('Analysis')}>
@@ -429,9 +424,7 @@ function StudyRoom({ t, archive, open }: { t: Study; archive: Study[]; open: (t:
                   <button aria-label="Back one move" disabled={!i || !!progress} onClick={() => seek(i - 1)}>
                     <ChevronLeft size={15} />
                   </button>
-                  <small>
-                    {i} / {n} · {turnHere} to move
-                  </small>
+                  <small>{turnHere} to move</small>
                   <button
                     aria-label="Forward one move"
                     disabled={i === n || !!progress}

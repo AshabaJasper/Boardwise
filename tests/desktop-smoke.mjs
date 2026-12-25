@@ -83,6 +83,7 @@ try {
   await win.check(async () => (await window.bw.load()).game?.level === 'Grandmaster')
   await win.square('e2')
   await win.square('e4')
+  await win.button('History')
   await win.check(() => document.querySelectorAll('.moveline button').length === 2)
   await win.check(async () => (await window.bw.load()).game?.moves.length === 2)
   const game = await win.page.evaluate(async () => (await window.bw.load()).game)

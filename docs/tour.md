@@ -92,6 +92,10 @@ Open **Today → Challenge room**. Choose **Shuffle skills** for a different tas
 
 ![The Challenge room groups 2,000 positions into six skills and offers a separate set from your own games.](screenshots/challenge-room.png)
 
+After checkmate, tap a square around the king in the escape diagram. The board shows why the king can’t go there.
+
+![The king and nearby squares make a small interactive diagram.](screenshots/why-mate-a8b8.png)
+
 ### Find the target
 
 You’re Black, so your pieces are at the bottom. White just brought the queen to h5. Select **Watch** to replay the move. Follow the queen’s diagonal, then the bishop’s diagonal from c4. **Which black pawn do they both attack?**
@@ -127,6 +131,8 @@ Use **How to calculate** to replay the examples. Choose **Start a drill** and se
 
 ![A completed ten-decision calculation drill shows Black’s promotion to a queen and two replayable move lists.](screenshots/ten-decisions.png)
 
+![The drill uses a progress strip for your decisions and the replies.](screenshots/calculation-drill.png)
+
 A different move may be playable. In **Quiet plans**, try two ideas, give a reason for each and predict a reply to each. Compare your predictions with Stockfish, the local chess engine.
 
 ### Try a surprise check
@@ -145,13 +151,15 @@ Choose **Starting position → Italian Game** to practise after both players bri
 
 ![The Italian Game from Black’s side with Grandmaster selected and a goal above the board.](screenshots/opening-start.png)
 
-Choose a **Friendly** game against the computer. After both sides move, read **What changed?** and trace the arrows. Here the black pawn on e5 attacks d4 and f4. Hide the arrow and see if you can point to both diagonals.
+Choose a **Friendly** game against the computer. The **You** and **Opponent** diagrams show the piece, the square it left and where it landed. Tap **Why?** for the idea or **Show on board** for the arrow.
 
-![Friendly play after e4 and e5 with an arrow from the black pawn towards d4.](screenshots/owl-friendly.png)
+![The two move diagrams and the opponent’s arrow during friendly play.](screenshots/owl-friendly.png)
+
+Use **History** to reveal the full list. Pick a move to see that position. The outer arrows jump to the starting position or the latest move. The inner arrows step one move at a time.
 
 Use **Check threats** when you’re unsure what the opponent wants. Try **Take back** and play a different move to compare the result.
 
-### Play on one laptop
+### Play on one device
 
 Choose **Play my cousin**, pick your colour and take turns. Competition keeps coaching and analysis locked until the game ends. Afterward you can check your record, swap colours or practise a turning point.
 

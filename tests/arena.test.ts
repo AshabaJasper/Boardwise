@@ -7,6 +7,7 @@ import {
   deck,
   escapeMoves,
   exits,
+  exitDiagram,
   free,
   fresh,
   kinds,
@@ -18,6 +19,19 @@ import {
   task,
   type Card,
 } from '../src/arenaBank'
+
+test('Exit diagrams mirror the board for Black and clip at each edge', () => {
+  for (const king of SQUARES) {
+    const file = king.charCodeAt(0)
+    const rank = Number(king[1])
+    const region = SQUARES.filter(
+      (square) => Math.abs(square.charCodeAt(0) - file) <= 1 && Math.abs(Number(square[1]) - rank) <= 1,
+    )
+    const columns = king[0] === 'a' || king[0] === 'h' ? 2 : 3
+    assert.deepEqual(exitDiagram(king, false), { squares: region, columns })
+    assert.deepEqual(exitDiagram(king, true), { squares: [...region].reverse(), columns })
+  }
+})
 
 const packs = deck()
 const all = kinds.flatMap((k) => packs[k])

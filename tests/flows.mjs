@@ -155,17 +155,40 @@ async function play() {
   await shot('computer-opponents')
   await click('Easy')
   await click('Start game')
+  const centre = page.locator('.board .sq.hint')
+  await centre.first().waitFor()
+  assert.deepEqual(await centre.evaluateAll((squares) => squares.map((s) => s.dataset.square).sort()), [
+    'd4',
+    'd5',
+    'e4',
+    'e5',
+  ])
   await drag('e2e4')
   await waitFor(async () => (await saved()).game.moves.length === 2, 'Novice reply missing')
   let g = (await saved()).game
   assert.equal(g.moves[0], 'e2e4')
   await boardMatches(replay(g.fen, g.moves))
-  await page.locator('.practice-guide').getByText('What changed?').waitFor()
+  await control('Why?').waitFor()
   const notes = page.locator('.game-reaction .reaction-line')
   assert.equal(await notes.count(), 2)
   assert.equal(await notes.first().getAttribute('data-kind'), 'centre')
   assert.match(await notes.first().innerText(), /e4/)
   assert.match(await notes.last().innerText(), /Opponent/)
+  const explanation = page.locator('.game-reaction .reaction-explanation')
+  assert.equal(await explanation.count(), 0)
+  assert.equal(await notes.locator('.move-diagram img').count(), 2)
+  assert.equal(
+    await notes
+      .locator('.move-diagram b')
+      .allTextContents()
+      .then((squares) => squares.join('')),
+    g.moves.join(''),
+  )
+  await click('Why?')
+  assert.equal(await explanation.locator('p').count(), 2)
+  assert.match(await explanation.innerText(), /e4/)
+  await click('Why?')
+  assert.equal(await explanation.count(), 0)
   await click('Show on board')
   await page.locator('svg.arrows g').first().waitFor()
   assert.deepEqual((await saved()).game.moves, g.moves)
@@ -173,9 +196,11 @@ async function play() {
   await click('Hide arrows')
   assert.equal(await page.locator('svg.arrows g').count(), 0)
   await click('Check threats')
-  await page.locator('.practice-guide').getByText('Look for threats').waitFor()
+  await page.locator('.match-panel .practice-guide .guide-message strong').waitFor()
+  assert.equal(await control('Hide hint').getAttribute('aria-pressed'), 'true')
   await see('Hide hint')
   await click('Take back')
+  await centre.first().waitFor()
   assert.deepEqual((await saved()).game.moves, [])
   await boardMatches(new Chess())
   await click('Type a move')
@@ -272,6 +297,7 @@ async function cousin() {
   await firstSquare('a8')
   await square('f2').click()
   await locks()
+  assert.equal(await page.locator('.board .sq.hint').count(), 0)
   await square('f3').click()
   await firstSquare('h1')
   const g = (await saved()).game
@@ -299,6 +325,8 @@ async function cousin() {
   await move('g2g4')
   await firstSquare('h1')
   await locks()
+  assert.equal(await page.locator('.match-latest .move-diagram').count(), 2)
+  assert.equal(await control('Why?').count(), 0)
   await shot('cousin-competition')
   await move('d8h4')
   await see('Black wins')
@@ -309,8 +337,9 @@ async function cousin() {
   assert(replay(record[0].fen, record[0].moves).isCheckmate())
   await see('0 won · 1 lost')
   assert.equal(await control('Review').isDisabled(), false)
-  await page.locator('.rematch-lesson').getByText(/h4/).waitFor()
   await shot('cousin-result')
+  await page.locator('.rematch-reason summary').click()
+  await page.locator('.rematch-lesson').getByText(/h4/).waitFor()
   await click('Try that turn')
   await page.locator('.rematch-drill[data-result=ready]').waitFor()
   assert.equal((await saved()).review.cursor, 2)
