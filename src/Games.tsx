@@ -534,7 +534,12 @@ function Match({
           {([other(top), top] as Color[]).map((c) => (
             <div key={c} className={turn === c && !done ? 'active' : ''}>
               <span>
-                {c === 'w' ? '○' : '●'} {c === g.side ? 'You' : opponent}
+                {c === 'w' ? '○' : '●'}{' '}
+                {c === g.side
+                  ? 'You'
+                  : !cousin && document.documentElement.hasAttribute('data-mobile')
+                    ? g.level
+                    : opponent}
               </span>
               <strong>{g.base ? timeLabel(left[c]) : names[c]}</strong>
             </div>
@@ -662,7 +667,7 @@ function Match({
               running &&
               (offer ? (
                 <div className="note">
-                  <p>{names[offer]} offers a draw. Pass the laptop.</p>
+                  <p>{names[offer]} offers a draw. Pass the device.</p>
                   <div className="row">
                     <button onClick={() => end('draw')}>Accept draw</button>
                     <button onClick={() => offerDraw(null)}>Decline</button>

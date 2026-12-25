@@ -163,7 +163,7 @@ export function novice(board: Chess, random = Math.random) {
 }
 export function gamePgn(g: Game) {
   const b = replay(g.fen, g.moves).board
-  b.setHeader('Event', g.mode === 'cousin' ? 'Boardwise • Same laptop' : 'Boardwise • Practice')
+  b.setHeader('Event', g.mode === 'cousin' ? 'Boardwise • Same device' : 'Boardwise • Practice')
   const rival = g.mode === 'cousin' ? 'Cousin' : 'Computer (' + g.level + ')'
   b.setHeader('White', g.side === 'w' ? 'Player' : rival)
   b.setHeader('Black', g.side === 'b' ? 'Player' : rival)

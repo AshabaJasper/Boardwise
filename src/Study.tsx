@@ -250,7 +250,7 @@ export default function Study() {
           </button>
         ) : annotated ? (
           <>
-            <p>Click a square next to the white king to see what prevents the escape.</p>
+            <p>Choose a square next to the white king to see what prevents the escape.</p>
           </>
         ) : mate ? null : auto ? (
           <>

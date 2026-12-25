@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Copy, FolderOpen } from 'lucide-react'
 import { useDesk, type SearchResult, type Snapshot, type Reply, type Position } from './desk'
 import { replay, sideName } from './academy'
+import { phone } from './PhoneInstall'
 
 export function score(e: SearchResult) {
   return (
@@ -179,18 +180,20 @@ export default function Share({
           Player names, notes and game headers stay out. Check your question for personal details.
         </small>
       </details>
-      <details
-        style={{ borderTop: '1px solid var(--line)', paddingTop: '0.7em' }}
-        onToggle={(e) => open(e.currentTarget.open)}
-      >
-        <summary>Local Codex</summary>
-        {local && (
-          <LocalCodex
-            request={{ fen: pos, startingFen, moves, question: q, context: ctx }}
-            onReply={onReply}
-          />
-        )}
-      </details>
+      {!phone && (
+        <details
+          style={{ borderTop: '1px solid var(--line)', paddingTop: '0.7em' }}
+          onToggle={(e) => open(e.currentTarget.open)}
+        >
+          <summary>Local Codex</summary>
+          {local && (
+            <LocalCodex
+              request={{ fen: pos, startingFen, moves, question: q, context: ctx }}
+              onReply={onReply}
+            />
+          )}
+        </details>
+      )}
     </div>
   )
 }
@@ -252,9 +255,7 @@ function LocalCodex({ request, onReply }: { request: Request; onReply: OnReply }
       </small>
       <small>{path || 'Choose a folder for your position.'}</small>
       {path && /onedrive/i.test(path) && (
-        <small>
-          OneDrive may sync this folder. Choose another folder to keep it off OneDrive.
-        </small>
+        <small>OneDrive may sync this folder. Choose another folder to keep it off OneDrive.</small>
       )}
       <button
         disabled={busy || !path || !request.question}

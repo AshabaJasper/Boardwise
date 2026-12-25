@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import { useDesk, initial, hydrate } from './desk'
 import { Diagram } from './Stage'
+import { phone, PhoneInstall } from './PhoneInstall'
 import { BadgeShelf } from './LessonTrack'
 import { goalFor, recommendation, startPatch } from './journey'
 import { chapters, lessons, dueNow, readable, replay, type Attempt, puzzles } from './academy'
@@ -395,7 +396,7 @@ function Progress() {
       <header>
         <div>
           <h1>Progress</h1>
-          <div className="sub">Your record on this laptop</div>
+          <div className="sub">Your record on this device</div>
         </div>
         <button onClick={() => go('settings')}>Back up or restore</button>
       </header>
@@ -569,7 +570,8 @@ function Preferences() {
   }
   async function saveBackup() {
     try {
-      if (await window.bw.backup(p)) notify('Backup saved.')
+      if (await window.bw.backup(p))
+        notify(phone ? 'Backup download started. Keep it in Files or Downloads.' : 'Backup saved.')
     } catch (e) {
       notify('Could not save this backup. ' + String(e))
     }
@@ -579,7 +581,7 @@ function Preferences() {
       <header>
         <div>
           <h1>Settings</h1>
-          <div className="sub">Changes save automatically on this laptop.</div>
+          <div className="sub">Changes save automatically on this device.</div>
         </div>
         <div className="row">
           <button onClick={() => go('settings', { introOpen: true })}>
@@ -597,6 +599,11 @@ function Preferences() {
       </header>
       <div className="settings-grid">
         <div className="settings-column">
+          {phone && (
+            <section aria-label="Offline practice">
+              <PhoneInstall />
+            </section>
+          )}
           <section aria-label="How you learn">
             <div className="pref-row pref-toggle pref-move-first">
               <div>
@@ -713,15 +720,29 @@ function Preferences() {
               <summary>How to use the board</summary>
               <dl className="settings-tips">
                 <dt>Answer</dt>
-                <dd>Click a numbered square or press its number.</dd>
+                <dd>
+                  {phone
+                    ? 'Tap a numbered square or the matching answer.'
+                    : 'Click a numbered square or press its number.'}
+                </dd>
                 <dt>Move</dt>
-                <dd>Click a piece, then its new square. You can also drag it.</dd>
-                <dt>Keyboard</dt>
-                <dd>Tab to the board, move with the arrow keys and press Enter to select. Escape cancels.</dd>
+                <dd>{phone ? 'Tap' : 'Click'} a piece, then its new square. You can also drag it.</dd>
+                {!phone && (
+                  <>
+                    <dt>Keyboard</dt>
+                    <dd>
+                      Tab to the board, move with the arrow keys and press Enter to select. Escape cancels.
+                    </dd>
+                  </>
+                )}
                 <dt>Type a move</dt>
                 <dd>Choose Keyboard and type the two squares, like d4d7.</dd>
                 <dt>Draw</dt>
-                <dd>Drag with the right mouse button to draw an arrow. Repeat to erase it.</dd>
+                <dd>
+                  {phone
+                    ? 'Tap Draw an arrow below the board and drag between two squares. Draw the same arrow again to erase it.'
+                    : 'Drag with the right mouse button to draw an arrow. Repeat to erase it.'}
+                </dd>
               </dl>
               <small>
                 Competitive games hide hints until the game ends. In frozen exercises the pieces stay in
@@ -845,17 +866,35 @@ function Preferences() {
                 Boardwise saves your progress on this device. To export just one game, open Review and choose
                 Files.
               </p>
-              <small className="settings-path">
-                {info.data}
-                {info.data.startsWith('/') ? '/' : '\\'}boardwise.sqlite
-              </small>
+              {phone ? (
+                <small>
+                  Progress stays in this browser or installed app. To move it, save a backup and open Preview
+                  backup on the other device. Clearing site data can erase your progress.
+                </small>
+              ) : (
+                <small className="settings-path">
+                  {info.data}
+                  {info.data.startsWith('/') ? '/' : '\\'}boardwise.sqlite
+                </small>
+              )}
             </details>
             <details>
               <summary>Credits and limitations</summary>
               <p>
                 {lessons.length} playable lessons · {puzzles.length} Lichess puzzles (CC0). Cburnett pieces
                 via python-chess, CC BY-SA 3.0. Sound effects by Kenney (CC0). Local chess.js 1.4.0 and
-                Stockfish.js 19 Lite, GPLv3. See resources/docs/SOURCES.md for licences and matching source.
+                Stockfish.js 19 Lite, GPLv3.{' '}
+                {phone ? (
+                  <a
+                    href="https://github.com/AshabaJasper/Boardwise/blob/main/SOURCES.md"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Licences and engine source
+                  </a>
+                ) : (
+                  'See resources/docs/SOURCES.md for licences and matching source.'
+                )}
               </p>
               <p>
                 Some draws and time limits need a referee. The engine looks ahead for a limited time and can
@@ -868,7 +907,7 @@ function Preferences() {
                 <p>
                   This removes {p.games.length} saved games, {Object.keys(p.done).length} completed lessons,
                   challenges, notes and settings from this profile. The introduction will restart. Exported
-                  backups and coach snapshots stay saved.
+                  backups stay saved.
                 </p>
                 <div className="row">
                   <button onClick={saveBackup}>

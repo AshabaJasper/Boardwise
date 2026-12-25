@@ -16,6 +16,7 @@ import { Burst, Owl, TutorAudio, useDigits } from './Feedback'
 import { Woodland } from './Woodland'
 import { cue } from './sound'
 import './onboarding.css'
+import {phone, PhoneInstall} from './PhoneInstall'
 
 const squares = Array.from('4321', (r) => Array.from('abcd', (f) => f + r)).flat()
 const pieces: Record<string, [string, string]> = {
@@ -223,7 +224,7 @@ export function Onboarding() {
         </section>
       </div>
       <div className="intro-foot">
-        {finish
+        {phone ? <PhoneInstall compact /> : finish
           ? 'Today keeps track of your practice. Settings lets you replay this intro.'
           : 'Try as often as you like. This won’t affect your score.'}
       </div>

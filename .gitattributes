@@ -6,5 +6,6 @@ vendor/** -text
 *.wasm binary
 *.png binary
 *.ogg binary
+*.wav binary
 engine/** -whitespace linguist-vendored
 vendor/** -whitespace linguist-vendored

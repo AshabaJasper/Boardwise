@@ -2,6 +2,7 @@ import { useState, useRef, useMemo, useEffect, useLayoutEffect, type ReactNode }
 import { Chess, SQUARES, type Square, type Move } from 'chess.js'
 import {
   ArrowLeftRight,
+  MoveUpRight,
   Crosshair,
   Keyboard,
   MessageCircle,
@@ -142,6 +143,8 @@ export function Stage(props: Props) {
     [bad, mistake] = useState(''),
     [drawings, draw] = useState<string[]>([])
   const [focus, focusOn] = useState('d4')
+  const [pen, togglePen] = useState(false)
+  const touchPen = document.documentElement.hasAttribute('data-mobile') && !!onArrows
   const [preview, sketch] = useState('')
   const [landing, hover] = useState('')
   const [ghost, drag] = useState<{
@@ -203,6 +206,8 @@ export function Stage(props: Props) {
   const trail = qa.overlay?.trail || props.trail
   const activeArrows = qa.overlay?.arrows || arrows
   const activeHighlights = qa.overlay?.highlights || highlights
+  const canDraw = touchPen && assist && !watching && !answering
+  const drawing = canDraw && pen
   const canMove = !answering && !props.locked && !!onMove && !setup && !props.choiceMode && !watching
   function clear() {
     pick('')
@@ -217,11 +222,17 @@ export function Stage(props: Props) {
   useLayoutEffect(() => {
     clear()
     type('')
+    togglePen(false)
     draw([])
     watch('idle')
   }, [pos, props.title, setup, props.choiceMode, answering])
   useLayoutEffect(() => {
-    if (pane.current) pane.current.scrollTop = 0
+    if (!pane.current) return
+    pane.current.scrollTop = 0
+    // In portrait the board and task share one scroll view. A new diagram
+    // or answer should bring the move back into view after reading the hints.
+    const workspace = pane.current.parentElement
+    if (document.documentElement.hasAttribute('data-mobile') && workspace?.scrollTop) workspace.scrollTop = 0
   }, [props.title, fen, cursor, props.panelView, answering, qa.overlay?.trail.id])
   useLayoutEffect(() => {
     if (assist) current.current = track
@@ -357,7 +368,7 @@ export function Stage(props: Props) {
               onContextMenu={(e) => e.preventDefault()}
               onPointerMove={(e) => {
                 const start = dragStart.current
-                if (!start) return
+                if (!start || (e.pointerType === 'touch' && !e.isPrimary)) return
                 if (start.right) {
                   if (assist && !watching && !answering) {
                     const end = squareAt(e.clientX, e.clientY)
@@ -366,7 +377,9 @@ export function Stage(props: Props) {
                   return
                 }
                 if (!canMove || frozen || !visible[start.s]) return
-                if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 5) {
+                if (
+                  Math.hypot(e.clientX - start.x, e.clientY - start.y) > (e.pointerType === 'touch' ? 9 : 5)
+                ) {
                   hover(squareAt(e.clientX, e.clientY))
                   drag({
                     x: e.clientX,
@@ -376,8 +389,9 @@ export function Stage(props: Props) {
                   })
                 }
               }}
-              onPointerCancel={() => clear()}
+              onPointerCancel={(e) => (e.pointerType !== 'touch' || e.isPrimary) && clear()}
               onPointerUp={(e) => {
+                if (e.pointerType === 'touch' && !e.isPrimary) return
                 const start = dragStart.current
                 dragStart.current = null
                 drag(null)
@@ -388,6 +402,7 @@ export function Stage(props: Props) {
                 if (!end) return
                 if (start.right) {
                   if (assist && start.s !== end) drawLine(start.s + end)
+                  else if (drawing) togglePen(false)
                   else draw([])
                   return
                 }
@@ -479,6 +494,7 @@ export function Stage(props: Props) {
                         target && !props.guided ? (id ? 'capture' : 'target') : '',
                       ].join(' ')}
                       onPointerDown={(e) => {
+                        if (e.pointerType === 'touch' && !e.isPrimary) return
                         if (e.button !== 0 && e.button !== 2) return
                         // Digit shortcuts should not re-outline a previously clicked square.
                         e.currentTarget.dataset.pointerFocus = ''
@@ -488,7 +504,7 @@ export function Stage(props: Props) {
                           s: sq,
                           x: e.clientX,
                           y: e.clientY,
-                          right: e.button === 2,
+                          right: drawing || e.button === 2,
                         }
                       }}
                       onFocus={(e) => {
@@ -596,18 +612,20 @@ export function Stage(props: Props) {
           <div className="tools">
             <strong>
               <i className={turn} />
-              {watching
-                ? showing === 'before'
-                  ? 'Before'
-                  : 'After'
-                : setup
-                  ? 'Set up'
-                  : !frozen && board.isCheckmate()
-                    ? 'Checkmate'
-                    : !frozen && board.isStalemate()
-                      ? 'Stalemate'
-                      : (turn === 'w' ? 'White' : 'Black') +
-                        (board.isCheck() && !frozen ? ' in check' : ' to move')}
+              {drawing
+                ? 'Drag an arrow'
+                : watching
+                  ? showing === 'before'
+                    ? 'Before'
+                    : 'After'
+                  : setup
+                    ? 'Set up'
+                    : !frozen && board.isCheckmate()
+                      ? 'Checkmate'
+                      : !frozen && board.isStalemate()
+                        ? 'Stalemate'
+                        : (turn === 'w' ? 'White' : 'Black') +
+                          (board.isCheck() && !frozen ? ' in check' : ' to move')}
             </strong>
             <div className="row">
               {assist &&
@@ -648,6 +666,20 @@ export function Stage(props: Props) {
                   <span>Attacks</span>
                 </button>
               )}
+              {canDraw && (
+                <button
+                  title="Draw an arrow"
+                  aria-label="Draw an arrow"
+                  aria-pressed={pen}
+                  onClick={() => {
+                    clear()
+                    togglePen(!pen)
+                  }}
+                >
+                  <MoveUpRight />
+                  <span>Draw</span>
+                </button>
+              )}
               {canMove && (
                 <button
                   title="Type a move"
@@ -672,6 +704,9 @@ export function Stage(props: Props) {
               <input
                 autoFocus
                 aria-label="Notation"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
                 placeholder="Rd7 or d4d7"
                 value={input}
                 onChange={(e) => type(e.target.value)}

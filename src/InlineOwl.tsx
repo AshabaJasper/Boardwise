@@ -109,7 +109,7 @@ export function useInlineOwl(
       searchRef.current = ctl
       respond(q, {
         title: 'Checking this board…',
-        text: 'Stockfish is comparing legal moves on your laptop.',
+        text: 'Stockfish is comparing legal moves on your device.',
         pending: true,
       })
       try {

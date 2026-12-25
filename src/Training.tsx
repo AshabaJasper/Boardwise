@@ -1,3 +1,4 @@
+import { phone } from './PhoneInstall'
 import { moveChoices, quickReason } from './round'
 import { Arena } from './Arena'
 import { cue } from './sound'
@@ -468,7 +469,8 @@ function Learn() {
       : !i || !plan.after
         ? plan.idea
         : plan.after
-  const task = first ? (picked ? 'Click the gold square.' : 'Click the white rook.') : plan.task
+  const selectVerb = phone ? 'Tap' : 'Click'
+  const task = first ? selectVerb + (picked ? ' the gold square.' : ' the white rook.') : plan.task
   const failed = !!t.feedback && !selected
   const missed = spotting && chosen && !chosen.correct
   const answered = !!chosen?.correct && !selected && !failed && !t.hint
@@ -650,7 +652,7 @@ function Learn() {
         miss(
           u,
           first && u[0] !== u[2] && u[1] !== u[3] && u.startsWith('d4')
-            ? 'A rook can’t move diagonally. Click the rook again and follow the straight arrow.'
+            ? 'A rook can’t move diagonally. ' + selectVerb + ' the rook again and follow the straight arrow.'
             : specialCorrection(l, i, u) || reason,
           true,
         )
@@ -959,7 +961,7 @@ function Learn() {
                             ) : l.id === 'bw-board-test' && !failed && !t.hint ? (
                               <p>
                                 {!selected
-                                  ? 'Click your piece, then the one you want to take.'
+                                  ? selectVerb + ' your piece, then the one you want to take.'
                                   : selected === 'c2'
                                     ? 'Which black piece is in a straight line?'
                                     : 'That’s your king. Look for the castle-shaped rook.'}

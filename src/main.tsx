@@ -2,6 +2,9 @@ import { createRoot } from 'react-dom/client'
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, Component, type ReactNode } from 'react'
 import {
   House,
+  LayoutGrid,
+  Trophy,
+  X,
   CalendarDays,
   BookOpen,
   Puzzle,
@@ -41,6 +44,11 @@ const links = [
   ['coach', 'Coach', MessagesSquare],
   ['settings', 'Settings', Settings],
 ] as const
+const primaryTabs = new Set(['today', 'learn', 'puzzles', 'play'])
+const compact = document.documentElement.hasAttribute('data-mobile')
+  ? window.matchMedia('(max-width: 940px), (pointer: coarse)')
+  : null
+
 class Boundary extends Component<{ children: ReactNode }, { error: string }> {
   state = { error: '' }
   static getDerivedStateFromError(error: Error) {
@@ -59,6 +67,14 @@ class Boundary extends Component<{ children: ReactNode }, { error: string }> {
   }
 }
 function App({ data, info }: { data: any; info: Info }) {
+  const menu = useRef<HTMLDialogElement>(null)
+  const [phone, setPhone] = useState(!!compact?.matches)
+  useEffect(() => {
+    if (!compact) return
+    const update = () => setPhone(compact.matches)
+    compact.addEventListener('change', update)
+    return () => compact.removeEventListener('change', update)
+  }, [])
   const [p, change] = useState(() => hydrate(data)),
     [message, note] = useState(info.recovered || '')
   const [saveError, fail] = useState('')
@@ -204,48 +220,111 @@ function App({ data, info }: { data: any; info: Info }) {
     window.addEventListener('unhandledrejection', handle)
     return () => window.removeEventListener('unhandledrejection', handle)
   }, [])
+  function tab([id, label, Icon]: (typeof links)[number]) {
+    return (
+      <button
+        key={id}
+        className={'nav-' + id}
+        title={label + ' · ' + roomHelp[id]}
+        aria-label={label}
+        aria-current={
+          !welcome && id === p.page && !(phone && p.arenaOpen && id === 'puzzles') ? 'page' : undefined
+        }
+        disabled={locked(p) && id !== 'play'}
+        onClick={() => {
+          menu.current?.close()
+          if (id === 'coach') {
+            if (welcome) {
+              const l = lessons.find((l) => l.id === p.train.learn?.id) || lessons[0]
+              ask({ fen: l.fen, moves: p.train.learn?.moves || [], title: l.title })
+            } else ask(current.current)
+          } else if (id === 'learn' && welcome) go('learn', startPatch(p, recommendation(p).lesson))
+          else go(id)
+        }}
+      >
+        <Icon />
+        <span>{label}</span>
+      </button>
+    )
+  }
+  const home = (
+    <button
+      type="button"
+      className="brand"
+      aria-label="Boardwise home"
+      aria-current={welcome ? 'page' : undefined}
+      title="Quick start · Your next lesson and a warm-up"
+      disabled={locked(p)}
+      onClick={() => {
+        menu.current?.close()
+        go('learn', { guideOpen: true })
+      }}
+    >
+      <img src="./logo.svg" alt="" />
+      <span>Boardwise</span>
+      <House className="home-mark" />
+    </button>
+  )
   return (
     <Desk.Provider value={{ p, set, go, play, review, current, ask, notify, replace, info }}>
-      {!intro && (
-        <nav aria-label="Workspaces">
-          <button
-            type="button"
-            className="brand"
-            aria-label="Boardwise home"
-            aria-current={welcome ? 'page' : undefined}
-            title="Quick start · Your next lesson and a warm-up"
-            disabled={locked(p)}
-            onClick={() => go('learn', { guideOpen: true })}
-          >
-            <img src="./logo.svg" alt="" />
-            <span>Boardwise</span>
-            <House className="home-mark" />
-          </button>
-          <Timer mini />
-          {links.map(([id, label, Icon], i) => (
-            <button
-              key={id}
-              className={'nav-' + id}
-              title={label + ' · ' + roomHelp[id]}
-              aria-label={label}
-              aria-current={!welcome && id === p.page ? 'page' : undefined}
-              disabled={locked(p) && id !== 'play'}
-              onClick={() => {
-                if (id === 'coach') {
-                  if (welcome) {
-                    const l = lessons.find((l) => l.id === p.train.learn?.id) || lessons[0]
-                    ask({ fen: l.fen, moves: p.train.learn?.moves || [], title: l.title })
-                  } else ask(current.current)
-                } else if (id === 'learn' && welcome) go('learn', startPatch(p, recommendation(p).lesson))
-                else go(id)
+      {!intro &&
+        (phone ? (
+          <>
+            <nav aria-label="Workspaces" className="phone-tabs">
+              {links.filter(([id]) => primaryTabs.has(id)).map(tab)}
+              <button
+                disabled={locked(p)}
+                aria-haspopup="dialog"
+                aria-controls="phone-menu"
+                aria-label="More"
+                aria-current={welcome || !primaryTabs.has(p.page) || p.arenaOpen ? 'page' : undefined}
+                onClick={() => menu.current?.showModal()}
+              >
+                <LayoutGrid />
+                <span>More</span>
+              </button>
+            </nav>
+            <dialog
+              ref={menu}
+              className="phone-sheet"
+              id="phone-menu"
+              aria-label="More workspaces"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) menu.current?.close()
               }}
             >
-              <Icon />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
-      )}
+              <div>
+                <div className="phone-heading">
+                  {home}
+                  <button aria-label="Close menu" onClick={() => menu.current?.close()}>
+                    <X />
+                  </button>
+                </div>
+                <Timer mini />
+                <div className="phone-choices">
+                  <button
+                    className="nav-arena"
+                    aria-current={p.arenaOpen ? 'page' : undefined}
+                    onClick={() => {
+                      menu.current?.close()
+                      go('puzzles', { arenaOpen: true })
+                    }}
+                  >
+                    <Trophy />
+                    <span>Challenge room</span>
+                  </button>
+                  {links.filter(([id]) => !primaryTabs.has(id)).map(tab)}
+                </div>
+              </div>
+            </dialog>
+          </>
+        ) : (
+          <nav aria-label="Workspaces">
+            {home}
+            <Timer mini />
+            {links.map(tab)}
+          </nav>
+        ))}
       <main className={intro ? 'first-run' : undefined}>
         <Boundary key={intro ? 'intro' : welcome ? 'guide' : p.page}>
           {intro ? (

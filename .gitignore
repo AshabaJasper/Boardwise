@@ -1,5 +1,6 @@
 node_modules/
 dist/
+/phone-dist/
 release/
 /test-results/
 *.log

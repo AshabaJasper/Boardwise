@@ -1,3 +1,4 @@
+import { phone } from './PhoneInstall'
 import { Check } from 'lucide-react'
 
 const keys = [
@@ -43,8 +44,12 @@ export function RookGuide({
                 {complete
                   ? 'Three squares in one move.'
                   : selected
-                    ? 'Click the gold square.'
-                    : 'Click the white rook.'}
+                    ? phone
+                      ? 'Tap the gold square.'
+                      : 'Click the gold square.'
+                    : phone
+                      ? 'Tap the white rook.'
+                      : 'Click the white rook.'}
               </h3>
               <p>
                 {complete

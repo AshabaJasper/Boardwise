@@ -1,0 +1,46 @@
+.phone-install {
+  color: var(--muted);
+  line-height: 1.4;
+  font-size: 0.94rem;
+}
+.phone-install .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+.phone-install.small .row {
+  justify-content: center;
+}
+.phone-install span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 650;
+}
+.phone-install svg {
+  vertical-align: middle;
+  width: 1.12em;
+  height: 1.12em;
+}
+.phone-install summary {
+  display: list-item;
+  color: var(--accent);
+  font-weight: 700;
+  padding: 0.68rem 0;
+  cursor: pointer;
+}
+.phone-install p {
+  margin: 0.25rem auto 0.6rem;
+  max-width: 35em;
+}
+.phone-install.small {
+  font-size: 0.83rem;
+}
+html[data-mobile] .intro-foot:has(.phone-install) {
+  padding-block: 0.3rem;
+}
+html[data-mobile] .intro-foot .phone-install details {
+  margin: 0;
+  padding: 0;
+}

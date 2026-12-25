@@ -88,7 +88,7 @@ function PuzzleFilters({
     </label>
   )
   return (
-    <div className="stack">
+    <div className="stack puzzle-filters">
       <div className="row">
         <h2>Choose practice</h2>
         <button className="link" onClick={() => update({})}>

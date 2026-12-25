@@ -1,0 +1,628 @@
+/* The phone shell owns the display cutouts. Its tabs stay outside all scroll views. */
+html[data-mobile] {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+html[data-mobile] #root {
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+html[data-mobile] #root:has(.phone-tabs) {
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-bottom: 0;
+}
+html[data-mobile] :is(button, summary, label) {
+  touch-action: manipulation;
+}
+html[data-mobile] .board :is(button, img) {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+html[data-mobile] :is(input, textarea, select) {
+  font-size: max(16px, 1rem);
+}
+html[data-mobile] .phone-tabs {
+  grid-row: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 5px 5px max(5px, var(--safe-bottom));
+  border: none;
+  border-top: 1px solid var(--line);
+  gap: 2px;
+  overflow: visible;
+}
+html[data-mobile] .phone-tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 0;
+  min-height: 49px;
+  font-size: clamp(11px, 0.78rem, 14px);
+  line-height: 1.15;
+  border-radius: 12px;
+  color: var(--muted);
+  font-weight: 680;
+}
+html[data-mobile] .phone-tabs button span {
+  display: block;
+}
+html[data-mobile] .phone-tabs button svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+  stroke-width: 2;
+}
+html[data-mobile] .phone-tabs button[aria-current] {
+  background: var(--soft);
+  color: var(--green);
+  font-weight: 820;
+}
+html[data-mobile] .phone-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 570px);
+  max-width: 100%;
+  max-height: calc(100dvh - var(--safe-top) - 10px);
+  border: none;
+  border-radius: 25px 25px 0 0;
+  margin: auto auto 0;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0;
+  overscroll-behavior: contain;
+}
+.phone-sheet::backdrop {
+  background: #041d18a3;
+}
+.phone-sheet[open] {
+  animation: open-sheet 220ms cubic-bezier(0.18, 0.74, 0.23, 1);
+}
+@keyframes open-sheet {
+  from {
+    transform: translateY(22%);
+    opacity: 0.2;
+  }
+}
+.phone-sheet > div {
+  padding: 15px max(16px, var(--safe-right)) max(22px, var(--safe-bottom)) max(16px, var(--safe-left));
+}
+.phone-heading {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.phone-heading button {
+  border: none;
+  min-height: 44px;
+  padding: 8px;
+}
+.phone-heading .brand span {
+  display: inline;
+}
+.phone-heading .home-mark {
+  width: 17px;
+  margin-left: 4px;
+}
+.phone-heading button:last-child {
+  width: 44px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.phone-sheet .timernav {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 12px;
+}
+.phone-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.phone-choices button {
+  margin: 0;
+  justify-content: start;
+  text-align: left;
+  padding: 12px;
+  min-height: 56px;
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--ink);
+  border-radius: 14px;
+  background: var(--bg);
+}
+.phone-choices button[aria-current] {
+  border-color: var(--green);
+  background: var(--soft);
+}
+.phone-choices button svg {
+  color: var(--green);
+  width: 21px;
+  height: 21px;
+}
+.phone-choices .nav-arena {
+  color: #fff8eb;
+  background: #133c32;
+  grid-column: span 2;
+}
+.phone-choices .nav-arena:not([aria-current]):not(:hover) svg {
+  color: #ffcf63;
+}
+.phone-choices .nav-arena:is([aria-current], :hover) {
+  color: var(--ink);
+}
+html[data-mobile] .toast {
+  width: min(90vw, 480px);
+  bottom: calc(var(--safe-bottom) + 70px);
+}
+html[data-mobile] .modal {
+  max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px);
+  padding: 18px;
+}
+
+@media (max-width: 940px), (pointer: coarse) {
+  html[data-mobile] {
+    --gap: clamp(10px, 2.6vw, 20px);
+  }
+  html[data-mobile] main:not(.first-run) {
+    padding-block: 10px;
+  }
+  html[data-mobile] .workspace {
+    gap: 10px;
+  }
+  html[data-mobile] .boardroom .left header {
+    padding: 0;
+    gap: 6px;
+  }
+  html[data-mobile] .boardroom .left header h1 {
+    font-size: clamp(19px, 1.4rem, 28px);
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  html[data-mobile] .boardroom .left header .sub {
+    font-size: 0.84rem;
+    line-height: 1.2;
+  }
+  html[data-mobile] .boardroom .left header .row:empty {
+    display: none;
+  }
+  html[data-mobile] .boardroom .left header:has(.row > :nth-child(2)) {
+    flex-wrap: wrap;
+  }
+  html[data-mobile] .boardroom .left header .row:has(> :nth-child(2)) {
+    max-width: 100%;
+    gap: 4px;
+    justify-content: start;
+  }
+  html[data-mobile] .boardroom .left header button {
+    font-size: 0.84rem;
+    min-height: 40px;
+    padding: 6px 8px;
+  }
+  html[data-mobile] .boardroom .left {
+    gap: 4px;
+  }
+  html[data-mobile] .boardroom .boardWrap {
+    padding: 0 0 17px 15px;
+  }
+  html[data-mobile] .board .sq :is(.file, .rank) {
+    font-size: 12px;
+    line-height: 1;
+    font-weight: 740;
+  }
+  html[data-mobile] .board .sq .rank {
+    right: calc(100% + 4px);
+  }
+  html[data-mobile] .board .sq .file {
+    top: calc(100% + 3px);
+  }
+  html[data-mobile] .board .sq .coordinate {
+    padding: 1px;
+  }
+  html[data-mobile] .tools {
+    padding-left: 3px;
+    gap: 4px;
+  }
+  html[data-mobile] .tools strong {
+    font-size: 0.86rem;
+    gap: 6px;
+    white-space: normal;
+    line-height: 1.15;
+  }
+  html[data-mobile] .tools strong i {
+    flex: none;
+  }
+  html[data-mobile] .tools .row {
+    gap: 1px;
+    flex-wrap: nowrap;
+  }
+  html[data-mobile] .tools button {
+    padding: 5px;
+    width: clamp(34px, 10.7vw, 44px);
+    height: 41px;
+  }
+  html[data-mobile] .tools button span {
+    display: none;
+  }
+  html[data-mobile] .tools button svg {
+    height: 19px;
+    width: 19px;
+  }
+  html[data-mobile] .boardroom .pane {
+    --pad: 12px;
+    padding: var(--pad);
+    border-radius: 16px;
+    font-size: 1rem;
+  }
+  html[data-mobile] .pane .stack {
+    gap: 10px;
+  }
+  html[data-mobile] .pane :is(button, select):not(.sq, .tutor-audio button) {
+    min-height: 40px;
+  }
+  html[data-mobile] .owl-heading .owl {
+    width: 50px;
+  }
+  html[data-mobile] .boardroom .pane .owl-composer {
+    position: static;
+    margin: 0;
+    padding: 12px 0 0;
+  }
+  html[data-mobile] .owl-composer::before {
+    display: none;
+  }
+  html[data-mobile] .owl-composer,
+  html[data-mobile] .followup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-mobile] .match-clocks > div {
+    padding: 6px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  html[data-mobile] .match-clocks strong {
+    font-size: 1rem;
+  }
+  html[data-mobile] .match-clocks span {
+    font-size: 0.81rem;
+  }
+  html[data-mobile] .calc-line li {
+    min-height: 3.6em;
+    padding: 4px;
+    gap: 2px;
+  }
+  html[data-mobile] .calc-tour .practice-guide {
+    padding: 8px;
+  }
+  html[data-mobile] .calc-choice {
+    padding: 10px;
+    gap: 8px;
+  }
+  html[data-mobile] .journal {
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: 0;
+  }
+  html[data-mobile] .settings-grid .pref-row:has(select) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  html[data-mobile] .settings-grid .pref-row select {
+    width: 100%;
+  }
+}
+@media (orientation: portrait) and (max-width: 940px), (max-width: 620px) {
+  html[data-mobile] main .boardroom .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max-content max-content;
+    gap: 3px;
+    align-content: start;
+    overflow: auto;
+    overscroll-behavior: contain;
+    overflow-anchor: none;
+    padding-bottom: 10px;
+  }
+  html[data-mobile] .boardroom .workspace .pane {
+    overflow: visible;
+    min-height: 0;
+    scroll-padding-bottom: 0;
+  }
+  html[data-mobile] .workspace:has(.puzzle-filters) .left > :not(header) {
+    display: none;
+  }
+  html[data-mobile] .workspace:has(.opponent-setup) .left .boardWrap {
+    height: clamp(180px, 32dvh, 320px);
+  }
+  html[data-mobile] .workspace:has(.opponent-setup) .left .tools {
+    width: min(100%, 32dvh);
+  }
+  html[data-mobile] .boardroom .left {
+    max-width: 580px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  html[data-mobile] .boardroom .left .boardWrap {
+    flex: none;
+    height: min(100vw - 2 * var(--gap) + 2px, 46dvh, 575px);
+  }
+  html[data-mobile] .intro-view {
+    display: block;
+    --scene: clamp(85px, 16dvh, 168px);
+  }
+  html[data-mobile] .intro-view :is(.woodland, .qs-float) {
+    --scene: inherit;
+  }
+  html[data-mobile] .intro-message {
+    padding: 8px 19px 18px;
+    line-height: 1.3;
+  }
+  html[data-mobile] .intro-message h1 {
+    font-size: clamp(23px, 1.8rem, 33px);
+  }
+  html[data-mobile] .intro-message strong {
+    font-size: 0.89rem;
+  }
+  html[data-mobile] .intro-play {
+    padding: 16px;
+    gap: 16px;
+  }
+  html[data-mobile] .intro-board {
+    width: min(100%, 36dvh);
+  }
+  html[data-mobile] .intro-numbers button {
+    min-height: 42px;
+    width: 42px;
+  }
+  html[data-mobile] .intro-foot {
+    font-size: 0.84rem;
+  }
+  html[data-mobile] .intro-top,
+  html[data-mobile] .intro-top > div {
+    gap: 4px;
+  }
+  html[data-mobile] .intro-top button {
+    padding-inline: 6px;
+  }
+  html[data-mobile] .intro-main {
+    padding-block: 12px;
+  }
+  html[data-mobile] .today-grid {
+    grid-template-rows: minmax(var(--today-top), auto);
+    padding-right: 0;
+  }
+  html[data-mobile] .today-lesson {
+    min-height: max-content;
+    padding-inline: 14px;
+    gap: 8px;
+  }
+  html[data-mobile] .today-lesson-info {
+    max-width: 62%;
+  }
+  html[data-mobile] .today-lesson-info button.primary {
+    font-size: 0.85rem;
+    padding-inline: 10px;
+  }
+  html[data-mobile] .intro-capture {
+    overflow: clip;
+    padding: 3px;
+  }
+  html[data-mobile] .intro-numbers {
+    font-size: 0.85rem;
+  }
+}
+@media (max-width: 710px) {
+  html[data-mobile] .lesson-path {
+    grid-template-rows: max-content max-content;
+    align-content: start;
+    --lp-gap: 10px;
+  }
+  html[data-mobile] .lp-toolbar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  html[data-mobile] .lp-find {
+    order: 1;
+    flex: 1 0 100%;
+    max-width: none;
+  }
+  html[data-mobile] .lp-chart {
+    grid-template-rows: auto auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  html[data-mobile] .lp-scroll {
+    overflow: visible;
+  }
+  html[data-mobile] .lp-next {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+  }
+  html[data-mobile] .lp-prompt {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+  }
+  html[data-mobile] .lp-action {
+    margin-top: 0;
+  }
+  html[data-mobile] .lp-action button {
+    font-size: 0.85rem;
+    padding: 5px 8px;
+  }
+  html[data-mobile] .lp-prompt h2 {
+    font-size: 1.06rem;
+  }
+  html[data-mobile] .lp-shortcuts {
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+  html[data-mobile] .lp-shortcuts button {
+    font-size: 0.8rem;
+    padding: 4px;
+    border: none;
+    min-height: 40px;
+  }
+  html[data-mobile] .lp-prevnext button {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-width: 360px) {
+  html[data-mobile] .intro-numbers {
+    font-size: 0.76rem;
+    gap: 4px;
+  }
+  html[data-mobile] .intro-numbers button {
+    width: 38px;
+  }
+  html[data-mobile] .intro-message {
+    padding: 6px 14px 12px;
+  }
+  html[data-mobile] .intro-message h1 {
+    font-size: 1.5rem;
+  }
+  html[data-mobile] .intro-play {
+    padding: 12px;
+    gap: 12px;
+  }
+  html[data-mobile] .boardroom .left header button {
+    padding-inline: 6px;
+    font-size: 0.77rem;
+  }
+  html[data-mobile] .phone-choices button {
+    font-size: 0.84rem;
+    padding-inline: 8px;
+  }
+}
+@media (orientation: portrait) and (max-height: 740px) {
+  html[data-mobile] .boardroom .left .boardWrap {
+    height: min(100vw - 2 * var(--gap) + 2px, 43dvh);
+  }
+  html[data-mobile] .boardroom .left header {
+    gap: 3px;
+  }
+  html[data-mobile] .boardroom .left header:has(.row > :nth-child(2)) h1 {
+    font-size: 1.1rem;
+  }
+  html[data-mobile] .boardroom .left header button {
+    padding-inline: 5px;
+    font-size: 0.8rem;
+  }
+  /* Lead with the question, with its explanation immediately after it. */
+  html[data-mobile] .owl-lesson > .round-clue,
+  html[data-mobile] .owl-lesson > .lesson-check ~ * {
+    order: 1;
+  }
+  html[data-mobile] .owl-lesson .step-name {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  html[data-mobile] .puzzle-session > .practice-guide,
+  html[data-mobile] .calc-tour > :is(.practice-guide, .calc-choice) {
+    order: -1;
+  }
+}
+/* A side rail frees up an extra rank on landscape phones. */
+@media (orientation: landscape) and (min-width: 550px) and (max-height: 540px) {
+  html[data-mobile] #root:has(.phone-tabs) {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: 58px minmax(0, 1fr);
+    padding-bottom: var(--safe-bottom);
+  }
+  html[data-mobile] .phone-tabs {
+    grid-row: 1;
+    grid-auto-flow: row;
+    grid-auto-rows: 1fr;
+    gap: 0;
+    border: none;
+    border-right: 1px solid var(--line);
+    padding: 4px 2px;
+    overflow: auto;
+  }
+  html[data-mobile] .phone-tabs button {
+    font-size: 11px;
+  }
+  html[data-mobile] .room.boardroom {
+    width: 100%;
+  }
+  html[data-mobile] main:not(.first-run) {
+    padding: 6px 8px;
+  }
+  html[data-mobile] main .boardroom .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 8px;
+  }
+  html[data-mobile] .boardroom .workspace .pane {
+    overflow: auto;
+  }
+  html[data-mobile] .review-tools .review-tabs {
+    grid-template-columns: 1fr 1fr 1.4fr 0.95fr;
+  }
+  html[data-mobile] .boardroom .workspace .left .boardWrap {
+    display: grid;
+    flex: 1;
+    height: auto;
+    min-height: 192px;
+  }
+  html[data-mobile] .boardroom .left {
+    overflow: auto;
+    gap: 2px;
+  }
+  html[data-mobile] .boardroom .workspace .left .tools {
+    display: flex;
+    width: 100%;
+  }
+  html[data-mobile] .boardroom .left header h1 {
+    font-size: 1.1rem;
+  }
+  html[data-mobile] .boardroom .left header .sub {
+    font-size: 0.76rem;
+  }
+  html[data-mobile] .boardroom .left header button {
+    padding: 5px;
+    font-size: 0.76rem;
+    min-height: 36px;
+  }
+  html[data-mobile] .boardroom .left .tools button {
+    width: 36px;
+    height: 36px;
+  }
+  html[data-mobile] .intro-card {
+    grid-template-columns: 1fr 1.1fr;
+  }
+  html[data-mobile] .intro-view {
+    --scene: clamp(100px, 43dvh, 180px);
+    display: block;
+  }
+  html[data-mobile] .intro-view :is(.woodland, .qs-float) {
+    --scene: inherit;
+  }
+  html[data-mobile] .intro-main {
+    padding: 8px 1.8vw;
+  }
+  html[data-mobile] .intro-play {
+    padding: 12px;
+    gap: 10px;
+  }
+  html[data-mobile] .intro-message {
+    padding: 6px 16px 15px;
+  }
+  html[data-mobile] .intro-board {
+    width: min(100%, 55dvh);
+  }
+  html[data-mobile] .intro-message h1 {
+    font-size: 1.4rem;
+  }
+  html[data-mobile] .intro-message strong,
+  html[data-mobile] .intro-message p {
+    font-size: 0.9rem;
+  }
+}

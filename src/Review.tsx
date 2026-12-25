@@ -263,7 +263,7 @@ function StudyRoom({ t, archive, open }: { t: Study; archive: Study[]; open: (t:
         {editing ? (
           <>
             <h2>Place the pieces</h2>
-            <p>Pick a piece, then click squares to place it. Set each king once.</p>
+            <p>Pick a piece, then select squares to place it. Set each king once.</p>
             {['KQRBNP', 'kqrbnp'].map((row) => (
               <div className="review-pieces" key={row}>
                 {[...row].map((ch) => {
@@ -409,7 +409,9 @@ function StudyRoom({ t, archive, open }: { t: Study; archive: Study[]; open: (t:
                           {i === n
                             ? 'Step back to try another move.'
                             : 'Make another move to start a variation.'}{' '}
-                          Right-drag to draw an arrow.
+                          {document.documentElement.hasAttribute('data-mobile')
+                            ? 'Tap ↗ below the board and drag to draw an arrow.'
+                            : 'Right-drag to draw an arrow.'}
                         </small>
                       </>
                     )}
@@ -448,7 +450,12 @@ function StudyRoom({ t, archive, open }: { t: Study; archive: Study[]; open: (t:
                         onChange={(e) => patch({ title: e.target.value })}
                       />
                     </label>
-                    <p>Right-drag to mark a line. Draw it again to remove it.</p>
+                    <p>
+                      {document.documentElement.hasAttribute('data-mobile')
+                        ? 'Tap ↗ below the board and drag to draw. Tap ↗ again to play.'
+                        : 'Right-drag to mark a line.'}{' '}
+                      Draw it again to remove it.
+                    </p>
                     {!!arrows.length && <button onClick={() => annotate([])}>Clear arrows</button>}
                   </>
                 )}

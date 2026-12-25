@@ -125,7 +125,7 @@ export function cue(kind: Cue, prefs: Settings) {
   try {
     const audio = (context ??= new AudioContext({ latencyHint: 'interactive' }))
     window.clearTimeout(rest)
-    if (audio.state === 'suspended') void audio.resume().catch(() => {})
+    if (audio.state !== 'running') void audio.resume().catch(() => {})
     const sample = samples.get(kind)
     const gain = audio.createGain()
     gain.gain.value = level
