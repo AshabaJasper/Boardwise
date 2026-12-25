@@ -2,9 +2,21 @@ import { Chess, DEFAULT_POSITION, type Color, type Move } from 'chess.js'
 
 export type Result = '1-0' | '0-1' | '1/2-1/2'
 export type Mode = 'friendly' | 'quiet' | 'cousin'
-export const levels = ['Easy', 'Casual', 'Club', 'Strong'] as const
-export type Level = (typeof levels)[number]
-export const budgets = { Casual: [7, 300, 2], Club: [12, 750, 10], Strong: [19, 2200, 20] } as const
+export const levels = ['Easy', 'Casual', 'Club', 'Hard', 'Expert', 'Grandmaster'] as const
+export type Opponent = (typeof levels)[number]
+// Keep the previous Strong search settings for saved games and rematches.
+export type Level = Opponent | 'Strong'
+// Search limits by depth, milliseconds and Stockfish Skill Level. The live
+// clock and the desktop battery setting can shorten the time per move.
+export const budgets = {
+  Casual: [7, 300, 2],
+  Club: [12, 750, 10],
+  Hard: [15, 1300, 14],
+  Expert: [19, 2200, 18],
+  Grandmaster: [99, 4200, 20],
+  Strong: [19, 2200, 20],
+} as const
+
 export type Game = {
   id: string
   fen: string

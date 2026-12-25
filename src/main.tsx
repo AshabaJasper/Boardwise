@@ -16,6 +16,7 @@ import {
 import { Desk, hydrate, locked, type Info, type Position } from './desk'
 import { lessons, chapters, puzzles, candidates, record } from './academy'
 import Training from './Training'
+import { demos } from './calculationExamples'
 import { Onboarding } from './Onboarding'
 import { QuickStart, roomHelp } from './QuickStart'
 import { showWelcome, recommendation, startPatch } from './journey'
@@ -134,7 +135,7 @@ function App({ data, info }: { data: any; info: Info }) {
           ]
         : p.attempts
     const train =
-      active || (key === 'lab' && !p.planning && !t.submitted)
+      active || (key === 'lab' && !p.planning && !t.submitted && !demos.some((d) => d.fen === pos.fen))
         ? {
             ...p.train,
             [key]: {

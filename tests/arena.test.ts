@@ -12,6 +12,7 @@ import {
   kinds,
   location,
   nextCard,
+  mixedCard,
   question,
   solution,
   task,
@@ -46,12 +47,12 @@ function verifyMate(b: Chess) {
     }
   }
 }
-test('Arena has 700 distinct playable starting tasks with legal setups, moves and follow-through', () => {
+test('Arena has 2000 distinct playable starting tasks with legal setups, moves and follow-through', () => {
   assert.deepEqual(
     kinds.map((k) => packs[k].length),
-    [16, 121, 73, 127, 210, 153, 0],
+    [16, 341, 213, 547, 480, 403, 0],
   )
-  assert.equal(new Set(all.map((c) => c.id)).size, 700)
+  assert.equal(new Set(all.map((c) => c.id)).size, 2000)
   const unique = new Set<string>()
   for (const c of all) {
     const b = new Chess(c.fen)
@@ -162,7 +163,7 @@ test('Every free capture question offers one correct target. Other safe captures
     }
   }
 })
-test('Inspect every adjacent square after 210 one-move nets and every branch of 153 forced mate-in-two lines', () => {
+test('Inspect every adjacent square after 480 one-move nets and every branch of 403 forced mate-in-two lines', () => {
   let count = 0
   for (const c of packs.net) {
     const win = solution(c, [])
@@ -187,7 +188,7 @@ test('Inspect every adjacent square after 210 one-move nets and every branch of 
       verifyMate(location(c, [...follow, answer]))
     }
   }
-  assert.equal(count, 199)
+  assert.equal(count, 528)
 })
 test('Saved game rematches are independent of the puzzle queue and skip invalid lines. Misses return after fresh cards', () => {
   const [c] = packs.combo
@@ -208,4 +209,14 @@ test('Saved game rematches are independent of the puzzle queue and skip invalid 
   assert.equal(nextCard(rows, { [b.id]: 'tried' }, a.id), due)
   assert.equal(nextCard(rows, { [a.id]: 'clean', [b.id]: 'tried' }, due.id), b)
   assert.equal(nextCard([x], {}, x.id), x)
+})
+
+test('Shuffle changes skills and protects the saved turn in each skill', () => {
+  const run = fresh(packs.net[0])
+  const saved = { trap: fresh(packs.trap[0]) }
+  const marks = { [packs.trap[1].id]: 'clean' as const }
+  const choices = Array.from({ length: 50 }, (_, i) => mixedCard(packs, { run, saved, marks }, () => i / 50))
+  assert.equal(new Set(choices.map((c) => c.kind)).size, 5)
+  assert.equal(choices[0].id, packs.trap[2].id)
+  assert(!choices.some((c) => c.kind === 'net' || c.kind === 'personal' || c.id === saved.trap.id))
 })

@@ -1,7 +1,9 @@
 import { Chess, type Square } from 'chess.js'
+import { puzzleSets, rotatePuzzles, type PuzzleSet } from './puzzleMix'
 import base from '../content/lessons.json'
 import additions from '../content/extension.json'
 import bank from '../content/puzzles.json'
+import variety from '../content/variety.json'
 import custom from '../content/custom.json'
 
 export interface Step {
@@ -58,6 +60,7 @@ export const puzzles: Puzzle[] = [
     ...p,
     themes: p.themes.map((t) => (t === 'mateIn5' ? 'mateIn' + (p.moves.length + 1) / 2 : t)),
   })),
+  ...variety,
   ...custom.puzzles,
 ]
 export const importedIds = new Set<string>((custom.puzzles as Puzzle[]).map((p) => p.id))
@@ -70,7 +73,10 @@ export function replay(fen: string, moves: string[]) {
   for (const m of moves) b.move(m)
   return b
 }
+const puzzleIndex = new Map(puzzles.map((x) => [x.id, x]))
+
 export interface Filter {
+  pack?: PuzzleSet
   theme?: string
   min?: number
   max?: number
@@ -79,7 +85,7 @@ export interface Filter {
   size?: string
 }
 
-export function candidates(filter: Filter, attempts: Attempt[], retries: Puzzle[], exclude?: string) {
+export function matchingPuzzles(filter: Filter, attempts: Attempt[], retries: Puzzle[], exclude?: string) {
   const mine = new Set<string>()
   for (const a of attempts)
     if (a.kind === 'puzzle') {
@@ -98,24 +104,26 @@ export function candidates(filter: Filter, attempts: Attempt[], retries: Puzzle[
   pool = pool.filter(
     (x) =>
       x.id !== exclude &&
+      (!filter.pack || puzzleSets[filter.pack]?.matches(x)) &&
       (!filter.theme || x.themes?.includes(filter.theme)) &&
       (!filter.side || x.fen.split(' ')[1] === filter.side) &&
       (!x.rating || (x.rating >= (filter.min || 0) && x.rating <= (filter.max || 5000))) &&
       (!filter.size || (filter.size === 'long' ? x.moves.length >= 7 : x.themes?.includes(filter.size))),
   )
-  if (!filter.queue || filter.queue === 'Adaptive') {
-    const ratings = new Map(puzzles.map((x) => [x.id, x.rating]))
-    const recent = attempts.filter((a) => a.kind === 'puzzle' && ratings.has(a.id)).slice(-20)
-    const target = recent.reduce(
-      (n, a) => n + ((ratings.get(a.id) || 600) - n) * 0.15 + (a.outcome === 'independent' ? 55 : -50),
-      600,
-    )
-    const seen = new Set(attempts.slice(-24).map((a) => a.id))
-    const diff = (x: Puzzle) => Math.abs(target - (x.rating || 0)) + (seen.has(x.id) ? 10000 : 0)
-    pool.sort((a, b) => diff(a) - diff(b))
-    pool = pool.slice(0, 22)
-  }
   return pool
+}
+
+export function candidates(
+  filter: Filter,
+  attempts: Attempt[],
+  retries: Puzzle[],
+  exclude?: string,
+  history?: string[],
+) {
+  const pool = matchingPuzzles(filter, attempts, retries, exclude)
+  return !filter.queue || filter.queue === 'Adaptive'
+    ? rotatePuzzles(pool, puzzleIndex, attempts, history, exclude)
+    : pool
 }
 
 export function independentCount(expected: string[], actual: string[], stopAt = Infinity) {

@@ -2,7 +2,7 @@
 
 Can you stop a queen with a single pawn? You’ll do it twice in this tour. First you’ll spot the danger as Black. Then you’ll try to save White in a game that ended in just four turns.
 
-[First move](#meet-your-rook) · [En passant](#catch-a-passing-pawn) · [Daily practice](#choose-a-short-session) · [Beat the trap](#beat-the-trap) · [Calculation](#think-one-reply-ahead) · [Play](#play-a-game) · [Review](#retry-the-turn) · [Settings](#set-your-pace)
+[First move](#meet-your-rook) · [En passant](#catch-a-passing-pawn) · [Daily practice](#choose-a-short-session) · [Puzzles](#choose-a-puzzle) · [Beat the trap](#beat-the-trap) · [Calculation](#think-one-reply-ahead) · [Play](#play-a-game) · [Review](#retry-the-turn) · [Settings](#set-your-pace)
 
 ## Meet your rook
 
@@ -78,11 +78,19 @@ Open **Today** and choose **Continue learning** for the next lesson. If you only
 
 Use **Learn → All lessons** to jump to a topic or try a chapter test. For the next few days, follow the [first-week plan](../FIRST_WEEK.md) or choose a position that gave you trouble in a game.
 
+## Choose a puzzle
+
+Open **Puzzles → Quick wins** for one or two decisions. Try **Forks & pins** to practise attacking two pieces or **Defence** if you keep missing threats. **Mixed** hides the theme so you can spot it yourself.
+
+![Nine skill choices with the number of matching puzzles. A knight can attack two pieces in this position.](screenshots/puzzle-sets-dark.png)
+
+The library has 6,000 positions. A puzzle can appear in more than one set. **Adaptive** changes the colour, idea and difficulty as you go. Use **Filters** to narrow it down. A puzzle rating describes the position’s difficulty.
+
 ## Beat the trap
 
-Open **Today → Challenge room**. Start with **Beat the trap**. If you tend to lose pieces, try **Free captures** and ask who can take back. For a harder finish, choose **Two moves ahead** and predict the reply before you move.
+Open **Today → Challenge room**. Choose **Shuffle skills** for a different task each round, or pick a pack. Start with **Beat the trap**. If you tend to lose pieces, try **Free captures** and ask who can take back. For a harder finish, choose **Two moves ahead** and predict the reply before you move.
 
-![The Challenge room groups 700 positions into six skills and offers a separate set from your own games.](screenshots/challenge-room.png)
+![The Challenge room groups 2,000 positions into six skills and offers a separate set from your own games.](screenshots/challenge-room.png)
 
 ### Find the target
 
@@ -107,7 +115,15 @@ Next, try mixed positions in **Puzzles** without a theme to tell you what to loo
 
 ## Think one reply ahead
 
-Open **Calculation**, set **My decisions** to two and predict the other side’s reply between your moves. Try **Frozen board** when you’re ready to keep track of the moves in your head. On the results screen, select moves in **Yours** and **Training** to replay the first place the two lines differ.
+Calculation is a way to test a plan in your head. Try three questions before touching a piece.
+
+1. **What can I do?** In the first example, move the knight to f7. The knight attacks the king and the queen.
+2. **What can they do?** Black has to save the king. Try to find the only safe square.
+3. **What do I do next?** Take the queen on d8. That whole sequence is two decisions for White, with one reply in between.
+
+![A fork on f7. The owl asks you to play Black’s escape before taking the queen.](screenshots/calculation-reply.png)
+
+Use **How to calculate** to replay the examples. Choose **Start a drill** and set **My decisions** to two. In **Guided** mode, guess their move before pressing **Show reply**. Try **Frozen board** when you’re ready to keep track of the moves in your head. On the results screen, select moves in **Yours** and **Training** to replay the first place the two lines differ.
 
 ![A completed ten-decision calculation drill shows Black’s promotion to a queen and two replayable move lists.](screenshots/ten-decisions.png)
 
@@ -122,6 +138,12 @@ In **King’s escape**, choose **The immediate trap** and step through **Watch**
 The bishop uncovered the rook on h1. White is now in **check**, which means the king is under attack. Taking the bishop would leave the king in danger. Use **Show move** to see one response or **Branch here** to investigate your own.
 
 ## Play a game
+
+Select **Computer**. Try **Easy** for a first game or **Hard** when you want to test your defence. The six levels keep separate records. **Grandmaster** is an unrated, time-limited challenge against Stockfish at maximum skill.
+
+Choose **Starting position → Italian Game** to practise after both players bring their bishops out. What needs to move before you can castle? **Shuffle start** offers a different position and objective.
+
+![The Italian Game from Black’s side with Grandmaster selected and a goal above the board.](screenshots/opening-start.png)
 
 Choose a **Friendly** game against the computer. After both sides move, read **What changed?** and trace the arrows. Here the black pawn on e5 attacks d4 and f4. Hide the arrow and see if you can point to both diagonals.
 

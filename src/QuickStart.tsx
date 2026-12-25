@@ -30,9 +30,9 @@ import { Woodland } from './Woodland'
 export const roomHelp: Record<string, string> = {
   today: 'Plan a short practice session.',
   learn: 'Follow the lessons at your own pace.',
-  puzzles: 'Solve a position from a real game.',
-  lab: 'Imagine the next few moves.',
-  play: 'Face the computer or a friend.',
+  puzzles: 'Pick a skill or mix positions from real games.',
+  lab: 'Plan your move, their reply and your next move.',
+  play: 'Choose a computer level or face a friend.',
   review: 'Replay a game and try other moves.',
   progress: 'See your badges and what to revisit.',
   study: 'Explore a king’s escape and three endings.',

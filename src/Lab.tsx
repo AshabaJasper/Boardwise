@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import Plans from './Plans'
-import { Undo2 } from 'lucide-react'
+import { CircleHelp, Undo2 } from 'lucide-react'
+import { CalculationGuide } from './CalculationGuide'
+import { nextDrill } from './calculationExamples'
 import { explain } from '../tutor.js'
 import { useDesk, search, type SearchResult } from './desk'
 import { Stage } from './Stage'
@@ -75,11 +77,19 @@ export default function Lab() {
 function Drills() {
   const { p, set, review } = useDesk()
   const t = p.train.lab || {}
+  const [example, showExample] = useState(false)
+  const tour = example || (!p.calcExplained && !t.moves?.length && !t.submitted)
+  const closeExample = () => {
+    showExample(false)
+    set({ calcExplained: true })
+  }
   const mode: Mode = t.mode || 'guided',
     frozen = mode === 'frozen'
-  const length = t.length || Math.ceil((puzzles.find((d) => d.id === t.id)?.moves.length || 1) / 2)
+  const length = t.length || Math.ceil((puzzles.find((d) => d.id === t.id)?.moves.length || 3) / 2)
   const options = puzzles.filter((x) => x.moves.length === 2 * length - 1)
-  const x = options.find((x) => x.id === t.id) || options[0]
+  const x =
+    options.find((x) => x.id === t.id) ||
+    options.reduce((a, b) => ((a.rating ?? Infinity) <= (b.rating ?? Infinity) ? a : b))
   const moves: string[] = t.moves || [],
     i = moves.length,
     current = replay(x.fen, moves)
@@ -96,15 +106,18 @@ function Drills() {
   const save = (patch: any, extra: any = {}) =>
     set({ train: { ...p.train, lab: { ...t, id: x.id, length, mode, ...patch } }, ...extra })
   function reset(n = length, m = mode, id?: string) {
-    const pool = puzzles.filter((d) => d.moves.length === 2 * n - 1 && d.id !== x.id)
-    const next = id || pool[Math.floor(Math.random() * pool.length)].id
+    const pool = puzzles.filter((d) => d.moves.length === 2 * n - 1)
+    const next = id || nextDrill(pool, x.id, [...p.lab, ...(t.recent || []).map((id: string) => ({ id }))]).id
+    showExample(false)
     set({
+      calcExplained: true,
       train: {
         ...p.train,
         lab: {
           length: n,
           mode: m,
           id: next,
+          recent: [...(t.recent || []), x.id].slice(-12),
           ...(next === x.id && (done || t.stopAt != null || t.error) ? { stopAt: 0 } : {}),
         },
       },
@@ -127,9 +140,9 @@ function Drills() {
     save({ submitted: true, cursor: first < 0 ? i : first, example: false }, { lab: [...p.lab, row] })
   }
   useEffect(() => {
-    if (!auto || t.paused) return
+    if (tour || !auto || t.paused || mode === 'guided') return
     return delayedReply(() => advance(target[i]), 1550)
-  }, [auto, x.id, i, t])
+  }, [tour, mode, auto, x.id, i, t])
   const compare = done || end || (!frozen && first >= 0)
   const hint =
     !compare && !frozen && !auto
@@ -159,6 +172,37 @@ function Drills() {
         : reason,
     })
   }
+  const controls = (
+    <div className="bw-2">
+      <label>
+        My decisions
+        <select aria-label="My decisions" value={length} onChange={(e) => reset(+e.target.value)}>
+          {choices.map((n) => (
+            <option key={n}>{n}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Mode
+        <select aria-label="Mode" value={mode} onChange={(e) => reset(length, e.target.value as Mode, x.id)}>
+          {Object.entries(kinds).map(([v, label]) => (
+            <option value={v} key={v}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  )
+  if (tour)
+    return (
+      <CalculationGuide
+        controls={controls}
+        close={closeExample}
+        resume={example || !!t.id}
+        plans={() => set({ planning: true })}
+      />
+    )
   return (
     <Stage
       title="Calculation lab"
@@ -185,30 +229,25 @@ function Drills() {
       }
     >
       <div className="stack bw-practice">
-        <div className="bw-2">
-          <label>
-            My decisions
-            <select aria-label="My decisions" value={length} onChange={(e) => reset(+e.target.value)}>
-              {choices.map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Mode
-            <select
-              aria-label="Mode"
-              value={mode}
-              onChange={(e) => reset(length, e.target.value as Mode, x.id)}
-            >
-              {Object.entries(kinds).map(([v, label]) => (
-                <option value={v} key={v}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+        <div className="calc-what">
+          <strong>Think one reply ahead</strong>
+          <button onClick={() => showExample(true)}>
+            <CircleHelp size={16} />
+            How to calculate
+          </button>
         </div>
+        {controls}
+        {!done && (
+          <small className="calc-mode">
+            {frozen
+              ? 'Enter both sides from memory. The board stays still until you submit.'
+              : mode === 'fading'
+                ? 'Hints for your first move only. Replies play automatically.'
+                : length === 1
+                  ? 'Play one move. Then decide who stands better.'
+                  : 'Picture their reply before you reveal it. Then make your next move.'}
+          </small>
+        )}
         {length === 10 && (
           <label>
             Ten-decision drill
@@ -223,15 +262,30 @@ function Drills() {
         )}
         {!done ? (
           <>
-            <small>
-              {sideName(x.fen)} starts · {Math.ceil(i / 2)} of {length} decisions · {i} of {target.length}{' '}
-              half-moves
-            </small>
+            <div className="calc-progress">
+              <strong>
+                {compare
+                  ? 'Assess the position'
+                  : auto
+                    ? 'Their reply'
+                    : frozen && i % 2
+                      ? 'Their reply'
+                      : 'Your move'}
+              </strong>
+              <small>
+                {Math.ceil(i / 2)} of {length} {length === 1 ? 'decision' : 'decisions'}
+              </small>
+              <div aria-hidden="true">
+                {target.map((_, j) => (
+                  <i key={j} className={j < i ? 'played' : j === i ? 'now' : ''} />
+                ))}
+              </div>
+            </div>
             {compare ? (
               <>
                 <PracticeGuide
                   title={!frozen && first >= 0 ? 'A different candidate' : 'Evaluate the result'}
-                  text="Who stands better after your last move? Count the pieces, then compare the kings’ safety."
+                  text="Who has the advantage? Choose Level for an even position. Your guess won’t change your score."
                 />
                 <div className="row">
                   {['White', 'Level', 'Black', 'Unsure'].map((s) => (
@@ -252,9 +306,9 @@ function Drills() {
               <>
                 <PracticeGuide
                   title="Predict the reply"
-                  text={lastFact(current) + ' Imagine the reply before it appears.'}
+                  text={lastFact(current) + ' What would you play as ' + sideName(current.fen()) + '?'}
                 />
-                {t.paused && (
+                {(t.paused || mode === 'guided') && (
                   <button className="primary" onClick={() => advance(target[i])}>
                     Show reply
                   </button>
@@ -282,11 +336,11 @@ function Drills() {
                   />
                 ) : (
                   <PracticeGuide
-                    title="Compare two candidates"
+                    title={i ? 'What changed?' : 'You play ' + sideName(current.fen())}
                     text={
                       i
                         ? lastFact(current) + ' Which of your moves leaves fewer replies?'
-                        : 'Imagine two possible moves and a reply to each. Play the one you prefer.'
+                        : 'Look for a check, a capture or a threat. Try your idea on the board.'
                     }
                   />
                 )}
@@ -324,11 +378,12 @@ function Drills() {
               </>
             )}
             <details>
-              <summary>How are decisions counted?</summary>
+              <summary>How does this drill work?</summary>
               <small>
-                One half-move is one side’s turn. A pair is two turns. Here you make {length} decision
-                {length === 1 ? '' : 's'} with {length - 1} replies in between. A quiet position may only need
-                a short comparison.
+                Only your moves count. This drill has {length} of yours and {length - 1}{' '}
+                {length === 2 ? 'reply' : 'replies'}. See how many of your moves match the example in a row
+                without help. Other moves can work too. For a position with several good plans, try Quiet
+                plans.
               </small>
             </details>
           </>

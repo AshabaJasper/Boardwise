@@ -6,12 +6,15 @@ import { Stage } from './Stage'
 import { PracticeGuide, delayedReply, practiceTrail, lastFact } from './PracticeGuide'
 import { cue } from './sound'
 import { Hints } from './Training'
+import { PuzzleMeter, PuzzleShelf } from './PuzzleShelf'
+import { pickPuzzle, puzzleSets, rememberPuzzles, signature } from './puzzleMix'
 import {
   puzzles,
   importedIds,
   record,
   canEarn,
   candidates,
+  matchingPuzzles,
   obstacle,
   replay,
   aid,
@@ -26,6 +29,17 @@ export { default as Study } from './Study'
 
 const themes = [...new Set(puzzles.flatMap((x) => x.themes))].sort()
 const concepts: Record<string, string> = {
+  underPromotion:
+    'A knight can give a check that a new queen cannot. A smaller piece can also prevent stalemate.',
+  enPassant:
+    'A pawn that has just advanced two squares can be captured on the square it crossed, on the very next turn.',
+  castling: 'Castling moves the king and the rook in one turn. Look at the rook’s new line.',
+  discoveredAttack:
+    'One piece stepped aside and opened a line for another piece. Which target was hiding behind it?',
+  doubleCheck: 'Two pieces attack the king together. The king itself has to move to escape.',
+  trappedPiece: 'A piece can look safe until every escape leads to a capture.',
+  zugzwang: 'Having to move can be a weakness. Which square must the defender give up?',
+  xRayAttack: 'Look through the piece in front. Moving it can expose another target on the same line.',
   backRankMate: 'The king is trapped behind its own pawns. Look for a heavy piece entering the last row.',
   fork: 'One piece creates two problems at once. Check whether both targets can be saved in one reply.',
   pin: 'A piece is tied to something more valuable behind it. Look down the entire line.',
@@ -59,6 +73,8 @@ function PuzzleFilters({
   count: number
 }) {
   const [f, update] = useState<Filter>(filter)
+  const { p } = useDesk()
+  const matches = matchingPuzzles(f, p.attempts, p.retries).length
   const Field = ({ name, title, list }: { name: keyof Filter; title: string; list: string[][] }) => (
     <label>
       {title}
@@ -75,8 +91,16 @@ function PuzzleFilters({
     <div className="stack">
       <div className="row">
         <h2>Choose practice</h2>
+        <button className="link" onClick={() => update({})}>
+          Reset filters
+        </button>
         <button onClick={close}>Back</button>
       </div>
+      {f.pack && f.pack !== 'mixed' && (
+        <button onClick={() => update({ ...f, pack: undefined })}>
+          Clear set · {puzzleSets[f.pack].name}
+        </button>
+      )}
       <Field
         name="queue"
         title="Selection"
@@ -138,13 +162,22 @@ function PuzzleFilters({
           />
         </label>
       </div>
-      <button className="primary" onClick={() => apply(f)}>
+      <small role="status">
+        {matches === 0
+          ? 'No matches. Widen your filters or choose another set.'
+          : matches.toLocaleString('en-US') + (matches === 1 ? ' matching position' : ' matching positions')}
+      </small>
+      <button className="primary" disabled={!matches} onClick={() => apply(f)}>
         Start practice
       </button>
-      <small>
-        Ratings measure puzzle difficulty. Mixed mode hides the theme until you finish. Misses return in 20
-        minutes, new solves in 90. Independent recalls extend the gap to 1, 3, 7, 14 and 30 days.
-      </small>
+      <details>
+        <summary>How puzzle selection works</summary>
+        <small>
+          Adaptive mixes colours, skills and difficulty as you play. Ratings measure puzzle difficulty. Mixed
+          hides the theme until you finish. Misses return in 20 minutes, new solves in 90. Independent recalls
+          extend the gap to 1, 3, 7, 14 and 30 days.
+        </small>
+      </details>
     </div>
   )
 }
@@ -155,15 +188,15 @@ export function Puzzles() {
   const t = p.train.puzzles || {}
   const f: Filter = { theme: t.theme, ...t.filter }
   const pool = useMemo(
-    () => candidates(f, p.attempts, p.retries, t.id),
+    () => (t.id ? [] : candidates(f, p.attempts, p.retries)),
     [t.filter, t.theme, p.attempts, p.retries, t.id],
   )
   const item: Puzzle = t.id ? [...p.retries, ...puzzles].find((x) => x.id === t.id) : pool[0]
   const x = item || puzzles[0],
     tags = x.themes || ['personal']
-  const moves: string[] = t.moves || [],
+  const moves: string[] = item ? t.moves || [] : [],
     i = moves.length,
-    cursor = t.cursor ?? i
+    cursor = item ? (t.cursor ?? i) : 0
   const current = replay(x.fen, moves),
     pos = current.fen()
   const complete = i >= x.moves.length || current.isCheckmate(),
@@ -178,16 +211,40 @@ export function Puzzles() {
     !item || complete || t.missed || t.helped
       ? {}
       : { attempts: log(t.revealed ? 'revealed' : t.helped ? 'hinted' : 'skipped') }
-  function fresh(filter: Filter = f, random = false) {
-    const all = candidates(random ? { ...filter, queue: 'Random' } : filter, p.attempts, p.retries, item?.id)
-    const id = all[Math.floor(Math.random() * all.length)]?.id
-    if (!id && !filters && item) {
+  function fresh(filter: Filter = f, action: 'next' | 'random' | 'choose' = 'next') {
+    const history = rememberPuzzles(p.train.puzzleHistory, item?.id)
+    const shuffle =
+      action === 'random' ||
+      filter.queue === 'Random' ||
+      filter.queue === 'Personal' ||
+      filter.queue === 'My mistakes'
+    const scope = action === 'random' && !filter.queue ? { ...filter, queue: 'Random' } : filter
+    const all = candidates(scope, p.attempts, p.retries, item?.id, history)
+    const next = pickPuzzle(all, shuffle, history)
+    if (!next && action !== 'choose' && item) {
       save({ empty: true })
       show(true)
       return
     }
-    const only = !id && item && candidates(filter, p.attempts, p.retries).some((q) => q.id === item.id)
-    set({ train: { ...p.train, puzzles: { id, filter, practice: only } }, ...skip() })
+    // A single match may be the visible puzzle. Reapplying the same filter
+    // should keep that exact position and its hint status.
+    if (!next && item && matchingPuzzles(scope, p.attempts, p.retries).some((q) => q.id === item.id)) {
+      save({ filter, theme: undefined, empty: false })
+      show(false)
+      return
+    }
+    if (!next) {
+      show(true)
+      return
+    }
+    set({
+      train: {
+        ...p.train,
+        puzzles: { id: next.id, filter },
+        puzzleHistory: rememberPuzzles(history, next.id),
+      },
+      ...(action === 'choose' && !i ? {} : skip()),
+    })
     show(false)
   }
   function miss(u: string, feedback: string, illegal = false) {
@@ -243,7 +300,10 @@ export function Puzzles() {
         t.hint || 0,
         'First check your king. Then list checks, captures and threats for both colours.',
       )
-  const theme = Object.keys(concepts).find((k) => tags.includes(k))
+  const skill = signature(x)
+  const theme = concepts[skill] ? skill : Object.keys(concepts).find((k) => tags.includes(k))
+  const pack = f.pack && puzzleSets[f.pack]
+  const shelf = <PuzzleShelf filter={f} choose={(pack) => fresh({ pack }, 'choose')} />
   const trail =
     !item || filters
       ? undefined
@@ -271,7 +331,10 @@ export function Puzzles() {
       key={x.id}
       inlineAsk={filters || !item}
       title="Puzzles"
-      subtitle={(f.queue || 'Adaptive') + ' · ' + (f.theme ? readable(f.theme) : 'Mixed practice')}
+      subtitle={
+        (f.queue || 'Adaptive') + ' · ' + (f.theme ? readable(f.theme) : pack?.name || 'Mixed practice')
+      }
+      panelView={String(filters)}
       actions={
         <>
           <button className="primary" onClick={() => go('puzzles', { arenaOpen: true })}>
@@ -286,21 +349,26 @@ export function Puzzles() {
       fen={x.fen}
       moves={moves}
       cursor={cursor}
-      onCursor={(j) => save({ cursor: j })}
+      onCursor={filters || !item ? undefined : (j) => save({ cursor: j })}
       onMove={advance}
       onIllegal={(u, r) => miss(u, r, true)}
       locked={!item || filters || auto || complete || i !== cursor}
       flip={x.fen.split(' ')[1] === 'b'}
-      arrows={i !== cursor ? [] : t.feedback ? t.lines || [] : h?.arrows || []}
-      highlights={i === cursor ? highlights : []}
+      arrows={filters || !item || i !== cursor ? [] : t.feedback ? t.lines || [] : h?.arrows || []}
+      highlights={!filters && item && i === cursor ? highlights : []}
       trail={trail}
     >
-      <div className="stack bw-practice">
+      <div className="stack bw-practice puzzle-session">
         {t.empty && filters && (
           <p role="status">No other matches right now. Widen the filters or go back for a retry.</p>
         )}
         {filters ? (
-          <PuzzleFilters filter={f} count={p.retries.length} apply={fresh} close={() => show(false)} />
+          <PuzzleFilters
+            filter={f}
+            count={p.retries.length}
+            apply={(filter) => fresh(filter, 'choose')}
+            close={() => show(false)}
+          />
         ) : !item ? (
           <>
             <h2>No matching puzzles</h2>
@@ -308,7 +376,8 @@ export function Puzzles() {
             <button className="primary" onClick={() => show(true)}>
               Change filters
             </button>
-            <button onClick={() => fresh({})}>Mixed practice</button>
+            <button onClick={() => fresh({}, 'choose')}>Mixed practice</button>
+            {shelf}
           </>
         ) : i !== cursor ? (
           <>
@@ -324,10 +393,13 @@ export function Puzzles() {
           </>
         ) : (
           <>
-            <small>
-              {x.rating ? 'Difficulty ' + x.rating : 'Personal retry · local analysis'} · {sideName(x.fen)} to
-              play
-            </small>
+            <PuzzleMeter
+              count={x.moves.length}
+              moves={i}
+              side={sideName(x.fen)}
+              rating={x.rating}
+              done={complete}
+            />
             {complete ? (
               <>
                 <h2>
@@ -355,6 +427,14 @@ export function Puzzles() {
                 <button className="primary" onClick={() => fresh()}>
                   Next puzzle <ArrowRight size={15} />
                 </button>
+                {theme &&
+                  x.rating &&
+                  f.theme !== theme &&
+                  puzzles.some((p) => p.id !== x.id && p.themes.includes(theme)) && (
+                    <button className="puzzle-repeat" onClick={() => fresh({ theme }, 'choose')}>
+                      Practise this skill · {readable(theme)}
+                    </button>
+                  )}
                 <div className="row">
                   <button onClick={() => play(current.isGameOver() ? x.fen : pos)}>
                     Play it out{current.isGameOver() ? ' from start' : ''}
@@ -391,7 +471,7 @@ export function Puzzles() {
                         ? lastFact(current) + ' What can you do now?'
                         : current.isCheck()
                           ? 'Your king is in check. Which replies would keep it safe?'
-                          : 'What is under attack? Picture two moves and the strongest reply to each.'
+                          : pack?.prompt || 'What’s under attack? Try a check, a capture or a threat.'
                     }
                   />
                 )}
@@ -403,7 +483,7 @@ export function Puzzles() {
                   <button onClick={() => fresh()}>
                     <Flag size={14} /> Skip
                   </button>
-                  <button onClick={() => fresh(f, true)}>
+                  <button onClick={() => fresh(f, 'random')}>
                     <Shuffle size={14} /> Random position
                   </button>
                 </div>
@@ -433,6 +513,7 @@ export function Puzzles() {
                 </small>
               </>
             )}
+            {!auto && shelf}
             {t.empty && (
               <p role="status">You’ve reached the only match. Change the filters or choose Retry.</p>
             )}

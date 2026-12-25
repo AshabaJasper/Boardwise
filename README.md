@@ -6,10 +6,11 @@
 
 **Learn chess one move at a time. Then play the rematch.**
 
-An offline chess tutor for Windows with short board challenges, a local opponent and playable game reviews.
+An offline chess tutor for Windows, macOS and Linux. Learn on the board, practise tactics and play against six computer levels.
 
-[**Download for Windows x64**](https://github.com/AshabaJasper/Boardwise/releases/latest) · [**Watch a lesson with sound**](https://github.com/AshabaJasper/Boardwise/releases/download/v1.6.0/Boardwise-practice.webm) · [**Screenshot tour**](docs/tour.md)
+[**Download Boardwise**](https://github.com/AshabaJasper/Boardwise/releases/latest) · [**Watch a lesson with sound**](https://github.com/AshabaJasper/Boardwise/releases/download/v1.6.0/Boardwise-practice.webm) · [**Screenshot tour**](docs/tour.md)
 
+[![Desktop packages](https://github.com/AshabaJasper/Boardwise/actions/workflows/desktop.yml/badge.svg?event=push)](https://github.com/AshabaJasper/Boardwise/actions/workflows/desktop.yml)
 [![Windows checks](https://github.com/AshabaJasper/Boardwise/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AshabaJasper/Boardwise/actions/workflows/ci.yml)
 [![Licence](https://img.shields.io/badge/license-GPL--3.0-19664c)](LICENSE)
 
@@ -62,22 +63,44 @@ In **Special moves → Catch a passing pawn**, watch Black move two squares. Can
 
 Use **Practise this position → Free play** to move both sides and undo a move. Back in the lesson, **Next lesson** takes you to the next unfinished position. The [chapter map](docs/tour.md#catch-a-passing-pawn) remembers where you paused.
 
+## Learn to see the reply
+
+**Calculation** means thinking through a short sequence before you move. Here White’s knight can attack the king and queen at once. Try to picture which piece Black must save and what White can take next.
+
+| You move | They reply |
+| --- | --- |
+| [![Pick the square where the knight can attack both pieces.](docs/screenshots/calculation-intro.png)](docs/screenshots/calculation-intro.png) | [![The knight checks Black’s king while attacking the queen. Find the only escape.](docs/screenshots/calculation-reply.png)](docs/screenshots/calculation-reply.png) |
+
+**Try it yourself** in Calculation. You’ll play both sides of three short examples. Choose **How to calculate** to bring them back. In a Guided drill, stop and predict the reply before you reveal it.
+
 ## Train for the game you actually play
 
 | If this sounds familiar | Open | What you’ll do |
 | --- | --- | --- |
 | “I missed the threat.” | **Challenge room** | Find the square under attack, defend it and watch the reply your move allowed. |
-| “I keep giving away pieces.” | **Puzzles** | Work through 1,200 positions from the Lichess puzzle database. Missed positions come back for review. |
+| “I keep giving away pieces.” | **Puzzles** | Work through 6,000 positions from the Lichess puzzle database. Missed positions come back for review. |
 | “I can see my move, but what comes next?” | **Calculation** | Predict both sides. Freeze the board to practise visualising up to ten of your own decisions. |
 | “How did my king get trapped?” | **King’s escape** | Compare three endings from the same position and test the king’s exits. |
 | “Can I play a whole game?” | **Play** | Face a local opponent or take turns on one laptop. Competitive games lock coaching until the result. |
 | “Where did it go wrong?” | **Review** | Import a PGN, compare a move with local Stockfish, try a new line and save a mistake for tomorrow. |
 
-The **700 challenges** include 16 original scenarios and 684 exercises built from the puzzle collection. The challenge packs cover traps, forced escapes, avoiding mate, captures and mating attacks. Save a mistake from your own games to start a personal pack.
+In **Puzzles**, switch between nine sets, from **Quick wins** to **Long lines**. Adaptive selection varies skills, colours and difficulty while keeping track of recent positions.
+
+The **2,000 challenges** include 16 original scenarios and 1,984 exercises built from the puzzle collection. Choose **Shuffle skills** to change the task each round. The challenge packs cover traps, forced escapes, avoiding mate, captures and mating attacks. Save a mistake from your own games to start a personal pack.
 
 | Spot a trap | Retry the turn before checkmate |
 | --- | --- |
 | [![Six packs in the Challenge room.](docs/screenshots/challenge-room.png)](docs/screenshots/challenge-room.png) | [![In Review a pawn on g3 blocks the queen’s route to the king.](docs/screenshots/cousin-retry.png)](docs/screenshots/cousin-retry.png) |
+
+### Pick an opponent
+
+Choose **Easy**, **Casual**, **Club**, **Hard**, **Expert** or **Grandmaster**. Each level keeps a separate record. Easy uses local beginner move selection. The others use Stockfish 19 Lite. Grandmaster sets the engine to maximum skill with up to 4.2 seconds per move. Clocks and battery power can shorten that time. The names describe practice difficulty and carry no official rating.
+
+| Choose a skill | Set up a rematch |
+| --- | --- |
+| [![Nine overlapping puzzle sets, including defence and forks.](docs/screenshots/puzzle-sets-dark.png)](docs/screenshots/puzzle-sets-dark.png) | [![Six computer opponents and optional starting positions.](docs/screenshots/computer-opponents.png)](docs/screenshots/computer-opponents.png) |
+
+Start on a full board, or use **Shuffle start** for one of 12 openings, three tactical positions and three endings. Each one has a goal you can try as either colour.
 
 ```mermaid
 flowchart LR
@@ -92,42 +115,48 @@ flowchart LR
 
 [Take the illustrated tour](docs/tour.md) · [Plan your first week](FIRST_WEEK.md) · [Ask the owl](COACH.md) · [Read the design notes](RESEARCH.md)
 
-## Install on Windows
+## Install Boardwise
 
-1. Open [Releases](https://github.com/AshabaJasper/Boardwise/releases/latest) and download the **Boardwise-Setup** executable for Windows x64. The installer is unsigned. You can compare its SHA-256 hash with `SHA256SUMS.txt` on the release page.
-2. Run it for your Windows account and open **Boardwise** from the desktop or Start menu. The app runs offline without a sign-in, server or API key.
-3. Find the rook, take the pawn and choose **Learn the basics**. For a quick game against a trap, try **Train for a rematch → Beat the trap**.
+Open [Releases](https://github.com/AshabaJasper/Boardwise/releases/latest) and choose the file for your computer. Checksums accompany the downloads. No sign-in, server or API key is required.
+
+| Desktop | Download | How to open |
+| --- | --- | --- |
+| Windows x64 | `Boardwise-Setup-….exe` | Run the per-user installer. Use the Desktop or Start menu shortcut. The installer is unsigned. |
+| macOS | `…-macOS-arm64.zip` for Apple silicon or `…-macOS-x64.zip` for Intel | Unzip and move Boardwise.app to Applications. These builds are ad hoc signed and lack Apple notarization. macOS may block the first launch. |
+| Linux | `…-Linux-x64.tar.gz` or `…-Linux-arm64.tar.gz` | Extract the archive, keep the folder intact and run `./Boardwise/boardwise` from its parent directory. Use a graphical desktop with Electron’s required libraries and sandbox support. |
+
+Find the rook, take the pawn and choose **Learn the basics**. For a short challenge try **Train for a rematch → Beat the trap**.
 
 **Settings → Replay introduction** brings back the mini board without changing your progress. You can also turn on **Move first**, mute the sounds, reduce motion or change the board colours.
 
 ### Saves and privacy
 
-Progress, games and notes live in `%APPDATA%\Boardwise\boardwise.sqlite`. Use **Settings → Save backup** before moving computers. Use **Preview backup** to check a copy before restoring it. **Clear learning data** asks for confirmation and resets the profile. It leaves separately exported files in place.
+Progress, games and notes live in a local `boardwise.sqlite` file. **Settings → Where are my games saved?** shows the exact path. Use **Settings → Save backup** before moving computers. Use **Preview backup** to check a copy before restoring it. **Clear learning data** asks for confirmation and resets the profile. It leaves separately exported files in place.
 
 The local coach handles common English chess questions. Optional sharing creates a clipboard copy or a file you choose to share. Check the contents first, especially if the destination folder syncs to the cloud.
 
 ## Run from source
 
-Use Windows x64, Git and Node.js 26 with npm. In PowerShell, run the following commands from a fresh checkout.
+Use Git and Node.js 26 with npm on your target desktop. Run these commands in a terminal. On Windows use `npm.cmd` if PowerShell disallows npm scripts.
 
-```powershell
+```sh
 git clone https://github.com/AshabaJasper/Boardwise.git
 cd Boardwise
-npm.cmd ci
+npm ci
 node node_modules/electron/install.js
-npm.cmd run dev
+npm run dev
 ```
 
 Development uses a separate profile. The first build downloads tools and dependencies. The installed app reads the renderer, engine and course from disk.
 
 | Command | Purpose |
 | --- | --- |
-| `npm.cmd run typecheck` | Check the TypeScript project. |
-| `npm.cmd test` | Validate the course, run the Stockfish smoke test and exercise the chess and storage logic. |
-| `npm.cmd run build` | Produce the local renderer and refresh icons and notices. |
-| `npm.cmd run ui` | Run eight Electron suites against a built renderer with disposable profiles. |
-| `npm.cmd run release` | Build the Windows installer and unpacked app under `release/`. |
-| `npm.cmd run test:unpacked` | Run the interface checks on the packaged executable. |
+| `npm run typecheck` | Check the TypeScript project. |
+| `npm test` | Validate the course, run the Stockfish smoke test and exercise the chess and storage logic. |
+| `npm run build` | Produce the local renderer and refresh icons and notices. |
+| `npm run ui` | Run ten Electron suites against a built renderer with disposable profiles. |
+| `npm run release` | Build the current desktop’s native package and unpacked app under `release/`. |
+| `npm run test:unpacked` | Run the interface checks on the packaged executable. |
 
 ### How it works
 

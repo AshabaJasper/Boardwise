@@ -47,6 +47,8 @@ if (op === 'archive') {
 } else {
   assert(['test', 'smoke'].includes(op))
   const tests =
-    op === 'smoke' ? ['tests/ui.mjs'] : pkg.scripts.ui.split(' && ').map((s) => s.replace(/^node /, ''))
+    op === 'smoke'
+      ? ['tests/desktop-smoke.mjs']
+      : pkg.scripts.ui.split(' && ').map((s) => s.replace(/^node /, ''))
   for (const test of tests) run(process.execPath, [test, executable])
 }

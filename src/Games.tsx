@@ -1,7 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess, DEFAULT_POSITION, type Color } from 'chess.js'
-import { ArrowLeftRight, Download, Pause, Play, Undo2, ChevronDown, Trophy } from 'lucide-react'
+import {
+  ArrowLeftRight,
+  Download,
+  Pause,
+  Play,
+  Undo2,
+  ChevronDown,
+  Trophy,
+  Shuffle,
+  Cpu,
+  Users,
+  ArrowRight,
+} from 'lucide-react'
 import { Stage } from './Stage'
+import { OpponentPicker, StartSelect } from './OpponentSetup'
+import { matchStarts, shuffleStart, startAt } from './opponents'
 import { PracticeGuide, practiceTrail } from './PracticeGuide'
 import { useDesk, search } from './desk'
 import {
@@ -13,7 +27,6 @@ import {
   finish,
   flag,
   gamePgn,
-  levels,
   names,
   novice,
   other,
@@ -24,6 +37,7 @@ import {
   winner,
   type Game,
   type Settings,
+  type Opponent,
 } from './match'
 import { coachFact } from './coachFacts'
 import { GameReaction, PlayChallenges, RematchLesson } from './GameReaction'
@@ -83,9 +97,16 @@ function Setup({
   cancel: () => void
 }) {
   const { p } = useDesk()
-  const fen: string = p.playStart || DEFAULT_POSITION
-  const [s, change] = useState<Settings>(() => ({ ...defaults, side: new Chess(fen).turn() }))
+  const [startId, pick] = useState(p.playStart ? 'custom' : 'standard')
+  const selected = matchStarts.find((start) => start.id === startId)
+  const fen = startAt(startId, p.playStart)
+  const [s, change] = useState<Settings & { level: Opponent }>(() => ({
+    ...defaults,
+    level: 'Easy',
+    side: new Chess(fen).turn(),
+  }))
   const [random, shuffle] = useState(false)
+  const [sideChosen, chooseSide] = useState(false)
   const [time, control] = useState('0')
   const [minutes, m] = useState('5')
   const [seconds, inc] = useState('3')
@@ -93,6 +114,11 @@ function Setup({
   const [replace, confirm] = useState(false)
   const rival = s.mode === 'cousin'
   const live = !!previous && !previous.result
+  function position(id: string) {
+    pick(id)
+    if (!sideChosen) change({ ...s, side: new Chess(startAt(id, p.playStart)).turn() })
+    warn('')
+  }
   function start() {
     try {
       const [a, b] = time === 'custom' ? [+minutes, +seconds] : time.split('+').map(Number)
@@ -109,62 +135,72 @@ function Setup({
   }
   return (
     <Stage
-      title="Play"
-      subtitle={fen === DEFAULT_POSITION ? 'A new game' : 'From your position'}
+      title={selected?.name || 'Play'}
+      subtitle={
+        selected?.goal ||
+        (fen === DEFAULT_POSITION ? 'Start from move one or try a new position.' : 'From your position')
+      }
+      actions={
+        <button className="shuffle-start" onClick={() => position(shuffleStart(fen, p.games).id)}>
+          <Shuffle /> Shuffle start
+        </button>
+      }
       fen={fen}
       flip={!random && s.side === 'b'}
+      inlineAsk
       locked
       hideMoves
     >
-      <div className="stack">
-        <h2>{rival ? 'Play my cousin' : 'Play the computer'}</h2>
-        <div className="match-pair">
-          <button className={!rival ? 'primary' : ''} onClick={() => change({ ...s, mode: 'friendly' })}>
+      <div className="stack opponent-setup">
+        <div className="match-pair opponent-tabs">
+          <button
+            aria-pressed={!rival}
+            className={!rival ? 'primary' : ''}
+            onClick={() => change({ ...s, mode: 'friendly' })}
+          >
+            <Cpu />
             Computer
           </button>
-          <button className={rival ? 'primary' : ''} onClick={() => change({ ...s, mode: 'cousin' })}>
+          <button
+            aria-pressed={rival}
+            className={rival ? 'primary' : ''}
+            onClick={() => change({ ...s, mode: 'cousin' })}
+          >
+            <Users />
             Play my cousin
           </button>
         </div>
-        <label>
-          Your colour
-          <select
-            value={random ? 'random' : s.side}
-            onChange={(e) => {
-              const value = e.target.value
-              shuffle(value === 'random')
-              if (value !== 'random') change({ ...s, side: value as Color })
-            }}
-          >
-            <option value="w">White</option>
-            <option value="b">Black</option>
-            <option value="random">Random</option>
-          </select>
-        </label>
-        {rival ? (
+        {!rival && (
+          <OpponentPicker level={s.level} games={p.games} choose={(level) => change({ ...s, level })} />
+        )}
+        <div className="match-pair game-config">
+          <StartSelect id={startId} custom={!!p.playStart} choose={position} />
           <label>
-            <input
-              type="checkbox"
-              checked={s.autoFlip}
-              onChange={(e) => change({ ...s, autoFlip: e.target.checked })}
-            />{' '}
-            Flip after each turn
+            Your colour
+            <select
+              value={random ? 'random' : s.side}
+              onChange={(e) => {
+                const value = e.target.value
+                chooseSide(true)
+                shuffle(value === 'random')
+                if (value !== 'random') change({ ...s, side: value as Color })
+              }}
+            >
+              <option value="w">White</option>
+              <option value="b">Black</option>
+              <option value="random">Random</option>
+            </select>
           </label>
-        ) : (
-          <>
+          {rival ? (
             <label>
-              Opponent
-              <select
-                value={s.level}
-                onChange={(e) => change({ ...s, level: e.target.value as Game['level'] })}
-              >
-                {levels.map((l) => (
-                  <option key={l} value={l}>
-                    {l} · {l === 'Easy' ? 'human-style beginner' : 'Stockfish 19'}
-                  </option>
-                ))}
-              </select>
+              <input
+                type="checkbox"
+                checked={s.autoFlip}
+                onChange={(e) => change({ ...s, autoFlip: e.target.checked })}
+              />{' '}
+              Flip after each turn
             </label>
+          ) : (
             <label>
               Game type
               <select value={s.mode} onChange={(e) => change({ ...s, mode: e.target.value as Game['mode'] })}>
@@ -172,17 +208,17 @@ function Setup({
                 <option value="quiet">Quiet competition</option>
               </select>
             </label>
-          </>
-        )}
-        <label>
-          Clock
-          <select value={time} onChange={(e) => control(e.target.value)}>
-            <option value="0">Untimed</option>
-            <option value="10+5">10 + 5</option>
-            <option value="15+10">15 + 10</option>
-            <option value="custom">Custom</option>
-          </select>
-        </label>
+          )}
+          <label>
+            Clock
+            <select value={time} onChange={(e) => control(e.target.value)}>
+              <option value="0">Untimed</option>
+              <option value="10+5">10 + 5</option>
+              <option value="15+10">15 + 10</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+        </div>
         {time === 'custom' && (
           <div className="match-pair">
             <label>
@@ -220,8 +256,11 @@ function Setup({
             moves.
           </p>
         )}
-        <button className="primary wide" onClick={() => (live && !replace ? confirm(true) : start())}>
-          {live && replace ? 'Replace unfinished game' : 'Start game'}
+        <button
+          className="primary wide launch-game"
+          onClick={() => (live && !replace ? confirm(true) : start())}
+        >
+          {live && replace ? 'Replace unfinished game' : 'Start game'} <ArrowRight />
         </button>
         {(previous || p.playStart) && (
           <button onClick={cancel}>{previous ? 'Return to game' : 'Use initial position'}</button>
@@ -458,11 +497,24 @@ function Match({
       ),
     )
   }
-  const opponent = cousin ? 'Cousin' : g.level === 'Easy' ? 'Easy computer' : 'Stockfish · ' + g.level
+  const opponent = cousin
+    ? 'Cousin'
+    : g.level === 'Easy'
+      ? 'Easy computer'
+      : g.level === 'Grandmaster'
+        ? g.level
+        : 'Stockfish · ' + g.level
+  const setting = matchStarts.find((start) => start.fen === g.fen)
   return (
     <Stage
       title={cousin ? 'Play my cousin' : 'Play'}
-      subtitle={'You have ' + names[g.side] + ' · ' + (friendly ? 'Friendly' : 'Competition')}
+      subtitle={
+        'You have ' +
+        names[g.side] +
+        ' · ' +
+        (friendly ? 'Friendly' : 'Competition') +
+        (setting ? ' · ' + setting.name : '')
+      }
       fen={g.fen}
       moves={g.moves}
       cursor={cursor}
@@ -540,11 +592,16 @@ function Match({
                 <GameReaction notes={notes} side={g.side} visible={shown} toggle={() => illustrate(!shown)} />
               ) : !bot ? (
                 <PracticeGuide
-                  title={board.isCheck() ? 'How can you get out of check?' : 'Which squares can you control?'}
+                  title={
+                    board.isCheck()
+                      ? 'How can you get out of check?'
+                      : setting?.name || 'Which squares can you control?'
+                  }
                   text={
                     board.isCheck()
                       ? coachFact(board, 'hint').text
-                      : 'Pick a piece to see its possible moves. Look for a way to reach the centre.'
+                      : setting?.goal ||
+                        'Pick a piece to see its possible moves. Look for a way to reach the centre.'
                   }
                 />
               ) : null)}

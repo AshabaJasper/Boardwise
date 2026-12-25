@@ -1,0 +1,219 @@
+.calc-tour {
+  gap: clamp(12px, 2.6vh, 24px);
+}
+.calc-tour .practice-guide {
+  padding: 1em;
+  border-radius: 18px;
+}
+.calc-tour .practice-guide strong {
+  font-size: 1.3em;
+}
+.calc-line {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.3em;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.calc-line li {
+  display: grid;
+  position: relative;
+  justify-items: center;
+  align-content: center;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.8em 0.12em;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.3;
+  gap: 0.4em;
+  min-height: 6em;
+}
+.calc-line li[aria-current] {
+  background: var(--soft);
+  border-color: var(--green);
+  color: var(--green);
+}
+.calc-line strong {
+  font-size: 0.86em;
+}
+.calc-line small {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+}
+.calc-next {
+  position: absolute;
+  top: calc(50% - 0.5em);
+  left: calc(100% + 0.15em);
+  width: 1em;
+  height: 1em;
+}
+.calc-line li > span,
+.calc-choice button span {
+  display: grid;
+  place-items: center;
+  width: 1.65em;
+  aspect-ratio: 1;
+  color: var(--muted);
+  border: 1px solid;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.86em;
+}
+.calc-line li[aria-current] > span,
+.calc-line li.filled > span {
+  background: var(--btn);
+  color: white;
+  border-color: var(--btn);
+  animation: stamp 0.3s var(--spring);
+}
+.calc-line li.filled {
+  color: var(--green);
+}
+.calc-choice {
+  display: grid;
+  border-radius: 18px;
+  gap: 0.85em;
+  padding: clamp(16px, 2.4vh, 24px);
+  background: var(--bg);
+  animation: answer-in 0.27s ease-out;
+}
+.calc-choice h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.58em;
+  font-size: clamp(1.15rem, 1.55vw, 1.45rem);
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.calc-choice h2 img {
+  width: 2.32em;
+  padding: 0.16em;
+  border-radius: 12px;
+  background: var(--lightSq);
+}
+.calc-choice > div,
+.calc-extra {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65em;
+}
+.calc-extra svg {
+  width: 1.18em;
+}
+.calc-choice button {
+  font-size: 1.22em;
+  padding: 0.64em 0.5em;
+  border-radius: 12px;
+  box-shadow: 0 2px var(--line);
+}
+.calc-choice button.danger {
+  background: var(--retry-bg);
+  border-color: var(--red);
+  color: var(--red);
+}
+.calc-choice button span {
+  color: inherit;
+  font-size: 0.74em;
+}
+.calc-choice small {
+  text-align: center;
+  color: var(--muted);
+}
+.calc-settings {
+  display: grid;
+  gap: 0.68em;
+  padding-top: 1.05em;
+  border-top: 1px solid var(--line);
+}
+.calc-settings > small {
+  font-weight: 700;
+}
+.calc-what,
+.calc-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  flex-wrap: wrap;
+}
+.calc-what strong {
+  font-size: 1.04em;
+  font-weight: 780;
+  letter-spacing: -0.025em;
+}
+.calc-what button {
+  font-size: 0.8em;
+}
+.calc-mode {
+  color: var(--muted);
+}
+.calc-progress strong {
+  color: var(--green);
+  font-size: 0.94em;
+}
+.calc-progress > div {
+  display: flex;
+  gap: 0.36em;
+  flex-basis: 100%;
+}
+.calc-progress i {
+  height: 6px;
+  flex: 2;
+  background: var(--line);
+  border-radius: 5px;
+}
+.calc-progress i:nth-child(even) {
+  flex: 1;
+}
+.calc-progress i.played {
+  background: #22b581;
+}
+.calc-progress i.now {
+  background: #efb836;
+}
+@media (max-width: 1000px), (max-height: 680px) {
+  .calc-tour .practice-guide {
+    padding: 0.62em;
+  }
+  .calc-tour .practice-guide strong {
+    font-size: 1.08em;
+  }
+  .calc-tour.calc-tour {
+    gap: 0.67em;
+  }
+  .calc-line li {
+    padding: 0.42em 0.1em;
+    min-height: 4.35em;
+    gap: 0.15em;
+  }
+  .calc-line strong {
+    font-size: 0.77em;
+  }
+  .calc-choice {
+    gap: 0.54em;
+    padding: 0.78em;
+  }
+  .calc-choice button {
+    font-size: 1.03em;
+    padding: 0.48em;
+  }
+  .calc-choice h2 {
+    font-size: 1em;
+  }
+  .calc-choice small {
+    font-size: 0.76em;
+  }
+  .calc-settings {
+    gap: 0.45em;
+    padding-top: 0.52em;
+  }
+  .calc-what strong {
+    font-size: 0.91em;
+  }
+  .calc-what button {
+    font-size: 0.76em;
+  }
+}

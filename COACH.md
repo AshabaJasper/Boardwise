@@ -21,11 +21,11 @@ The local coach understands common English questions about chess rules, threats,
 
 1. Choose **Share**. Try “Why can’t the black king go to g7?” Keep **One hint, no spoilers** on to ask for a clue.
 2. Check the diagram and preview. Open **See exactly what will be copied** to inspect the clipboard text. Keep optional context off to share just the current board and question. Remove any names or personal details you typed.
-3. **Copy for ChatGPT** puts text on the Windows clipboard. Paste it into a chat when ready. The chat receives only what you submit. Clipboard history or sync may retain a copy. Boardwise cannot read your chats.
+3. **Copy for ChatGPT** puts text on the clipboard. Paste it into a chat when ready. The chat receives only what you submit. Clipboard history or sync may retain a copy. Boardwise cannot read your chats.
 
 ## Work with a local Codex client
 
-1. Choose **Share → Local Codex → Save for local Codex**. Boardwise replaces one file, `latest.json`, in the Windows Documents folder under `Boardwise\Coach`. It creates a fresh request ID and a UTC timestamp for each snapshot. The app shows the exact path.
+1. Choose **Share → Local Codex → Save for local Codex**. Boardwise replaces one file, `latest.json`, in the system Documents folder under `Boardwise/Coach`. It creates a fresh request ID and a UTC timestamp for each snapshot. The app shows the exact path.
 2. Choose **Copy Codex request** and paste it into a Codex session that can access the saved file. The request includes the path, so review it for personal information first. A client with permission to open that file can verify the moves and write `reply.json` beside it. Codex may send the selected data to its provider and use your plan allowance.
 3. Return to Boardwise and choose **Load coach reply**. The optional **Paste a reply** section is available for a response supplied as text. Step through a variation on a separate board. Go back to the original game to make a different choice.
 4. Delete the snapshot when finished. This deletes `latest.json` only. Use the folder button to inspect or remove `reply.json` and any copies. Saving another question invalidates the previous reply, even on the same square layout.

@@ -1,4 +1,5 @@
 import { Chess, SQUARES, type Square, type Color, type Move } from 'chess.js'
+import extra from '../content/challenges.json'
 import { puzzles, pieceNames, replay, type Puzzle } from './academy'
 
 export type Kind = 'trap' | 'forced' | 'survive' | 'capture' | 'net' | 'combo' | 'personal'
@@ -321,7 +322,7 @@ export const kinds = ['trap', 'forced', 'survive', 'capture', 'net', 'combo', 'p
 export type Deck = Record<Kind, Card[]>
 function bank(kind: keyof typeof index) {
   const reverse = kind === 'forced' || kind === 'survive'
-  return index[kind].flatMap((id) => {
+  return [...index[kind], ...extra[kind]].flatMap((id) => {
     const entry = source.get(id)
     if (!entry) return []
     return [
@@ -369,6 +370,7 @@ export function deck(retries: Puzzle[] = []): Deck {
   return { ...built, personal }
 }
 export type Run = {
+  mixed?: boolean
   id: string
   kind: Kind
   moves: string[]
@@ -385,6 +387,7 @@ export type Run = {
 export type Progress = {
   run?: Run
   saved?: Partial<Record<Kind, Run>>
+  savedMix?: Run
   lobby?: boolean
   solvedAt?: Record<string, number>
   marks?: Record<string, 'clean' | 'practice' | 'tried'>
@@ -405,6 +408,21 @@ export function nextCard(pack: Card[], marks: NonNullable<Progress['marks']>, cu
     order[0] ||
     pack[0]
   )
+}
+// Give each skill equal weight even though the packs have different sizes.
+export function mixedCard(packs: Deck, progress: Progress, random = Math.random): Card {
+  const marks = progress.marks || {}
+  const reserved = new Set(Object.values(progress.saved || {}).map((r) => r?.id))
+  if (progress.run) reserved.add(progress.run.id)
+  const groups = kinds
+    .filter((k) => k !== 'personal' && k !== progress.run?.kind)
+    .map((k) => packs[k].filter((c) => !reserved.has(c.id)))
+  const pick = <T>(list: T[]) => list[Math.floor(random() * list.length)]
+  for (const allow of [(c: Card) => !marks[c.id], (c: Card) => marks[c.id] === 'tried', () => true]) {
+    const available = groups.map((g) => g.filter(allow)).filter((g) => g.length)
+    if (available.length) return pick(pick(available))
+  }
+  return packs.trap[0]
 }
 export const side = (c: Color) => (c === 'w' ? 'White' : 'Black')
 const other = (c: Color) => (c === 'w' ? 'b' : 'w')

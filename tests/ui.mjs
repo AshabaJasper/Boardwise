@@ -107,7 +107,7 @@ try {
   assert.equal((await saved()).train.learn.moves.length, 2)
   console.log('Rook, hint, restart, replay, transfer, capture, bishop and paused reply passed')
   await click('Play')
-  await page.locator('select').nth(1).selectOption('Casual')
+  await click('Casual')
   await click('Start game')
   await move('e2e4')
   await page.locator('.moveline button').nth(1).waitFor({ timeout: 15000 })

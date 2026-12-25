@@ -6,7 +6,7 @@ Issues and pull requests are public. Use a built-in exercise or an invented posi
 
 ## Get a local checkout ready
 
-Use Windows x64 with Node.js 26 and npm. Open PowerShell in the repository root. Run these commands one at a time and check that each succeeds.
+Use Node.js 26 with npm on Windows, macOS or Linux. Open the repository root in a terminal. Substitute `npm` for `npm.cmd` outside Windows. Run these commands one at a time and check that each succeeds.
 
 ```powershell
 npm.cmd ci
@@ -23,7 +23,7 @@ The [Windows workflow](.github/workflows/ci.yml) runs these four checks on pushe
 - **Fix a chess decision.** Add a test with a starting position, the attempted move and the expected result. [The arena tests](tests/arena.test.ts) show how to check alternatives with chess.js. A legal move outside a teaching line may still be good.
 - **Change an interaction.** Check the result with both a click and a keyboard if applicable. Try a small window and reduced motion. Keep help unavailable during competitive play.
 
-## Check the Windows interface
+## Check the desktop interface
 
 The desktop checks use Electron. Fetch its matching runtime once after a clean dependency install.
 
@@ -39,7 +39,7 @@ npm.cmd run build
 node tests/sprint.mjs
 ```
 
-The sprint covers the introduction, challenges and progress. For all eight interface suites, use `npm.cmd run ui`. The suites use temporary profiles and save screenshots under `test-results/`. Review any image before sharing it. The automated Windows workflow runs the command-line checks only.
+The sprint covers the introduction, challenges and progress. For all ten interface suites, use `npm.cmd run ui`. The suites use temporary profiles and save screenshots under `test-results/`. Review any image before sharing it. The automated Windows workflow runs the command-line checks only.
 
 ## Send a focused pull request
 

@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node tools/check.mjs && node tools/content.mjs && node tools/engine.mjs && tsx --test tests/*.test.*",
     "release": "node node_modules/electron/install.js && npm run typecheck && npm run build && electron-builder --publish never && node tools/native.mjs archive",
-    "ui": "node tests/ui.mjs && node tests/journal.mjs && node tests/flows.mjs && node tests/practice.mjs && node tests/teaching.mjs && node tests/journey.mjs && node tests/sprint.mjs && node tests/visual.mjs",
+    "ui": "node tests/ui.mjs && node tests/journal.mjs && node tests/flows.mjs && node tests/practice.mjs && node tests/teaching.mjs && node tests/journey.mjs && node tests/sprint.mjs && node tests/visual.mjs && node tests/calculation.mjs && node tests/puzzleSets.mjs",
     "test:unpacked": "node tools/native.mjs test",
     "install:local": "pwsh.exe -NoProfile -File tools/install.ps1"
   },

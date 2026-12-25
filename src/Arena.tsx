@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   ShieldHalf,
   SkipForward,
+  Shuffle,
   Swords,
   Trophy,
   Undo2,
@@ -32,6 +33,7 @@ import {
   kinds,
   location,
   nextCard,
+  mixedCard,
   question,
   side,
   solution,
@@ -103,7 +105,7 @@ function Library({
 }: {
   packsById: Deck
   progress: Progress
-  start: (kind: Kind) => void
+  start: (kind: Kind | 'mix') => void
 }) {
   const { go } = useDesk()
   const all = kinds.flatMap((k) => packsById[k])
@@ -111,14 +113,19 @@ function Library({
   const solo = all.filter((c) => progress.marks?.[c.id] === 'clean').length
   const resume = progress.run && !progress.run.done && all.find((c) => c.id === progress.run!.id)
   const personal = packsById.personal.length
+  const hasMix = (progress.run?.mixed && !progress.run?.done) || progress.savedMix
   return (
     <section className="arena-lobby" aria-labelledby="arena-title">
       <div className="ar-header">
         <div>
           <h1 id="arena-title">Challenge room</h1>
-          <p>Pick one skill. Play one position.</p>
+          <p>Pick a skill or switch it up every round.</p>
         </div>
         <div className="row">
+          <button className="primary" onClick={() => start('mix')}>
+            <Shuffle size={17} />
+            {hasMix ? 'Resume mix' : 'Shuffle skills'}
+          </button>
           <button onClick={() => go('puzzles')}>Puzzles</button>
           <button onClick={() => go('study')}>
             <Crown />
@@ -138,7 +145,7 @@ function Library({
           <Trophy />
           {solo} without help
         </span>
-        {resume && (
+        {resume && !progress.run?.mixed && (
           <button className="primary" onClick={() => start(resume.kind)}>
             Resume · {packs[resume.kind].title}
             <ArrowRight />
@@ -207,13 +214,24 @@ export function Arena() {
     cue('step', p.prefs)
     over('')
     const saved = { ...progress.saved }
-    if (run && !run.done && run.kind !== choice.kind) saved[run.kind] = run
-    delete saved[choice.kind]
-    update({ run: choice, lobby: false, saved })
+    let savedMix = progress.savedMix
+    if (run && !run.done) {
+      if (run.mixed) savedMix = run
+      else saved[run.kind] = run
+    }
+    if (choice.mixed) savedMix = undefined
+    else delete saved[choice.kind]
+    update({ run: choice, lobby: false, saved, savedMix })
   }
-  function start(kind: Kind) {
+  function start(kind: Kind | 'mix') {
+    if (kind === 'mix') {
+      const prior = run?.mixed && !run.done ? run : progress.savedMix
+      if (prior && packsById[prior.kind]?.some((c) => c.id === prior.id)) return enter(prior)
+      const draw = mixedCard(packsById, progress)
+      return enter({ ...fresh(draw, !!marks[draw.id]), mixed: true })
+    }
     const rows = packsById[kind]
-    const prior = run?.kind === kind ? run : progress.saved?.[kind]
+    const prior = !run?.mixed && run?.kind === kind ? run : progress.saved?.[kind]
     if (prior && !prior.done && rows.some((c) => c.id === prior.id)) {
       enter(prior)
       return
@@ -224,7 +242,6 @@ export function Arena() {
   if (!run || !card || progress.lobby)
     return <Library packsById={packsById} progress={progress} start={start} />
   const rows = packsById[card.kind]
-  const onward = nextCard(rows, marks, card.id)
   const mark = marks[card.id]
   function save(next: Run) {
     const result = next.done ? (next.helped ? 'practice' : 'clean') : next.helped ? 'tried' : undefined
@@ -236,10 +253,11 @@ export function Arena() {
     })
   }
   function advance() {
+    const onward = run?.mixed ? mixedCard(packsById, progress) : nextCard(rows, marks, card!.id)
     over('')
     cue('step', p.prefs)
     update({
-      run: fresh(onward, !!marks[onward.id] || onward.id === card!.id),
+      run: { ...fresh(onward, !!marks[onward.id] || onward.id === card!.id), mixed: run?.mixed },
       marks: !run!.done && !mark ? { ...marks, [card!.id]: 'tried' } : marks,
     })
   }
@@ -250,7 +268,7 @@ export function Arena() {
       number={rows.indexOf(card) + 1}
       total={rows.length}
       menu={() => update({ lobby: true })}
-      again={() => enter(fresh(card, true))}
+      again={() => enter({ ...fresh(card, true), mixed: run.mixed })}
       next={advance}
     />
   )
@@ -464,9 +482,11 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
     <Stage
       title={header}
       subtitle={
-        pack.title === header
-          ? 'Challenge ' + number + ' of ' + total
-          : pack.title + ' · ' + number + ' of ' + total
+        run.mixed
+          ? 'Mixed skills · ' + pack.label
+          : pack.title === header
+            ? 'Challenge ' + number + ' of ' + total
+            : pack.title + ' · ' + number + ' of ' + total
       }
       fen={card.fen}
       moves={displayed}

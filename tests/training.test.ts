@@ -34,10 +34,10 @@ test('All learner decisions, replies, promotions and alternate moves are legal, 
     automatic: 160,
     alternatives: 5,
     mates: 26,
-    puzzles: 1200,
-    plies: 5410,
-    puzzleMates: 467,
-    ten: 3,
+    puzzles: 6000,
+    plies: 25186,
+    puzzleMates: 1537,
+    ten: 27,
   })
   for (const chapter of chapters.slice(0, 12)) assert(chapter.lessons.some((l) => l.test))
   for (const p of puzzles) {
@@ -90,7 +90,7 @@ test('JSON content import validates before installation and rejects malformed or
     moves: ['g6g7'],
   }
   const pack = combine(core, { version: 1, chapters: [], puzzles: [sample] })
-  assert.equal(validate(pack).puzzles, 1201)
+  assert.equal(validate(pack).puzzles, 6001)
   assert.throws(() => validate({ ...pack, puzzles: [{ ...sample, moves: ['g6a2'] }] }))
   assert.throws(
     () =>
@@ -174,9 +174,9 @@ test('Mixed filters, underpromotion, mistake recall and repeat exclusion', () =>
   const solved = record([a], 'puzzle', x.id, x.themes, 'independent', a.due)
   assert.equal(candidates({ queue: 'My mistakes' }, [a, solved], []).length, 0)
 })
-test('Three 19-ply lines, undo, first divergent half-move and assisted streak limits', () => {
+test('All 27 ten-decision lines, undo, first divergent half-move and assisted streak limits', () => {
   const deep = puzzles.filter((x) => x.moves.length === 19)
-  assert(deep.length >= 3)
+  assert.equal(deep.length, 27)
   for (const x of deep) {
     const unchanged = new Chess(x.fen).fen()
     const prediction: string[] = []
