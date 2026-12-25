@@ -6,10 +6,11 @@
 
 **Learn chess one move at a time. Then play the rematch.**
 
-An offline chess tutor for Windows, macOS and Linux. Learn on the board, practise tactics and play against six computer levels.
+Learn on the board, practise tactics and play six computer levels. Available offline on Android, iPhone, Windows, macOS and Linux.
 
-[**Download Boardwise**](https://github.com/AshabaJasper/Boardwise/releases/latest) · [**Watch a lesson with sound**](https://github.com/AshabaJasper/Boardwise/releases/download/v1.6.0/Boardwise-practice.webm) · [**Screenshot tour**](docs/tour.md)
+[**Play on your phone**](https://ashabajasper.github.io/Boardwise/) · [**Download for desktop**](https://github.com/AshabaJasper/Boardwise/releases/latest) · [**Watch a lesson with sound**](https://github.com/AshabaJasper/Boardwise/releases/download/v1.6.0/Boardwise-practice.webm) · [**Screenshot tour**](docs/tour.md)
 
+[![Phone checks](https://github.com/AshabaJasper/Boardwise/actions/workflows/phone.yml/badge.svg)](https://github.com/AshabaJasper/Boardwise/actions/workflows/phone.yml)
 [![Desktop packages](https://github.com/AshabaJasper/Boardwise/actions/workflows/desktop.yml/badge.svg?event=push)](https://github.com/AshabaJasper/Boardwise/actions/workflows/desktop.yml)
 [![Windows checks](https://github.com/AshabaJasper/Boardwise/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AshabaJasper/Boardwise/actions/workflows/ci.yml)
 [![Licence](https://img.shields.io/badge/license-GPL--3.0-19664c)](LICENSE)
@@ -23,6 +24,23 @@ An offline chess tutor for Windows, macOS and Linux. Learn on the board, practis
 My cousin calls himself a grandmaster. I built Boardwise because I want to beat him.
 
 I’ll keep track of my progress here in this repository until I become a grandmaster myself.
+
+## Take the next lesson with you
+
+<a href="https://ashabajasper.github.io/Boardwise/"><img align="right" src="docs/phone-qr.png" width="138" alt="Scan to open Boardwise on your phone" /></a>
+
+[**Open Boardwise**](https://ashabajasper.github.io/Boardwise/) on your phone, or scan the code. There’s no account to set up.
+
+- **Android** — Open the link in Chrome. Tap **Install Boardwise** if offered, or choose **Install app** or **Add to Home screen** from the menu.
+- **iPhone** — Open the link in Safari. Tap **Share → Add to Home Screen**. Turn on **Open as Web App** if shown and tap **Add**.
+
+Open the new icon once while online. Wait for **Ready offline** before leaving Wi-Fi. [Phone guide and progress transfer](docs/phone.md)
+
+<br clear="right" />
+
+| Learn a move | See the fork | Play a game |
+| --- | --- | --- |
+| ![The rook reached d7. A green arrow shows the path and the next lesson is ready.](docs/screenshots/phone-lesson.png) | ![Black must escape the knight check. The knight also attacks the queen.](docs/screenshots/phone-fork.png) | ![The computer has answered e4 with a central pawn move.](docs/screenshots/phone-game.png) |
 
 ## Try a move right here
 
@@ -81,7 +99,7 @@ Use **Practise this position → Free play** to move both sides and undo a move.
 | “I keep giving away pieces.” | **Puzzles** | Work through 6,000 positions from the Lichess puzzle database. Missed positions come back for review. |
 | “I can see my move, but what comes next?” | **Calculation** | Predict both sides. Freeze the board to practise visualising up to ten of your own decisions. |
 | “How did my king get trapped?” | **King’s escape** | Compare three endings from the same position and test the king’s exits. |
-| “Can I play a whole game?” | **Play** | Face a local opponent or take turns on one laptop. Competitive games lock coaching until the result. |
+| “Can I play a whole game?” | **Play** | Face a local opponent or take turns on one device. Competitive games lock coaching until the result. |
 | “Where did it go wrong?” | **Review** | Import a PGN, compare a move with local Stockfish, try a new line and save a mistake for tomorrow. |
 
 In **Puzzles**, switch between nine sets, from **Quick wins** to **Long lines**. Adaptive selection varies skills, colours and difficulty while keeping track of recent positions.
@@ -94,7 +112,7 @@ The **2,000 challenges** include 16 original scenarios and 1,984 exercises built
 
 ### Pick an opponent
 
-Choose **Easy**, **Casual**, **Club**, **Hard**, **Expert** or **Grandmaster**. Each level keeps a separate record. Easy uses local beginner move selection. The others use Stockfish 19 Lite. Grandmaster sets the engine to maximum skill with up to 4.2 seconds per move. Clocks and battery power can shorten that time. The names describe practice difficulty and carry no official rating.
+Choose **Easy**, **Casual**, **Club**, **Hard**, **Expert** or **Grandmaster**. Each level keeps a separate record. Easy uses local beginner move selection. The others use Stockfish 19 Lite. Grandmaster sets the engine to maximum skill with up to 4.2 seconds per move. Clocks and battery power can shorten that time. The phone version limits searches to 1.2 seconds per move. The names describe practice difficulty and carry no official rating.
 
 | Choose a skill | Set up a rematch |
 | --- | --- |
@@ -117,6 +135,8 @@ flowchart LR
 
 ## Install Boardwise
 
+On Android and iPhone use the [installable web app](docs/phone.md). The downloads below are for desktop computers.
+
 Open [Releases](https://github.com/AshabaJasper/Boardwise/releases/latest) and choose the file for your computer. Checksums accompany the downloads. No sign-in, server or API key is required.
 
 | Desktop | Download | How to open |
@@ -131,7 +151,9 @@ Find the rook, take the pawn and choose **Learn the basics**. For a short challe
 
 ### Saves and privacy
 
-Progress, games and notes live in a local `boardwise.sqlite` file. **Settings → Where are my games saved?** shows the exact path. Use **Settings → Save backup** before moving computers. Use **Preview backup** to check a copy before restoring it. **Clear learning data** asks for confirmation and resets the profile. It leaves separately exported files in place.
+Each device keeps its own progress. The phone app uses local browser storage. Move between devices with **Save backup** and **Preview backup**. There is no automatic account sync.
+
+On desktop, games, lessons and notes live in a local `boardwise.sqlite` file. **Settings → Where are my games saved?** shows the exact path. Use **Settings → Save backup** before moving computers. Use **Preview backup** to check a copy before restoring it. **Clear learning data** asks for confirmation and resets the profile. It leaves separately exported files in place.
 
 The local coach handles common English chess questions. Optional sharing creates a clipboard copy or a file you choose to share. Check the contents first, especially if the destination folder syncs to the cloud.
 
@@ -153,6 +175,9 @@ Development uses a separate profile. The first build downloads tools and depende
 | --- | --- |
 | `npm run typecheck` | Check the TypeScript project. |
 | `npm test` | Validate the course, run the Stockfish smoke test and exercise the chess and storage logic. |
+| `npm run phone:build` | Build the installable app with its offline cache list in `phone-dist/`. |
+| `npm run phone:preview` | Preview it locally at `http://127.0.0.1:4178/Boardwise/?offline=1`. |
+| `npm run phone:test` | Run [mobile browser checks](docs/phone.md#run-the-phone-build-locally) against the preview. |
 | `npm run build` | Produce the local renderer and refresh icons and notices. |
 | `npm run ui` | Run ten Electron suites against a built renderer with disposable profiles. |
 | `npm run release` | Build the current desktop’s native package and unpacked app under `release/`. |

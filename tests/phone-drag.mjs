@@ -24,6 +24,8 @@ try {
     await send('touchStart', [{ x, y }])
     for (let i = 1; i <= 8; i++)
       await send('touchMove', [{ x: x + ((endX - x) * i) / 8, y: y + ((endY - y) * i) / 8 }])
+    // Pause over the destination square to simulate a deliberate drop.
+    await page.waitForTimeout(150)
     await send('touchEnd', [])
   }
 
@@ -32,6 +34,7 @@ try {
   await tap('More')
   await tap('Review')
   await tap('Draw an arrow')
+  await page.locator('[aria-label="Draw an arrow"][aria-pressed="true"]').waitFor()
   const arrow = page.locator('.board-routes [data-move="e2e4"]:not(.preview-route)')
   await drag('e2', 'e4')
   await arrow.waitFor()
@@ -45,6 +48,7 @@ try {
   await drag('e2', 'e4')
   await arrow.waitFor({ state: 'detached' })
   await tap('Draw an arrow')
+  await page.locator('[aria-label="Draw an arrow"][aria-pressed="false"]').waitFor()
   await drag('e2', 'e4')
   await page.locator('[data-square="e4"][aria-label*="White pawn"]').waitFor()
   await page.setViewportSize({ width: 375, height: 667 })

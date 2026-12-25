@@ -1,6 +1,26 @@
 # Boardwise architecture
 
-Boardwise runs a local React application in Electron. The renderer owns the chessboard and learning state. The main process owns persistence, native dialogs and one Stockfish worker. Vite bundles the course, images, sounds and UI so the installed application opens from disk.
+Desktop and phone share the React board, lesson state, chess rules, animation and audio code. Desktop runs in Electron. The renderer owns the chessboard and learning state. The main process owns persistence, native dialogs and one Stockfish worker. Vite bundles the course, images, sounds and UI so the installed application opens from disk.
+
+## Phone runtime
+
+[The mobile entry](../mobile/entry.ts) installs a browser implementation of `window.bw` before starting the shared React app. [The bridge](../src/mobileBridge.ts) leaves native folder access to Electron. The local coach and clipboard exchange remain available.
+
+```mermaid
+flowchart LR
+  Site["GitHub Pages"] -->|Static files| SW["Service worker"]
+  SW --> Cache[("Offline lessons, art, sounds and engine")]
+  Cache --> App["React chessboard"]
+  App <--> Bridge["Phone bridge"]
+  Bridge <--> Save[("IndexedDB on the phone")]
+  Bridge <-->|UCI| Engine["Stockfish Web Worker"]
+  Bridge <-->|User selects a file| Export["Backup, PGN or FEN"]
+```
+
+- [Build](../tools/phone.mjs) hashes all public assets to name the cache. [The service worker](../mobile/offline.js) fetches that list during installation and handles only those files and the entry URL. A new worker waits for open sessions to close before clearing its own old caches. Profiles stay outside the cache.
+- [Storage](../src/mobileStore.ts) serializes saves, detects stale writes from another tab and keeps the previous profile for recovery. Reset clears both slots. JSON backups share the desktop format and checksum.
+- [The worker bridge](../src/mobileEngine.ts) validates positions and replies, cancels stale searches and frees idle workers. The single-threaded engine runs locally with a 1,200 ms cap.
+- [Phone verification](phone.md#run-the-phone-build-locally) uses Playwright device profiles. The [deployment workflow](../.github/workflows/phone.yml) publishes only the checked output directory from main.
 
 ## Runtime boundaries
 
