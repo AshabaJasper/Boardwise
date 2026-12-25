@@ -32,9 +32,23 @@ Launch the new icon while you still have a connection. Wait for **Ready offline*
 - **More → Settings** includes sound previews, volume, reduced motion, text size and board colours. Tap the owl’s speaker button to mute lesson cues.
 - The owl answers chess questions locally. To share a position, review the text and use the clipboard. The optional local Codex folder is a desktop feature.
 
-## Carry your progress over
+## Continue a lesson on your phone
 
-There is no automatic sync. A backup replaces the destination profile when you confirm. It doesn’t combine two histories.
+1. On your configured laptop, open **Settings → Sync progress** and choose **Enable sync** if needed. Wait for **Synced**, then choose **Pair a phone**.
+2. For a browser, scan the QR with your camera and tap **Connect**. For an installed app, open it from its icon. Choose **Link this device** on the welcome screen or in **More → Settings**, enter the private code and tap **Connect**. You can also scan the QR and use **Using the Home Screen app?** to copy the code.
+3. Open **Learn**. Your last board, moves and question follow you. Play a move, then return to the laptop and open **Learn** to see it there.
+
+A browser tab and a home screen installation can use separate storage. Pair the one you play in. If the sync controls are missing, open Boardwise online, close all its windows and reopen it to finish updating.
+
+**While offline**, keep playing. Reopen the app with an internet connection on the device you used so it can send pending moves. Wait for **Synced** before closing it. The other device checks when you return to it. **Sync now** checks immediately.
+
+**What travels?** Lesson checkpoints, bookmarks, results, attempts, puzzle and Calculation progress, King’s escape, challenge results and saved retry positions. Only the board and suggested moves travel for a saved retry. Games, personal notes, coach files, clocks, sound and appearance stay local. Separate attempts combine. When both devices edit the same board offline, the most recently edited position wins, so keep your device clocks accurate.
+
+**Keep the code private.** Anyone with it can connect. The QR disappears after two minutes but the code remains valid. **Turn off sync → Turn off here** disconnects just this installation. Clearing learning data or restoring a backup also disconnects this installation. Other devices and the encrypted remote copy are unaffected. Reconnecting can bring the saved progress back. [Private service setup, limits and key rotation](sync.md)
+
+## Move a whole profile manually
+
+Use a backup to move local games, notes or preferences. A backup replaces the destination profile when you confirm. It doesn’t combine two histories. Pairing is separate.
 
 1. On the device with the progress you want, open **Settings → Save backup**.
 2. Transfer that file privately. It contains your games and notes. Keep it out of public repositories.

@@ -7,6 +7,7 @@ const {
   ipcMain,
   Menu,
   powerMonitor,
+  safeStorage,
   session,
   shell,
 } = require('electron')
@@ -63,10 +64,29 @@ async function fileDialog(extension, writing) {
   return filePath
 }
 
+const syncKey = path.join(data, 'sync.key')
+function ownerKey() {
+  const raw = fs.readFileSync(syncKey)
+  // Migrate the one-time provisioned file into the OS key store on first use.
+  if (/^[0-9A-HJKMNP-TV-Z]{32}$/.test(raw.toString('utf8'))) {
+    const code = raw.toString('utf8')
+    if (
+      safeStorage.isEncryptionAvailable() &&
+      (process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text')
+    ) {
+      atomicWrite(syncKey, safeStorage.encryptString(code))
+    }
+    return code
+  }
+  return safeStorage.decryptString(raw)
+}
+
 const operations = {
+  ownerKey,
   info: () => ({
     data,
     coach: latestPath(),
+    hasSyncKey: fs.existsSync(syncKey),
     battery: powerMonitor.isOnBatteryPower(),
     recovered: store.recovered,
   }),
@@ -144,7 +164,12 @@ function start() {
   const ses = session.defaultSession
   ses.setPermissionRequestHandler((_contents, _permission, grant) => grant(false))
   ses.setPermissionCheckHandler(() => false)
-  ses.webRequest.onBeforeRequest(({ url }, respond) => {
+  ses.webRequest.onBeforeRequest(({ url, method }, respond) => {
+    if (
+      url === 'https://boardwise-progress.vercel.app/api/sync' &&
+      (method === 'OPTIONS' || method === 'POST')
+    )
+      return respond({ cancel: false })
     respond({ cancel: !(url.startsWith(assets) || url.startsWith('data:')) })
   })
   ses.on('will-download', (event) => event.preventDefault())

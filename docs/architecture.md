@@ -22,6 +22,21 @@ flowchart LR
 - [The worker bridge](../src/mobileEngine.ts) validates positions and replies, cancels stale searches and frees idle workers. The single-threaded engine runs locally with a 1,200 ms cap.
 - [Phone verification](phone.md#run-the-phone-build-locally) uses Playwright device profiles. The [deployment workflow](../.github/workflows/phone.yml) publishes only the checked output directory from main.
 
+## Optional progress sync
+
+```mermaid
+flowchart LR
+  DB[("Laptop · SQLite")] <--> A["Progress merge"]
+  A <-->|"Encrypted changes"| API["Private sync API"]
+  API <--> Store[("Private Blob store")]
+  API <-->|"Encrypted changes"| B["Progress merge"]
+  B <--> IDB[("Phone · IndexedDB")]
+```
+
+[SyncController](../src/useSync.ts) waits for local saves, coalesces updates, retries temporary failures and checks for new progress on launch, visibility changes and focus. The [progress model](../src/syncProgress.ts) selects training fields and validates incoming positions. Each lesson has its own edit time. Unchanged boards retain that time, so reopening an old device cannot by itself move the student backwards. Separate attempts are deduplicated. A new connection merges with the remote checkpoint before opening Learn.
+
+[The transport](../src/syncTransport.ts) encrypts the record before transmission. [The service](../sync-service/api/sync.mjs) uses conditional writes. When two devices save against the same version, the second pulls, merges and retries. Only the local profile is required for play. [Configuration and privacy](sync.md)
+
 ## Board display
 
 [BoardLine](../src/boardLine.ts) reuses a game’s unchanged prefix when a move is added, undone or replaced. The display can start from the last matching position. The game rules still use the full history to evaluate repetition. [History](../src/MoveHistory.tsx) mounts its move list and notation explainer on demand. Review starts with the list open.

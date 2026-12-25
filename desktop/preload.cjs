@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron')
 
 // The renderer receives named operations only, never a generic IPC or filesystem API.
 contextBridge.exposeInMainWorld('bw', {
+  ownerKey: () => ipcRenderer.invoke('bw:ownerKey'),
   info: () => ipcRenderer.invoke('bw:info'),
   load: () => ipcRenderer.invoke('bw:load'),
   save: (data) => ipcRenderer.invoke('bw:save', data),

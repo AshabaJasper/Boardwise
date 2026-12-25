@@ -25,6 +25,8 @@ import { QuickStart, roomHelp } from './QuickStart'
 import { showWelcome, recommendation, startPatch } from './journey'
 import Games from './Games'
 import Journal from './Journal'
+import { SyncContext, useSyncController, useSync } from './useSync'
+import { SyncDialog } from './SyncCard'
 import { Timer } from './Timer'
 import Coach from './Coach'
 import './style.css'
@@ -65,6 +67,10 @@ class Boundary extends Component<{ children: ReactNode }, { error: string }> {
       this.props.children
     )
   }
+}
+function PairingLink() {
+  const sync = useSync()
+  return sync.incoming ? <SyncDialog onClose={sync.dismiss} /> : null
 }
 function App({ data, info }: { data: any; info: Info }) {
   const menu = useRef<HTMLDialogElement>(null)
@@ -174,10 +180,12 @@ function App({ data, info }: { data: any; info: Info }) {
     }
     go('coach', { position: pos, train, attempts: log, returnPage: key })
   }
+  const sync = useSyncController(p, set, !!info.hasSyncKey)
   const first = useRef(true)
   const replace = async (data: any, reset = false) => {
     try {
       const next = hydrate(data)
+      sync.disconnect()
       if (reset) await window.bw.reset(next)
       else await window.bw.save(next)
       current.current = { fen: lessons[0].fen, moves: [], title: lessons[0].title }
@@ -192,7 +200,7 @@ function App({ data, info }: { data: any; info: Info }) {
       first.current = false
       return
     }
-    window.bw
+    sync
       .save(p)
       .then(() => fail(''))
       .catch((e) => fail('Changes are not saved. ' + e.message))
@@ -266,88 +274,91 @@ function App({ data, info }: { data: any; info: Info }) {
     </button>
   )
   return (
-    <Desk.Provider value={{ p, set, go, play, review, current, ask, notify, replace, info }}>
-      {!intro &&
-        (phone ? (
-          <>
-            <nav aria-label="Workspaces" className="phone-tabs">
-              {links.filter(([id]) => primaryTabs.has(id)).map(tab)}
-              <button
-                disabled={locked(p)}
-                aria-haspopup="dialog"
-                aria-controls="phone-menu"
-                aria-label="More"
-                aria-current={welcome || !primaryTabs.has(p.page) || p.arenaOpen ? 'page' : undefined}
-                onClick={() => menu.current?.showModal()}
+    <SyncContext.Provider value={sync}>
+      <Desk.Provider value={{ p, set, go, play, review, current, ask, notify, replace, info }}>
+        <PairingLink />
+        {!intro &&
+          (phone ? (
+            <>
+              <nav aria-label="Workspaces" className="phone-tabs">
+                {links.filter(([id]) => primaryTabs.has(id)).map(tab)}
+                <button
+                  disabled={locked(p)}
+                  aria-haspopup="dialog"
+                  aria-controls="phone-menu"
+                  aria-label="More"
+                  aria-current={welcome || !primaryTabs.has(p.page) || p.arenaOpen ? 'page' : undefined}
+                  onClick={() => menu.current?.showModal()}
+                >
+                  <LayoutGrid />
+                  <span>More</span>
+                </button>
+              </nav>
+              <dialog
+                ref={menu}
+                className="phone-sheet"
+                id="phone-menu"
+                aria-label="More workspaces"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) menu.current?.close()
+                }}
               >
-                <LayoutGrid />
-                <span>More</span>
-              </button>
-            </nav>
-            <dialog
-              ref={menu}
-              className="phone-sheet"
-              id="phone-menu"
-              aria-label="More workspaces"
-              onClick={(e) => {
-                if (e.target === e.currentTarget) menu.current?.close()
-              }}
-            >
-              <div>
-                <div className="phone-heading">
-                  {home}
-                  <button aria-label="Close menu" onClick={() => menu.current?.close()}>
-                    <X />
-                  </button>
+                <div>
+                  <div className="phone-heading">
+                    {home}
+                    <button aria-label="Close menu" onClick={() => menu.current?.close()}>
+                      <X />
+                    </button>
+                  </div>
+                  <Timer mini />
+                  <div className="phone-choices">
+                    <button
+                      className="nav-arena"
+                      aria-current={p.arenaOpen ? 'page' : undefined}
+                      onClick={() => {
+                        menu.current?.close()
+                        go('puzzles', { arenaOpen: true })
+                      }}
+                    >
+                      <Trophy />
+                      <span>Challenge room</span>
+                    </button>
+                    {links.filter(([id]) => !primaryTabs.has(id)).map(tab)}
+                  </div>
                 </div>
-                <Timer mini />
-                <div className="phone-choices">
-                  <button
-                    className="nav-arena"
-                    aria-current={p.arenaOpen ? 'page' : undefined}
-                    onClick={() => {
-                      menu.current?.close()
-                      go('puzzles', { arenaOpen: true })
-                    }}
-                  >
-                    <Trophy />
-                    <span>Challenge room</span>
-                  </button>
-                  {links.filter(([id]) => !primaryTabs.has(id)).map(tab)}
-                </div>
-              </div>
-            </dialog>
-          </>
-        ) : (
-          <nav aria-label="Workspaces">
-            {home}
-            <Timer mini />
-            {links.map(tab)}
-          </nav>
-        ))}
-      <main className={intro ? 'first-run' : undefined}>
-        <Boundary key={intro ? 'intro' : welcome ? 'guide' : p.page}>
-          {intro ? (
-            <Onboarding />
-          ) : welcome ? (
-            <QuickStart />
-          ) : ['play', 'review'].includes(p.page) ? (
-            <Games />
-          ) : p.page === 'coach' ? (
-            <Coach />
-          ) : ['today', 'progress', 'settings'].includes(p.page) ? (
-            <Journal />
+              </dialog>
+            </>
           ) : (
-            <Training />
-          )}
-        </Boundary>
-      </main>
-      {(saveError || message) && (
-        <button role="status" onClick={() => note('')} className="toast">
-          {saveError || message}
-        </button>
-      )}
-    </Desk.Provider>
+            <nav aria-label="Workspaces">
+              {home}
+              <Timer mini />
+              {links.map(tab)}
+            </nav>
+          ))}
+        <main className={intro ? 'first-run' : undefined}>
+          <Boundary key={intro ? 'intro' : welcome ? 'guide' : p.page}>
+            {intro ? (
+              <Onboarding />
+            ) : welcome ? (
+              <QuickStart />
+            ) : ['play', 'review'].includes(p.page) ? (
+              <Games />
+            ) : p.page === 'coach' ? (
+              <Coach />
+            ) : ['today', 'progress', 'settings'].includes(p.page) ? (
+              <Journal />
+            ) : (
+              <Training />
+            )}
+          </Boundary>
+        </main>
+        {(saveError || message) && (
+          <button role="status" onClick={() => note('')} className="toast">
+            {saveError || message}
+          </button>
+        )}
+      </Desk.Provider>
+    </SyncContext.Provider>
   )
 }
 const root = createRoot(document.getElementById('root')!)

@@ -23,6 +23,7 @@ import {
 import { useDesk, initial, hydrate } from './desk'
 import { Diagram } from './Stage'
 import { phone, PhoneInstall } from './PhoneInstall'
+import { SyncCard } from './SyncCard'
 import { BadgeShelf } from './LessonTrack'
 import { goalFor, recommendation, startPatch } from './journey'
 import { chapters, lessons, dueNow, readable, replay, type Attempt, puzzles } from './academy'
@@ -599,6 +600,7 @@ function Preferences() {
       </header>
       <div className="settings-grid">
         <div className="settings-column">
+          <SyncCard />
           {phone && (
             <section aria-label="Offline practice">
               <PhoneInstall />
@@ -819,10 +821,10 @@ function Preferences() {
           </section>
           <section aria-labelledby="backup-heading">
             <h2 id="backup-heading">
-              <FolderHeart /> Your progress
+              <FolderHeart /> Backups &amp; data
             </h2>
             <p>
-              Save a copy of your lessons, games, notes and settings. Preview a backup before restoring it.
+              Save a copy of your lessons, games, notes and settings.
             </p>
             <div className="row backup-actions">
               <button onClick={saveBackup}>
@@ -845,6 +847,7 @@ function Preferences() {
                   You have {p.games.length} games, {p.attempts.length} attempts and{' '}
                   {Object.keys(p.done).length} completed lessons here. Save a copy first to keep them.
                 </p>
+                <p>Restoring turns off sync on this device. Other devices keep their progress.</p>
                 <div className="row">
                   <button
                     onClick={() => {
@@ -863,13 +866,11 @@ function Preferences() {
             <details>
               <summary>Where are my games saved?</summary>
               <p>
-                Boardwise saves your progress on this device. To export just one game, open Review and choose
-                Files.
+                Games stay on this device. To export a game, open Review and choose Files.
               </p>
               {phone ? (
                 <small>
-                  Progress stays in this browser or installed app. To move it, save a backup and open Preview
-                  backup on the other device. Clearing site data can erase your progress.
+                  Clearing site data can erase your local games and unlink this device. Save a backup first.
                 </small>
               ) : (
                 <small className="settings-path">
@@ -906,9 +907,9 @@ function Preferences() {
                 <h3>Clear your Boardwise data?</h3>
                 <p>
                   This removes {p.games.length} saved games, {Object.keys(p.done).length} completed lessons,
-                  challenges, notes and settings from this profile. The introduction will restart. Exported
-                  backups stay saved.
+                  challenges, notes and settings from this profile. The introduction will restart.
                 </p>
+                <p>Sync turns off here. Other devices and backups keep their progress.</p>
                 <div className="row">
                   <button onClick={saveBackup}>
                     <Download /> Save a copy first

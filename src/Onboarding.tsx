@@ -17,6 +17,7 @@ import { Woodland } from './Woodland'
 import { cue } from './sound'
 import './onboarding.css'
 import {phone, PhoneInstall} from './PhoneInstall'
+import { LinkDevice } from './SyncCard'
 
 const squares = Array.from('4321', (r) => Array.from('abcd', (f) => f + r)).flat()
 const pieces: Record<string, [string, string]> = {
@@ -224,6 +225,7 @@ export function Onboarding() {
         </section>
       </div>
       <div className="intro-foot">
+        {phone && !replay && <LinkDevice compact />}
         {phone ? <PhoneInstall compact /> : finish
           ? 'Today keeps track of your practice. Settings lets you replay this intro.'
           : 'Try as often as you like. This won’t affect your score.'}

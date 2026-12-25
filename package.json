@@ -1,7 +1,7 @@
 {
   "name": "boardwise",
   "productName": "Boardwise",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "Offline chess training, local games and review for Windows, macOS and Linux",
   "author": "Boardwise contributors",
   "private": true,
@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "npm run build && electron . --bw-test=dev",
     "phone:build": "node tools/phone.mjs",
-    "phone:test": "node tests/mobile-store.mjs && node tests/phone.mjs && node tests/mobile-engine.mjs && node tests/phone-drag.mjs && node tests/phone-retry.mjs",
+    "phone:test": "node tests/mobile-store.mjs && node tests/phone.mjs && node tests/mobile-engine.mjs && node tests/phone-drag.mjs && node tests/phone-retry.mjs && node tests/phone-sync.mjs",
     "phone:preview": "vite preview --outDir phone-dist --host 127.0.0.1 --port 4178 --strictPort --base /Boardwise/",
     "build": "node tools/assets.mjs && vite build --base=./",
     "typecheck": "tsc --noEmit",
@@ -98,6 +98,7 @@
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
     "@types/node": "26.6.12",
+    "@types/qrcode": "1.5.6",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "electron": "45.8.2",
@@ -106,6 +107,7 @@
     "playwright": "1.66.1",
     "png-to-ico": "3.0.2",
     "prettier": "3.10.3",
+    "qrcode": "1.5.4",
     "resedit": "3.1.1",
     "tsx": "4.23.16",
     "typescript": "7.1.2",

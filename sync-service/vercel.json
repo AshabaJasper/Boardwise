@@ -1,0 +1,3 @@
+{
+  "functions": { "api/sync.mjs": { "maxDuration": 15 } }
+}

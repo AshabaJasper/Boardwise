@@ -26,8 +26,9 @@ export type Reply = {
   exercise: string
   variations: { label: string; moves: string[] }[]
 }
-export type Info = { data: string; coach: string; battery: boolean; recovered?: string }
+export type Info = { hasSyncKey?: boolean; data: string; coach: string; battery: boolean; recovered?: string }
 interface Bridge {
+  ownerKey?(): Promise<string>
   load(): Promise<any>
   save(p: object): Promise<void>
   reset(p: object): Promise<void>

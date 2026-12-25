@@ -34,7 +34,7 @@ Open [**Boardwise in your browser**](https://ashabajasper.github.io/Boardwise/) 
 
 <br clear="right" />
 
-**Going offline?** Open the new home screen icon while connected. Wait for **Ready offline** before leaving Wi-Fi. [Phone setup and backup guide](docs/phone.md) · [Desktop download details](#install-boardwise)
+**Going offline?** Open the new home screen icon while connected. Wait for **Ready offline** before leaving Wi-Fi. [Phone setup and sync guide](docs/phone.md) · [Desktop download details](#install-boardwise)
 
 The Windows installer is unsigned. Mac builds are ad hoc signed and lack Apple notarization. If your system blocks a download, you can play in the browser.
 
@@ -149,9 +149,17 @@ Choose one file from [the latest release](https://github.com/AshabaJasper/Boardw
 
 Find the rook, take the black pawn and choose **Learn the basics**. Use **Settings → Replay introduction** to try again. Turn on **Move first** to skip the opening question.
 
+### Continue a lesson on another device
+
+With a [private sync service](docs/sync.md), open **Settings → Sync progress → Enable sync** on your laptop. Choose **Pair a phone** and scan the QR code. Tap **Connect** on the phone. Already using the Home Screen app? Enter the pairing code in **More → Settings → Link this device** there.
+
+![Sync progress in Settings](docs/screenshots/sync.png)
+
+Answer a question on your laptop, then open **Learn** on your phone. You can finish the move there. Boardwise checks again when you return to the app and sends offline edits after you reconnect. [Pairing, data and privacy](docs/phone.md#continue-a-lesson-on-your-phone)
+
 ### Saves and privacy
 
-Each device keeps its own progress. The phone app uses local browser storage. Move between devices with **Save backup** and **Preview backup**. There is no automatic account sync.
+Sync is optional. This repository contains the service code. The private pairing key belongs to its owner. Public downloads work offline without pairing, and you can [host your own service](docs/sync.md). Games, notes and preferences stay on each device.
 
 On desktop, games, lessons and notes live in a local `boardwise.sqlite` file. **Settings → Where are my games saved?** shows the exact path. Use **Settings → Save backup** before moving computers. Use **Preview backup** to check a copy before restoring it. **Clear learning data** asks for confirmation and resets the profile. It leaves separately exported files in place.
 
