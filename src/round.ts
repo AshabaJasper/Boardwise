@@ -35,6 +35,8 @@ export function quickReason(fen: string, attempt: string, step: Step) {
   if (after.isStalemate()) return 'That leaves no move and no check. Stalemate is a draw.'
   if (goal.isKingsideCastle() || goal.isQueensideCastle())
     return 'That’s a king step. For castling, move the king two squares.'
+  if (goal.isEnPassant())
+    return 'Take the passing pawn now. Move diagonally to the empty square it crossed.'
   if (goal.captured && !m.captured) return 'That square is empty. Land on the piece to take it.'
   if (goal.san.endsWith('#'))
     return after.inCheck() ? 'That’s check, but there’s still a reply.' : 'The king isn’t in check yet.'

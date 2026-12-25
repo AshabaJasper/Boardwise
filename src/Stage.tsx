@@ -17,6 +17,9 @@ import { traceLine } from './trails'
 import { illegal } from '../tutor.js'
 import { useDesk, locked } from './desk'
 import { pieceNames, obstacle } from './academy'
+import { BoardArrows } from './BoardArrows'
+import { boardRoutes, pinLeft } from './boardRoutes'
+import './board-visuals.css'
 
 interface Props {
   title: string
@@ -139,6 +142,8 @@ export function Stage(props: Props) {
     [bad, mistake] = useState(''),
     [drawings, draw] = useState<string[]>([])
   const [focus, focusOn] = useState('d4')
+  const [preview, sketch] = useState('')
+  const [landing, hover] = useState('')
   const [ghost, drag] = useState<{
     x: number
     y: number
@@ -154,12 +159,20 @@ export function Stage(props: Props) {
   const box = useRef<HTMLDivElement>(null),
     pane = useRef<HTMLElement>(null)
   const visible = pieces(setup || shown.fen())
+  const selected = ghost ? dragStart.current?.s || '' : from
   const legal = useMemo(
-    () => (from ? board.moves({ square: from as Square, verbose: true }) : []),
-    [pos, from],
+    () => (selected ? board.moves({ square: selected as Square, verbose: true }) : []),
+    [pos, selected],
   )
+  const passing = legal.find((m) => m.isEnPassant())
   const order = flipped ? [...SQUARES].reverse() : SQUARES
   const idx = (sq: string) => order.indexOf(sq as Square)
+  function squareAt(clientX: number, clientY: number) {
+    const rect = box.current!.getBoundingClientRect()
+    const x = Math.floor((8 * (clientX - rect.left)) / rect.width)
+    const y = Math.floor((8 * (clientY - rect.top)) / rect.height)
+    return x < 0 || y < 0 || x > 7 || y > 7 ? '' : order[y * 8 + x]
+  }
   const track = {
     fen,
     moves: moves.slice(0, cursor),
@@ -197,6 +210,8 @@ export function Stage(props: Props) {
     warn('')
     mistake('')
     drag(null)
+    sketch('')
+    hover('')
     dragStart.current = null
   }
   useLayoutEffect(() => {
@@ -268,6 +283,7 @@ export function Stage(props: Props) {
       return
     }
     warn('')
+    mistake('')
     if (studyRoom) cue('step', audioPrefs)
     pick(s)
   }
@@ -289,18 +305,30 @@ export function Stage(props: Props) {
     const a = onArrows ? arrows : drawings
     ;(onArrows || draw)(a.includes(u) ? a.filter((v) => v !== u) : [...a.slice(-11), u])
   }
-  const overlay = watching
+  const blocked = bad && assist && !answering ? obstacle(pos, bad) : []
+  const overlay = !assist
     ? []
-    : [
-        ...(assist ? activeArrows : []),
-        ...(assist && !answering ? drawings : []),
-        ...(bad && assist && !answering ? obstacle(pos, bad) : []),
-      ]
+    : watching && last
+      ? [last.lan]
+      : [...activeArrows, ...(answering ? [] : drawings), ...blocked, preview]
   const replayPath = watching && last ? traceLine(last.lan) : []
   const turn = shown.turn(),
     rival = turn === 'w' ? 'b' : 'w'
   const checker = !setup && shown.isCheck() ? shown.findPiece({ type: 'k', color: shown.turn() })[0] : ''
-  const kings = last ? [last.from, last.to] : []
+  const pins = assist && !watching ? (answering ? qa.pins : props.pins) : undefined
+  const mood = watching ? 'ready' : trail?.mood || 'ready'
+  const routes = boardRoutes(overlay, flipped, visible, pins, props.guided && !answering ? 'd7' : '')
+  const danger = new Set<string>()
+  for (const r of routes) {
+    if (watching || r.move === preview || drawings.includes(r.move)) continue
+    const attack = visible[r.from]?.[0] === rival && visible[r.to]?.[0] === turn
+    if (blocked.includes(r.move) || r.to === checker || mood === 'again' || (attack && mood !== 'right'))
+      danger.add(r.move)
+  }
+  const jump =
+    assist && !routes.length && !answering && last?.piece === 'n'
+      ? boardRoutes([last.lan], flipped, visible)[0]
+      : undefined
   return (
     <div className="room boardroom">
       <div className="workspace">
@@ -316,38 +344,48 @@ export function Stage(props: Props) {
           <div className="boardWrap">
             <div
               className={
-                'board' +
+                'board board-visuals' +
                 (props.isLesson ? ' teaching' : '') +
                 (props.filmStep === 1 ? ' film-move' : '') +
                 (props.guided && !answering ? ' guiding' : '') +
                 (watching ? ' watching ' + showing : '')
               }
               ref={box}
+              data-mood={mood}
               role="group"
               aria-label="Chessboard"
               onContextMenu={(e) => e.preventDefault()}
               onPointerMove={(e) => {
                 const start = dragStart.current
-                if (!start || start.right || !canMove || frozen || !visible[start.s]) return
-                if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 5)
+                if (!start) return
+                if (start.right) {
+                  if (assist && !watching && !answering) {
+                    const end = squareAt(e.clientX, e.clientY)
+                    sketch(end && start.s !== end ? start.s + end : '')
+                  }
+                  return
+                }
+                if (!canMove || frozen || !visible[start.s]) return
+                if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 5) {
+                  hover(squareAt(e.clientX, e.clientY))
                   drag({
                     x: e.clientX,
                     y: e.clientY,
                     id: visible[start.s],
                     width: box.current!.clientWidth / 8,
                   })
+                }
               }}
               onPointerCancel={() => clear()}
               onPointerUp={(e) => {
                 const start = dragStart.current
                 dragStart.current = null
                 drag(null)
+                sketch('')
+                hover('')
                 if (!start) return
-                const rect = box.current!.getBoundingClientRect(),
-                  x = Math.floor((8 * (e.clientX - rect.left)) / rect.width),
-                  y = Math.floor((8 * (e.clientY - rect.top)) / rect.height)
-                if (x < 0 || y < 0 || x > 7 || y > 7) return
-                const end = order[y * 8 + x]
+                const end = squareAt(e.clientX, e.clientY)
+                if (!end) return
                 if (start.right) {
                   if (assist && start.s !== end) drawLine(start.s + end)
                   else draw([])
@@ -380,12 +418,12 @@ export function Stage(props: Props) {
                       ? last.from
                       : undefined
                   const target = canMove && !frozen && !competitive && legal.find((m) => m.to === sq)
+                  const enPassant = assist && canMove && passing && sq === passing.to[0] + passing.from[1]
                   const threat = assist && attacks && board.isAttacked(sq, rival)
                   const hint = watching
                     ? sq === last?.from || sq === last?.to
                     : assist && activeHighlights.includes(sq)
-                  const pin =
-                    !watching && assist && (answering ? qa.pins : props.pins)?.find((x) => x.square === sq)
+                  const pin = pins?.find((x) => x.square === sq)
                   const trace = watching
                     ? replayPath.indexOf(sq)
                     : assist && trail
@@ -395,18 +433,27 @@ export function Stage(props: Props) {
                   const row = !answering && (props.guide === '7' || props.guide === 'd7') && sq[1] === '7'
                   const goal =
                     !answering && sq === 'd7' && (row || column || (props.guided && (from === 'd4' || hint)))
+                  const origin = last?.from === sq
+                  const destination = last?.to === sq
+                  const moving = source && showing !== 'before'
+                  const dx = source ? (((idx(source) % 8) - (i % 8)) * 100) / 0.88 : 0
+                  const dy = source ? (((idx(source) >> 3) - (i >> 3)) * 100) / 0.88 : 0
+                  const hop = moving && id?.[1] === 'n'
                   return (
                     <button
                       key={sq}
                       data-square={sq}
                       tabIndex={focus === sq ? 0 : -1}
-                      onPointerEnter={pin ? () => props.onHoverSquare?.(sq) : undefined}
-                      onPointerLeave={pin ? () => props.onHoverSquare?.('') : undefined}
+                      onPointerEnter={pin && !answering ? () => props.onHoverSquare?.(sq) : undefined}
+                      onPointerLeave={pin && !answering ? () => props.onHoverSquare?.('') : undefined}
                       aria-label={
                         sq +
                         ' ' +
                         name +
                         (pin ? ' option ' + pin.number : '') +
+                        (pin?.state === 'again' ? ' try again' : pin?.state === 'right' ? ' correct' : '') +
+                        (selected === sq ? ' selected' : '') +
+                        (enPassant ? ' capturable en passant' : '') +
                         (target ? ' legal destination' : '') +
                         (checker === sq ? ' in check' : '') +
                         (threat ? ' attacked' : '')
@@ -414,20 +461,27 @@ export function Stage(props: Props) {
                       className={[
                         'sq',
                         (i + (i >> 3)) % 2 ? 'dark' : '',
-                        kings.includes(sq) ? 'last' : '',
+                        origin ? 'last origin' : destination ? 'last destination' : '',
+                        canMove && !frozen && id?.[0] === turn ? 'movable' : '',
                         hint ? 'hint' : '',
+                        danger.size && routes.some((r) => r.to === sq && danger.has(r.move)) ? 'warning' : '',
                         pin ? 'pinned-choice' : '',
-                        pin && sq === props.hoverSquare ? 'hover-choice' : '',
+                        pin && !answering && sq === props.hoverSquare ? 'hover-choice' : '',
+                        pin && id ? 'corner-choice' : '',
                         column || row ? 'axis' : '',
                         goal ? 'goal' : '',
                         !answering && props.guide === 'R' && id === 'wr' ? 'identify' : '',
-                        from === sq ? 'selected' : '',
+                        selected === sq ? 'selected' : '',
                         checker === sq ? 'checked' : '',
                         threat ? 'threat' : '',
+                        enPassant ? 'en-passant' : '',
+                        target && sq === landing ? 'landing' : '',
                         target && !props.guided ? (id ? 'capture' : 'target') : '',
                       ].join(' ')}
                       onPointerDown={(e) => {
                         if (e.button !== 0 && e.button !== 2) return
+                        // Digit shortcuts should not re-outline a previously clicked square.
+                        e.currentTarget.dataset.pointerFocus = ''
                         focusOn(sq)
                         box.current!.setPointerCapture(e.pointerId)
                         dragStart.current = {
@@ -437,11 +491,20 @@ export function Stage(props: Props) {
                           right: e.button === 2,
                         }
                       }}
-                      onFocus={() => focusOn(sq)}
+                      onFocus={(e) => {
+                        focusOn(sq)
+                        if (pin && !answering && e.currentTarget.matches(':focus-visible'))
+                          props.onHoverSquare?.(sq)
+                      }}
+                      onBlur={(e) => {
+                        delete e.currentTarget.dataset.pointerFocus
+                        if (pin && !answering) props.onHoverSquare?.('')
+                      }}
                       onClick={(e) => {
                         if (e.detail === 0) choose(sq)
                       }}
                       onKeyDown={(e) => {
+                        if (!/^[1-9]$/.test(e.key)) delete e.currentTarget.dataset.pointerFocus
                         if (e.key === 'Escape') {
                           clear()
                           draw([])
@@ -465,16 +528,27 @@ export function Stage(props: Props) {
                     >
                       {trace >= 0 && (
                         <span
-                          key={'trace' + trail?.id + watching}
-                          className={'square-trace ' + (watching ? 'ready' : trail?.mood || 'ready')}
-                          style={{ animationDelay: trace * (watching ? 87 : 68) + 'ms' }}
+                          key={'trace' + trail?.id + watching + mood}
+                          className={'square-trace ' + mood}
+                          style={{ animationDelay: Math.min(trace * (watching ? 78 : 55), 540) + 'ms' }}
                         />
                       )}
+                      {goal && props.guided && !pin && !id && (
+                        <span className="goal-label" aria-hidden="true">
+                          d7
+                        </span>
+                      )}
+                      {threat && <span className="danger-mark" aria-hidden="true" />}
                       {pin && (
                         <span
                           aria-hidden="true"
-                          style={{ animationDelay: pin.state ? '0ms' : pin.number * 70 + 'ms' }}
-                          className={'answer-pin ' + (pin.state || '') + (id ? ' occupied' : '')}
+                          style={{ animationDelay: pin.state ? '0ms' : (pin.number - 1) * 55 + 'ms' }}
+                          className={[
+                            'answer-pin',
+                            pin.state || '',
+                            id ? 'occupied' : '',
+                            id && pinLeft(sq, routes, flipped) ? 'pin-left' : '',
+                          ].join(' ')}
                         >
                           {pin.state === 'right' ? '✓' : pin.state === 'again' ? '×' : pin.number}
                         </span>
@@ -486,12 +560,14 @@ export function Stage(props: Props) {
                           alt=""
                           draggable={false}
                           key={id + (source ? cursor : 0)}
-                          className={source && showing !== 'before' ? 'arrive' : ''}
+                          className={moving ? 'arrive' + (hop ? ' knight-hop' : '') : ''}
                           style={
                             {
                               opacity: ghost && dragStart.current?.s === sq ? 0.25 : 1,
-                              '--dx': source ? (((idx(source) % 8) - (i % 8)) * 100) / 0.88 + '%' : '0',
-                              '--dy': source ? (((idx(source) >> 3) - (i >> 3)) * 100) / 0.88 + '%' : '0',
+                              '--dx': dx + '%',
+                              '--dy': dy + '%',
+                              '--bend-x': (Math.abs(dx) < Math.abs(dy) ? dx : 0) + '%',
+                              '--bend-y': (Math.abs(dy) < Math.abs(dx) ? dy : 0) + '%',
                             } as React.CSSProperties
                           }
                           src={'./' + id + '.svg'}
@@ -501,47 +577,13 @@ export function Stage(props: Props) {
                   )
                 })}
               </div>
-              <svg className="arrows" viewBox="0 0 8 8" aria-hidden="true">
-                {[...new Set(overlay)].map((u) => {
-                  const a = idx(u.slice(0, 2)),
-                    b = idx(u.slice(2, 4))
-                  if (a < 0 || b < 0 || a === b) return null
-                  const dx = (b % 8) - (a % 8),
-                    dy = (b >> 3) - (a >> 3),
-                    len = Math.hypot(dx, dy)
-                  return (
-                    <g
-                      key={u + (trail?.id || '')}
-                      transform={
-                        'translate(' +
-                        ((a % 8) + 0.5) +
-                        ' ' +
-                        ((a >> 3) + 0.5) +
-                        ') rotate(' +
-                        (Math.atan2(dy, dx) * 180) / Math.PI +
-                        ')'
-                      }
-                      fill={
-                        trail?.mood === 'again'
-                          ? '#db5434'
-                          : trail?.mood === 'right'
-                            ? '#008262'
-                            : bad && !answering && !props.guided
-                              ? '#ce4827'
-                              : props.guided
-                                ? '#b17300'
-                                : '#e0a21a'
-                      }
-                      opacity=".89"
-                    >
-                      <path
-                        className="draw-arrow"
-                        d={`M.32 -.071 H${len - 0.3} v-.135 L${len + 0.055} 0 l-.355 .206 v-.135 H.32 Z`}
-                      />
-                    </g>
-                  )
-                })}
-              </svg>
+              <BoardArrows
+                routes={routes}
+                danger={danger}
+                preview={preview}
+                beat={watching ? 'replay' : (trail?.id ?? cursor)}
+                jump={jump}
+              />
             </div>
           </div>
           {ghost && (

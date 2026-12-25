@@ -1,0 +1,409 @@
+/* Square measurements use the board width, including on a short laptop display.
+   Colours here sit directly on the three chessboard palettes, independent of chrome. */
+.board.board-visuals {
+  container-type: inline-size;
+  --jade: #007451;
+  --danger: #c43736;
+  --edge: clamp(1.5px, 0.42cqi, 4px);
+  --travel: 300ms;
+}
+.board.board-visuals.teaching {
+  --travel: 425ms;
+}
+.board.board-visuals:is(.film-move, .watching.moving) {
+  --travel: 815ms;
+}
+
+.board.board-visuals .sq {
+  --tile: var(--lightSq);
+  --mark: var(--jade);
+  background: var(--tile);
+  box-shadow: none;
+  isolation: auto;
+}
+.board.board-visuals .sq.dark {
+  --tile: var(--darkSq);
+}
+.board.board-visuals .sq.origin {
+  background: color-mix(in srgb, var(--tile), #ffda61 30%);
+}
+.board.board-visuals .sq.destination {
+  background: color-mix(in srgb, var(--tile), #ffda61 64%);
+}
+.board.board-visuals .sq.axis {
+  background: color-mix(in srgb, var(--tile), #3ee3ae 49%);
+  animation: axis-in 380ms ease-out;
+}
+.board.board-visuals .sq.goal,
+.board.board-visuals .sq.identify {
+  background: #ffda63;
+  box-shadow: inset 0 0 0 var(--edge) #bd7c03;
+}
+.board.board-visuals.guiding .sq.goal::after,
+.board.board-visuals .sq.threat::before,
+.board.board-visuals.teaching .sq.hint:not(.last, .goal, .selected, .axis)::before {
+  content: none;
+}
+.board-visuals .goal-label {
+  position: absolute;
+  color: #47320a;
+  font-size: clamp(13px, 3.6cqi, 36px);
+  font-weight: 880;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 4;
+}
+.board.board-visuals .sq.selected {
+  background: color-mix(in srgb, var(--tile), #51ecb1 62%);
+  box-shadow: inset 0 0 0 var(--edge) #00694f;
+}
+.board.board-visuals .sq.checked {
+  background: radial-gradient(circle, #ffd4ad 12%, #ee7862 64%, #ce493d 100%);
+}
+.board.board-visuals .sq.warning,
+.board.board-visuals[data-mood='again'] .sq {
+  --mark: var(--danger);
+}
+.board.board-visuals .sq.hint:not(.selected, .goal, .identify, .checked, .pinned-choice) {
+  background: color-mix(in srgb, var(--tile), var(--mark) 19%);
+  box-shadow:
+    inset 0 0 0 var(--edge) var(--mark),
+    inset 0 0 0 calc(var(--edge) + 1px) #ffffffb0;
+}
+.board.board-visuals .sq .square-trace {
+  border-radius: inherit;
+  background: color-mix(in srgb, #45e6a9 37%, transparent);
+  animation: course-light 430ms ease-out backwards;
+}
+.board.board-visuals .sq .square-trace.again {
+  background: #ff70564d;
+}
+.board.board-visuals .sq .square-trace.right {
+  background: #26e7a472;
+}
+.board.board-visuals .sq:is(.goal, .identify, .selected, .checked) .square-trace {
+  background: none;
+}
+.board-visuals .danger-mark {
+  position: absolute;
+  width: 18%;
+  aspect-ratio: 1;
+  top: 7%;
+  left: 7%;
+  z-index: 3;
+  background: var(--danger);
+  border: 1px solid #fffcef;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px #72151255;
+  pointer-events: none;
+}
+.board-visuals .sq:has(.pin-left) .danger-mark {
+  left: auto;
+  right: 7%;
+}
+
+/* A neutral empty square never gains a border on pointer hover. */
+.board.board-visuals .sq:focus-visible:not([data-pointer-focus]) {
+  outline: max(2px, 0.5cqi) solid #193d64;
+  outline-offset: min(-3px, -0.62cqi);
+  box-shadow: inset 0 0 0 max(4px, 0.82cqi) #fffef4;
+}
+.board.board-visuals .sq[data-pointer-focus]:focus-visible {
+  outline: none;
+}
+.board.board-visuals .sq.movable {
+  cursor: grab;
+}
+.board.board-visuals .sq.movable:active {
+  cursor: grabbing;
+}
+.board.board-visuals .sq.movable:not(.selected, .pinned-choice):hover img:not(.arrive) {
+  translate: 0 -3%;
+  filter: drop-shadow(0 0.5cqi 0.32cqi #173f3138);
+}
+.board.board-visuals .sq img {
+  transition:
+    translate 150ms ease,
+    filter 150ms ease;
+  z-index: 2;
+}
+.board.board-visuals .sq:is(.target, .capture, .en-passant):not(.pinned-choice)::after {
+  content: '';
+  position: absolute;
+  box-sizing: border-box;
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #0c4b3ac2;
+  border: 1px solid #ffffff9c;
+  box-shadow: 0 1px 2px #193e3030;
+  pointer-events: none;
+  transition:
+    width 150ms ease,
+    background 150ms ease;
+}
+.board.board-visuals .sq.target:is(:hover, :focus-visible, .landing):not(.pinned-choice)::after {
+  width: 47%;
+  background: #00684de8;
+  border-color: #fff;
+}
+.board.board-visuals .sq:is(.capture, .en-passant):not(.pinned-choice)::after {
+  width: 90%;
+  background: transparent;
+  border: max(2px, 0.64cqi) solid #006647ce;
+  box-shadow:
+    0 0 0 1px #ffffffae,
+    inset 0 0 0 1px #ffffffae;
+}
+.board.board-visuals .sq.capture:is(:hover, :focus-visible, .landing):not(.pinned-choice)::after {
+  width: 82%;
+  border-color: #004b36;
+  background: #38e5aa58;
+}
+.board.board-visuals .sq.en-passant:not(.pinned-choice)::after {
+  border-style: dashed;
+}
+.board.board-visuals .sq:is(.target, .capture).pinned-choice::after {
+  content: none;
+}
+
+/* The whole square remains the hit target. A badge moves off an occupied centre. */
+.board.board-visuals .sq .answer-pin {
+  --pin-fill: #fffffa;
+  --pin-type: #103d32;
+  --pin-edge: #117b5b;
+  width: 56%;
+  z-index: 5;
+  color: var(--pin-type);
+  background: var(--pin-fill);
+  border: clamp(1.5px, 0.4cqi, 3px) solid var(--pin-edge);
+  outline: 1px solid #fffdf2;
+  box-shadow:
+    0 0.38cqi 0.12cqi #08453342,
+    0 0.64cqi 1cqi #0c281723;
+  font-size: clamp(12px, 3.65cqi, 34px);
+  font-weight: 840;
+  font-variant-numeric: tabular-nums;
+  animation: coin-in 300ms var(--spring) backwards;
+  transition:
+    translate 160ms ease,
+    scale 160ms ease,
+    background 160ms ease;
+}
+.board.board-visuals .sq.pinned-choice .answer-pin.occupied {
+  width: 38%;
+  top: 4%;
+  right: 4%;
+  font-size: clamp(10px, 2.58cqi, 24px);
+  border-width: clamp(1px, 0.28cqi, 2px);
+}
+.board.board-visuals .sq.pinned-choice .answer-pin.pin-left {
+  right: auto;
+  left: 4%;
+}
+.board.board-visuals .sq.corner-choice img:not(.arrive) {
+  width: 79%;
+  height: 79%;
+  translate: -6% 8%;
+}
+.board.board-visuals .sq:has(.pin-left) img:not(.arrive) {
+  translate: 6% 8%;
+}
+.board.board-visuals .sq.pinned-choice:is(.hover-choice, :hover, :focus-visible) .answer-pin {
+  transform: none;
+  outline: 1px solid #fffdf2;
+  scale: 1.09;
+}
+.board.board-visuals
+  .sq.pinned-choice:is(.hover-choice, :hover, :focus-visible)
+  .answer-pin:not(.right, .again) {
+  --pin-fill: #075d47;
+  --pin-edge: #084835;
+  --pin-type: white;
+}
+.board.board-visuals .sq .answer-pin.again,
+.board.board-visuals .sq .answer-pin.right {
+  --pin-edge: #fffef5;
+  --pin-fill: var(--jade);
+  --pin-type: #fff;
+  animation: stamp 440ms var(--spring);
+}
+.board.board-visuals .sq .answer-pin.again {
+  --pin-fill: #b12f31;
+  background: var(--pin-fill);
+  color: var(--pin-type);
+  animation: retry 320ms ease-out;
+}
+
+/* Stroke first, then reveal the head. The outer edge stays legible on dark squares. */
+.board.board-visuals .board-routes {
+  z-index: 2;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.board-visuals .route {
+  --route-ink: #00865c;
+  --draw-time: 310ms;
+  --rim: #f5fff6;
+  color: var(--route-ink);
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 2px 2px rgb(22 53 41 / 0.25));
+}
+.board-visuals .danger-route {
+  --route-ink: #d33e3e;
+  --rim: #fff4ec;
+}
+.board-visuals .route.knight-route {
+  --draw-time: 430ms;
+}
+.board-visuals:is(.teaching, .watching) .route {
+  --draw-time: 410ms;
+}
+.board-visuals.film-move .route {
+  --draw-time: 650ms;
+}
+.board.board-visuals svg.arrows.board-routes .route :is(.draw-arrow, .route-edge) {
+  fill: none;
+  stroke-dasharray: 1;
+  animation: write-route var(--draw-time) cubic-bezier(0.31, 0.12, 0.24, 1) var(--stagger) backwards;
+}
+.board-visuals .route-edge,
+.board-visuals .head-edge {
+  stroke: var(--rim);
+}
+.board-visuals .head-edge {
+  fill: var(--rim);
+}
+.board-visuals .route :is(.head-edge, .route-head) {
+  animation: reveal-head var(--draw-time) ease-out var(--stagger) backwards;
+}
+.board-visuals .route.preview-route {
+  opacity: 0.75;
+}
+.board.board-visuals svg.arrows.board-routes .route.preview-route path {
+  animation: none;
+}
+.board-visuals .jump-wake {
+  fill: none;
+  opacity: 0;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke: #0dac74;
+  stroke-dasharray: 1;
+  animation: jump-wake var(--travel) ease-out;
+}
+
+.board.board-visuals .squares .sq img.arrive {
+  animation: board-slide var(--travel) cubic-bezier(0.21, 0.61, 0.21, 1);
+}
+.board.board-visuals .squares .sq img.arrive.knight-hop {
+  animation: board-jump var(--travel) ease-in-out;
+}
+@keyframes axis-in {
+  from {
+    filter: brightness(1.13);
+  }
+}
+@keyframes coin-in {
+  from {
+    opacity: 0;
+    translate: 0 -18%;
+    scale: 0.65;
+  }
+}
+@keyframes course-light {
+  from {
+    opacity: 0;
+  }
+  56% {
+    opacity: 1;
+    filter: brightness(1.2);
+  }
+}
+@keyframes write-route {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0.2;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes reveal-head {
+  0%,
+  57% {
+    opacity: 0;
+  }
+  87%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes jump-wake {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  48% {
+    opacity: 0.7;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes board-slide {
+  from {
+    transform: translate(var(--dx), var(--dy));
+  }
+  to {
+    transform: translate(0, 0);
+  }
+}
+/* Sample the quadratic jump at quarters. Use linear interpolation between samples. */
+@keyframes board-jump {
+  from {
+    transform: translate(var(--dx), var(--dy));
+    animation-timing-function: ease-in;
+  }
+  28% {
+    transform: translate(
+        calc(var(--dx) * 0.5625 + var(--bend-x) * 0.375),
+        calc(var(--dy) * 0.5625 + var(--bend-y) * 0.375)
+      )
+      scale(1.11);
+    animation-timing-function: linear;
+  }
+  49% {
+    transform: translate(
+        calc(var(--dx) * 0.25 + var(--bend-x) * 0.5),
+        calc(var(--dy) * 0.25 + var(--bend-y) * 0.5)
+      )
+      scale(1.16);
+    animation-timing-function: linear;
+    filter: drop-shadow(0 0.8cqi 0.52cqi #143b3357);
+  }
+  70% {
+    transform: translate(
+        calc(var(--dx) * 0.0625 + var(--bend-x) * 0.375),
+        calc(var(--dy) * 0.0625 + var(--bend-y) * 0.375)
+      )
+      scale(1.11);
+    animation-timing-function: ease-out;
+  }
+  to {
+    transform: translate(0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-visuals .sq::after {
+    transition: none !important;
+  }
+}
+:root[data-motion='off'] .board-visuals .sq::after {
+  transition: none !important;
+}

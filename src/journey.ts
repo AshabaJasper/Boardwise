@@ -10,51 +10,64 @@ export function showWelcome(p: any) {
       (!p.guideSeen && ['learn', 'today'].includes(p.page) && (!p.game || !!p.game.result)))
   )
 }
+
+// A jump into the middle of the course is a valid starting point. Keep going
+// from there, circling back to unfinished lessons once we reach the end.
+export function nextLesson(p: any, current: Lesson): Lesson | undefined {
+  const offset = lessons.findIndex((l) => l.id === current.id)
+  for (let step = 1; step < lessons.length; step++) {
+    const candidate = lessons[(offset + step) % lessons.length]
+    if (!p.done[candidate.id]) return candidate
+  }
+}
+
+function unfinished(state: any, lesson: Lesson) {
+  return state?.id === lesson.id && (state.moves?.length || 0) < lesson.steps.length
+}
+
+function hasWork(state: any) {
+  return !!(
+    state?.moves?.length ||
+    state?.spot ||
+    state?.hint ||
+    state?.attempt ||
+    state?.skipped ||
+    state?.practice ||
+    state?.helped ||
+    state?.feedback ||
+    state?.missed ||
+    state?.numbered ||
+    state?.quick
+  )
+}
+
+// The lesson map, home card and opener should agree about saved work. Never
+// reopen the final position of a completed lesson as a fresh exercise.
+export function savedLesson(p: any, lesson: Lesson) {
+  const state = p.train.learn?.id === lesson.id ? p.train.learn : p.train.bookmarks?.[lesson.id]
+  return unfinished(state, lesson) && hasWork(state) ? state : undefined
+}
+
 export function recommendation(p: any) {
   const active = p.train.learn
   const last = lessons.find((l) => l.id === active?.id)
-  const unfinished = last && (active?.moves?.length || 0) < last.steps.length
   const pending = lessons.find((l) => !p.done[l.id])
-  const lesson = (unfinished && last) || pending || lessons[0]
+  const continuing = last && unfinished(active, last) && (!p.done[last.id] || hasWork(active))
+  const lesson = last && continuing ? last : (last && nextLesson(p, last)) || pending || lessons[0]
   const chapter = chapters.find((c) => c.lessons.includes(lesson))!
   const count = chapter.lessons.filter((l) => p.done[l.id]).length
-  const resuming = !!(
-    unfinished &&
-    (active.moves?.length ||
-      active.spot ||
-      active.hint ||
-      active.attempt ||
-      active.skipped ||
-      active.practice ||
-      active.helped)
-  )
-  return { lesson, chapter, count, resuming, allDone: !pending }
+  return { lesson, chapter, count, resuming: !!savedLesson(p, lesson), allDone: !pending }
 }
+
 export function startPatch(p: any, lesson: Lesson, restart = false, practice = false) {
   const prev = p.train.learn
-  if (
-    !restart &&
-    (prev?.id || lessons[0].id) === lesson.id &&
-    (prev?.moves?.length || 0) < lesson.steps.length
-  )
-    return {}
+  if (!restart && !practice && unfinished(prev, lesson)) return {}
   const bookmarks = { ...p.train.bookmarks }
   const last = lessons.find((l) => l.id === prev?.id)
-  if (
-    last &&
-    last !== lesson &&
-    (prev.moves?.length || 0) < last.steps.length &&
-    (prev.moves?.length ||
-      prev.spot ||
-      prev.skipped ||
-      prev.feedback ||
-      prev.helped ||
-      prev.missed ||
-      prev.hint)
-  ) {
+  if (last && last !== lesson && unfinished(prev, last) && hasWork(prev)) {
     bookmarks[last.id] = prev
   }
-  const saved = !restart && !practice && bookmarks[lesson.id]
+  const saved = !restart && !practice && savedLesson(p, lesson)
   delete bookmarks[lesson.id]
   const learn = saved || { id: lesson.id, practice }
   return { train: { ...p.train, bookmarks, learn } }

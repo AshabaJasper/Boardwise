@@ -8,7 +8,7 @@
 
 An offline chess tutor for Windows with short board challenges, a local opponent and playable game reviews.
 
-[**Download for Windows x64**](https://github.com/AshabaJasper/Boardwise/releases/latest) · [**34-second demo with sound**](https://github.com/AshabaJasper/Boardwise/releases/download/v1.5.0/Boardwise-rounds.webm) · [**Screenshot tour**](docs/tour.md)
+[**Download for Windows x64**](https://github.com/AshabaJasper/Boardwise/releases/latest) · [**Watch a lesson with sound**](https://github.com/AshabaJasper/Boardwise/releases/download/v1.6.0/Boardwise-practice.webm) · [**Screenshot tour**](docs/tour.md)
 
 [![Windows checks](https://github.com/AshabaJasper/Boardwise/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AshabaJasper/Boardwise/actions/workflows/ci.yml)
 [![Licence](https://img.shields.io/badge/license-GPL--3.0-19664c)](LICENSE)
@@ -53,6 +53,16 @@ Tap a numbered square, press **1**, **2** or **3**, or move a piece yourself. A 
 | [![Choose the rook on a four-by-four practice board.](docs/screenshots/find-rook.png)](docs/screenshots/find-rook.png) | [![Numbered destinations, a rook and a guide to the meaning of Rd7.](docs/screenshots/tap.png)](docs/screenshots/tap.png) |
 
 **103 lessons across 12 chapters** take you from piece movement to calculation and endgames. Guided turns count as practice. Chapter tests start without numbered destinations, and Progress keeps independent solves separate.
+
+### What if I try a different move?
+
+In **Special moves → Catch a passing pawn**, watch Black move two squares. Can you land on the square it crossed? Pause the replay to see why White lands on a different square from the pawn it captures.
+
+| Find the square | Rehearse the capture |
+| --- | --- |
+| [![Find the empty square Black crossed between d7 and d5.](docs/screenshots/en-passant.png)](docs/screenshots/en-passant.png) | [![The practice board shows a move from e5 to d6 and identifies the pawn that leaves d5.](docs/screenshots/practice-board.png)](docs/screenshots/practice-board.png) |
+
+Use **Practise this position → Free play** to move both sides and undo a move. Back in the lesson, **Next lesson** takes you to the next unfinished position. The [chapter map](docs/tour.md#catch-a-passing-pawn) remembers where you paused.
 
 ## Train for the game you actually play
 
@@ -117,7 +127,7 @@ Development uses a separate profile. The first build downloads tools and depende
 | `npm.cmd run typecheck` | Check the TypeScript project. |
 | `npm.cmd test` | Validate the course, run the Stockfish smoke test and exercise the chess and storage logic. |
 | `npm.cmd run build` | Produce the local renderer and refresh icons and notices. |
-| `npm.cmd run ui` | Run seven Electron suites against a built renderer with disposable profiles. |
+| `npm.cmd run ui` | Run eight Electron suites against a built renderer with disposable profiles. |
 | `npm.cmd run release` | Build the Windows installer and unpacked app under `release/`. |
 | `npm.cmd run test:unpacked` | Run the interface checks on the packaged executable. |
 

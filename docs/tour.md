@@ -2,7 +2,7 @@
 
 Can you stop a queen with a single pawn? You’ll do it twice in this tour. First you’ll spot the danger as Black. Then you’ll try to save White in a game that ended in just four turns.
 
-[First move](#meet-your-rook) · [Daily practice](#choose-a-short-session) · [Beat the trap](#beat-the-trap) · [Calculation](#think-one-reply-ahead) · [Play](#play-a-game) · [Review](#retry-the-turn) · [Settings](#set-your-pace)
+[First move](#meet-your-rook) · [En passant](#catch-a-passing-pawn) · [Daily practice](#choose-a-short-session) · [Beat the trap](#beat-the-trap) · [Calculation](#think-one-reply-ahead) · [Play](#play-a-game) · [Review](#retry-the-turn) · [Settings](#set-your-pace)
 
 ## Meet your rook
 
@@ -38,6 +38,37 @@ The black king on g8 is safe for now. A king can move one square in any directio
 </details>
 
 Try **Ask the owl → Test me** inside the lesson. Ask “What changed?” for another look or **Back to lesson** to pick up where you stopped. The [owl guide](../COACH.md) explains how to explore a position on a separate board in **Coach**.
+
+## Catch a passing pawn
+
+Open **Learn → All lessons**. Choose **3**, then **Catch a passing pawn**. The chapter map marks your place and lets you return to a half-finished exercise.
+
+![The Special moves chapter has eight stops. Catch a passing pawn is the third.](screenshots/curriculum.png)
+
+Your white pawn is on e5. Black’s pawn moves from d7 to d5 in one turn. Select **Replay Black’s move** and watch the empty square it crosses.
+
+![Black’s pawn passes through d6 and lands beside the white pawn.](screenshots/black-push.png)
+
+**Would you tap d5, d6 or f6?** White’s pawn attacks both diagonals. Only one of them is the square Black passed through.
+
+<details>
+<summary>Make the capture</summary>
+
+Tap **d6**. Now move your pawn from **e5 to d6**. Black’s pawn leaves **d5**, even though your pawn lands on the empty square behind it. That is *en passant*, French for “in passing.” You have to do it on this turn.
+
+![The Move frame shows the white pawn landing on d6 with Black’s pawn gone from d5.](screenshots/move-breakdown.png)
+
+Choose **Show me why → Slow** or jump between the three replay steps. To test the timing rule, try the seventh lesson, **The capture window closes**.
+
+</details>
+
+### Try it on a second board
+
+- **Practise this position → Rehearse** brings back the decision. Try it from memory, or use **Show arrow** or **Watch the move**. On an unfinished lesson those two aids count as a hint.
+- **Free play** lets you move both colours from the lesson position. You can undo moves or reset that board. Switch between the tabs to compare your line and the exercise.
+- **Back to lesson** returns to the saved turn. Practice lines are temporary. Choose **Explore in Review** to take a line into the analysis tools.
+
+After finishing a lesson, use the green **Next lesson** button. If you answer the quick check correctly, **Enter** also works. The button skips finished lessons and goes back for earlier gaps when you reach the end.
 
 ## Choose a short session
 
@@ -86,15 +117,15 @@ A different move may be playable. In **Quiet plans**, try two ideas, give a reas
 
 In **King’s escape**, choose **The immediate trap** and step through **Watch**. Black’s bishop has just moved to b8. White’s queen can reach it. **Why can’t White take it?**
 
-![A yellow arrow runs from the black rook on h1 up the open column to the white king on h8.](screenshots/countercheck.png)
+![A red arrow runs from the black rook on h1 up the open column to the white king on h8.](screenshots/countercheck.png)
 
 The bishop uncovered the rook on h1. White is now in **check**, which means the king is under attack. Taking the bishop would leave the king in danger. Use **Show move** to see one response or **Branch here** to investigate your own.
 
 ## Play a game
 
-Choose a **Friendly** game against the computer. After both sides move, read **What changed?** and trace the arrows. Here the knight on c6 attacks two important central squares. Hide the arrows and see if you can point to both.
+Choose a **Friendly** game against the computer. After both sides move, read **What changed?** and trace the arrows. Here the black pawn on e5 attacks d4 and f4. Hide the arrow and see if you can point to both diagonals.
 
-![Friendly play after e4 and Nc6 with arrows from the knight to d4 and e5.](screenshots/owl-friendly.png)
+![Friendly play after e4 and e5 with an arrow from the black pawn towards d4.](screenshots/owl-friendly.png)
 
 Use **Check threats** when you’re unsure what the opponent wants. Try **Take back** and play a different move to compare the result.
 
@@ -127,6 +158,7 @@ In **Progress**, check what you solved independently and look for recurring mist
 ![Settings shows Move first, board and text controls, separate lesson and game sounds, and local backup options.](screenshots/settings-intro.png)
 
 - **Move first** skips the opening question on your turns. Switch back to **Guided** in a lesson when you want the extra step.
+- **Board palette** starts on Green. Try Walnut or Slate in the settings preview.
 - **Reduce motion** keeps the highlighted squares while skipping animations. **Lesson sounds** and **Move sounds** are separate switches.
 - **Save backup** keeps a copy of your games, lessons, notes and settings. Use **Preview backup** before restoring.
 - **Replay introduction** brings back the miniature board for another try.

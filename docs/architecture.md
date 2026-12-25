@@ -28,6 +28,14 @@ flowchart TB
 | Profile | [src/main.tsx](../src/main.tsx) · [desktop/storage.cjs](../desktop/storage.cjs) | Loads saved state, merges defaults, routes views and persists profile updates. |
 | Position | [src/Stage.tsx](../src/Stage.tsx) · [desktop/position.cjs](../desktop/position.cjs) | Handles input and drawing in the renderer. The desktop side independently replays positions submitted for analysis and sharing. |
 
+## How the tutorial follows a move
+
+[Lesson plans](../src/teachPlan.ts) choose the question, candidates and feedback for the current position. [Replay frames](../src/lessonFilm.ts) describe the board before the move, its route and the effects. The [tutorial player](../src/MoveTutorial.tsx) handles the timer, pacing and manual navigation.
+
+[Arrow geometry](../src/boardRoutes.ts) trims each route to leave room for pieces and answer badges. The [board](../src/Stage.tsx) draws the same paths on either orientation. A knight follows a curve, and castling uses separate paths for the king and rook.
+
+[Practice](../src/PracticeRoom.tsx) holds two temporary move lists. Rehearsal checks the active lesson step. Free play uses [position reactions](../src/gameReactions.ts). Returning discards both lists. The [course navigator](../src/journey.ts) chooses the next unfinished lesson and keeps saved attempts by lesson ID.
+
 ## From a tap to the next review
 
 A position is reconstructed from a starting FEN, an ordered list of coordinate moves and a cursor. FEN describes the board and turn. A move such as `d4d7` identifies its starting and ending squares. The interface can display the same move as `Rd7`, or “rook to d7.”

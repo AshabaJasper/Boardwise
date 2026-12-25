@@ -183,6 +183,127 @@ const openings = new Set([
   'c01-l08',
   'bw-board-test',
 ])
+
+// Ask about the rule the learner is trying out. A pawn attacks both forward
+// diagonals, but only the one crossed by the last double push permits this take.
+function specialQuestion(id: string, ply: number): Question | undefined {
+  if (id === 'c03-l01')
+    return question(
+      'Which square will the king cross on its way towards the rook on h1?',
+      'Start on e1 and go one step towards h1.',
+      [
+        ['f1', 'The king crosses f1. After castling, the rook will stand there.'],
+        ['f2', 'That’s one row too high. The king stays on row 1 when castling.'],
+        ['h1', 'The rook starts on h1. The king stops before it gets that far.'],
+      ],
+    )
+  if (id === 'c03-l02')
+    return question('Which square on row 1 does Black’s rook attack?', 'Trace straight down from b8.', [
+      ['b1', 'Black attacks b1. Only the rook will cross that square, so the king can still castle.'],
+      ['a1', 'That’s your rook. Follow the column beside it down from b8.'],
+      ['d1', 'The king will cross d1 safely. Black’s rook is two columns away.'],
+    ])
+  if (id === 'bw-transit')
+    return question(
+      'Which square would put the king in danger as it crosses?',
+      'Follow the black rook down the f-column.',
+      [
+        ['f1', 'The rook on f8 attacks f1, so the king cannot cross it. Try the other side.'],
+        ['d1', 'The king can cross d1 safely. Check the route towards the other rook.'],
+        ['b1', 'The king never reaches b1 when castling. Check the two squares beside the king.'],
+      ],
+    )
+  if (id === 'c03-l03')
+    return question(
+      'Which empty square did the black pawn cross?',
+      'Follow the d-column from row 7 to row 5. Stop halfway.',
+      [
+        ['d6', 'Black crossed d6. Your pawn can land there to capture the pawn beside it.'],
+        ['d5', 'Black stopped on d5. Find the empty square it passed on the way.'],
+        ['f6', 'Your pawn attacks f6 too, but Black moved down the d-column.'],
+      ],
+    )
+  if (id === 'bw-window' && !ply)
+    return question(
+      'Where could your pawn on d5 land to take the passing pawn now?',
+      'Find the empty square between c7 and c5.',
+      [
+        ['c6', 'You could capture on c6 now. Let’s see what happens if you wait.'],
+        ['c5', 'The pawn stopped on c5. For this capture, aim at the square it passed.'],
+        ['e6', 'Black moved down the c-column. No pawn passed through e6.'],
+      ],
+    )
+  if (id === 'bw-window' && ply === 2)
+    return question(
+      'Which empty square has just stopped being a capture target?',
+      'You moved your f-pawn. Black’s last move was a king step.',
+      [
+        ['c6', 'It’s too late to capture on c6. Black’s last move was a king step.'],
+        ['e6', 'No pawn passed through e6. Remember which column Black’s pawn used.'],
+        ['c7', 'Black’s pawn started on c7. Which square did it pass?'],
+      ],
+    )
+  if (id === 'c03-l04')
+    return question(
+      'Which pawn is one step from becoming a new piece?',
+      'White goes towards row 8 and Black goes towards row 1.',
+      [
+        ['c7', 'Your pawn on c7 is one step away. Choose its new piece as soon as it arrives.'],
+        ['b4', 'The black pawn on b4 still needs three steps to reach row 1.'],
+        ['c5', 'That’s your king. Only pawns can turn into a new piece.'],
+      ],
+    )
+  if (id === 'c03-l05' && !ply)
+    return question(
+      'Besides the king, which black piece could you attack after promotion?',
+      'Look for the black queen on row 7.',
+      [
+        ['d7', 'The queen is on d7. Choose a piece that can threaten her while giving check.'],
+        ['h7', 'That’s the black king. Look for the second target on the same row.'],
+        ['b1', 'That’s your own rook. Look for a black piece on row 7.'],
+      ],
+    )
+  if (id === 'c03-l05' && ply === 2)
+    return question(
+      'Which square did the king leave to escape your knight?',
+      'Replay Black’s last move and look at where the king started.',
+      [
+        ['h7', 'The king left h7. Your knight can now take the other target.'],
+        ['g7', 'The king is on g7 now. Which square did it leave?'],
+        ['h8', 'The king moved sideways. Look one row lower on that column.'],
+      ],
+    )
+}
+
+export function specialCorrection(l: Lesson, ply: number, attempt: string): string | undefined {
+  const from = attempt.slice(0, 2)
+  const to = attempt.slice(2, 4)
+  if (l.id === 'c03-l03') {
+    if (to === 'd5') return 'The pawn sits on d5. Move yours diagonally to the empty square it crossed.'
+    if (to === 'f6') return 'Black passed on the d-column. Try the other diagonal from e5.'
+    if (from === 'e5' && to === 'e6')
+      return 'Going straight lets Black’s pawn escape. Take it now with a diagonal step.'
+  }
+  if (l.id === 'bw-window') {
+    if (ply === 0 && attempt === 'd5c6')
+      return 'That capture works now! To see it expire, try moving your f-pawn instead.'
+    if (ply === 2 && attempt === 'd5c6')
+      return 'Black’s last move was with the king. The chance to take on c6 has passed. Try a straight step.'
+  }
+  if (l.id === 'bw-transit' && attempt === 'e1g1')
+    return 'The black rook on f8 attacks f1. Your king can’t cross it. Try the other side.'
+  if (['c03-l01', 'c03-l02', 'bw-transit'].includes(l.id)) {
+    if (from === 'a1' || from === 'h1')
+      return 'Start castling with your king. The rook follows automatically.'
+    if (from === 'e1' && ['d1', 'f1'].includes(to))
+      return 'Castling takes the king two squares towards a rook along a safe route.'
+  }
+  if (l.id === 'c03-l04' && /^c7c8[rbn]$/.test(attempt))
+    return 'That promotion is legal. Choose the queen this time to see how far she reaches.'
+  if (l.id === 'c03-l05' && !ply && /^f7f8[qrb]$/.test(attempt))
+    return 'From f8, both targets are an L-shaped jump away. Which piece can jump like that?'
+}
+
 const rule: Record<PieceSymbol, string> = {
   r: 'Follow a clear row or column from the rook.',
   b: 'Follow a clear diagonal from the bishop.',
@@ -200,13 +321,13 @@ const lessons: Record<string, string> = {
   'c02-l06': 'A queen beside the enemy king needs a friend to stop the king from taking her.',
   'bw-two-checks': 'Two pieces are checking at once, so your king must escape both attacks.',
   'bw-safety-test': 'A checking rook attacks along its entire clear row and column.',
-  'c03-l01': 'Castling moves your king two squares toward a rook and brings the rook beside it.',
-  'c03-l02': 'In castling, only the king’s route must be free from enemy attacks.',
-  'c03-l03': 'A pawn that just rushed two squares past yours can be taken as if it had walked one.',
+  'c03-l01': 'To castle, your king and rook must still be unmoved and the path between them clear.',
+  'c03-l02': 'Your king must start, cross and land on safe squares when castling.',
+  'c03-l03': 'Black just moved from d7 to d5, so your pawn on e5 has one turn to take it in passing.',
   'c03-l04': 'A pawn reaching the last row becomes a queen, rook, bishop or knight immediately.',
   'c03-l05': 'The most useful new piece may be the one that can attack two targets at once.',
   'bw-transit': 'Your king may never castle out of, through or into check.',
-  'bw-window': 'The chance to take a passing pawn lasts for just one reply.',
+  'bw-window': 'Black just moved from c7 to c5 beside your pawn on d5.',
   'bw-promote-test': 'Reaching the far edge lets a pawn become a different piece.',
   'c04-l01': 'In the short name of a move, an x means a piece was captured.',
   'c04-l02': 'A rook is usually worth about five pawns and a knight about three.',
@@ -570,7 +691,11 @@ const operaFinish = [
 const tasks: Record<string, string[]> = {
   'c02-l04': ['Check the king with your rook and leave it no way out.'],
   'c02-l05': ['Slide the queen to c7 and count Black’s legal moves.'],
-  'c03-l03': ['Take the passing pawn from d5 as if it had moved just one square.'],
+  'c03-l01': ['Move your king two squares towards the rook on h1.'],
+  'c03-l02': ['Move your king two squares towards the rook on a1.'],
+  'c03-l03': ['Move from e5 to empty d6 to take the pawn on d5.'],
+  'c03-l04': ['Move the pawn to row 8 and choose a queen.'],
+  'bw-transit': ['Castle on the side where the king can cross safely.'],
   'c03-l05': [
     'Choose a new piece that checks the king and attacks the queen.',
     'Take the queen with your new piece.',
@@ -627,8 +752,8 @@ const tasks: Record<string, string[]> = {
   'bw-safety-test': ['Move your king to safety on row 2.'],
   'bw-two-checks': ['Find a king move that escapes both attacks.'],
   'bw-window': [
-    'Move your f-pawn one step instead of taking the passing pawn.',
-    'Check whether the passing capture is still available, then push the advanced pawn.',
+    'Let the chance pass. Move the pawn on f2 one step.',
+    'The capture has expired. Move your pawn on d5 straight ahead.',
   ],
   'bw-promote-test': ['Move the pawn to the last row and choose any of the four new pieces.'],
   'bw-board-test': ['Take one black piece with your rook.'],
@@ -729,10 +854,19 @@ export function teachPlan(l: Lesson, moves: string[]): TeachPlan {
     step = l.steps[i],
     opening = openings.has(l.id)
   const prior = prev ? effect(b, prev, opening) : { after: '', afterFocus: [], afterArrows: [] }
+  if (l.id === 'bw-window' && prev) {
+    if (i === 1) prior.after = 'Moving from f2 to f3 used your one chance to capture on c6.'
+    if (i === 2)
+      prior.after =
+        'Black’s last move was a king step from h8 to h7, so the double pawn move no longer counts.'
+    if (i === 3)
+      prior.after = 'Your pawn went straight from d5 to d6 because the chance to capture on c6 had passed.'
+  }
   if (!step)
     return { idea: one(l.takeaway), task: 'What made that move work?', focus: [], arrows: [], ...prior }
   const m = new Chess(b.fen()).move(step.move)
   const intro = opening ? first[m.from + m.to] : undefined
+  const special = !step.auto && specialQuestion(l.id, i)
   const exclude = new Set<string>([m.to, ...(step.any || []).map((u) => u.slice(2, 4))])
   if (l.test) exclude.add(m.from)
   const k = king(b, b.turn())
@@ -746,7 +880,7 @@ export function teachPlan(l: Lesson, moves: string[]): TeachPlan {
       d1a4: ['d1d3'],
     }
     arrows.push(...(examples[m.lan] || []))
-  } else if (!arrows.length && !l.test && !step.auto) {
+  } else if (!arrows.length && !l.test && !step.auto && !special) {
     const danger = b.attackers(m.from, opposite(b.turn())).find((s) => !exclude.has(s))
     const support = b.attackers(m.from, b.turn()).find((s) => !exclude.has(s))
     if (danger || support) arrows.push((danger || support)! + m.from)
@@ -759,7 +893,7 @@ export function teachPlan(l: Lesson, moves: string[]): TeachPlan {
     ? question(intro[2], intro[3], intro[4])
     : step.auto
       ? predict(b, m)
-      : notice(b, exclude, m.from, !!l.test)
+      : special || notice(b, exclude, m.from, !!l.test)
   const turn = l.steps.slice(0, i).filter((s) => !s.auto).length
   const idea = intro?.[0] || ideaFor(l, b, m, i, step.auto)
   const task =

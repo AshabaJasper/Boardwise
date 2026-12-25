@@ -79,8 +79,16 @@ test('Each of the 260 decisions and 160 replies has a playable, spoiler-safe tea
         assert.equal(q.options.find((o) => o.correct)?.square, dst)
       } else {
         decisions++
-        assert(!squares.includes(dst), tag)
-        assert(!JSON.stringify(q).includes(dst), tag + ' reveals the answer in its feedback')
+        // En passant explicitly teaches the difference between the occupied
+        // square and the empty one crossed in the immediately preceding move.
+        if (l.id === 'c03-l03' && i === 0) {
+          assert.equal(dst, 'd6')
+          assert.equal(q.options.find((o) => o.correct)?.square, dst)
+          assert(b.moves({ verbose: true }).some((m) => m.lan === s.move && m.isEnPassant()))
+        } else {
+          assert(!squares.includes(dst), tag)
+          assert(!JSON.stringify(q).includes(dst), tag + ' reveals the answer in its feedback')
+        }
         if (l.test) {
           assert(!squares.includes(src), tag)
           assert(!JSON.stringify(q).includes(src), tag)

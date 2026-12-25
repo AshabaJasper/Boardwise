@@ -1,7 +1,7 @@
 {
   "name": "boardwise",
   "productName": "Boardwise",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Offline chess study, local play and review",
   "author": "Boardwise contributors",
   "private": true,
@@ -13,8 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node tools/check.mjs && node tools/content.mjs && node tools/engine.mjs && tsx --test tests/*.test.*",
     "release": "node node_modules/electron/install.js && npm run typecheck && npm run build && electron-builder --win nsis --x64 --publish never",
-    "ui": "node tests/ui.mjs && node tests/journal.mjs && node tests/flows.mjs && node tests/practice.mjs && node tests/teaching.mjs && node tests/journey.mjs && node tests/sprint.mjs",
-    "test:unpacked": "node tests/ui.mjs release/win-unpacked/Boardwise.exe && node tests/journal.mjs release/win-unpacked/Boardwise.exe && node tests/flows.mjs release/win-unpacked/Boardwise.exe && node tests/practice.mjs release/win-unpacked/Boardwise.exe && node tests/teaching.mjs release/win-unpacked/Boardwise.exe && node tests/journey.mjs release/win-unpacked/Boardwise.exe && node tests/sprint.mjs release/win-unpacked/Boardwise.exe",
+    "ui": "node tests/ui.mjs && node tests/journal.mjs && node tests/flows.mjs && node tests/practice.mjs && node tests/teaching.mjs && node tests/journey.mjs && node tests/sprint.mjs && node tests/visual.mjs",
+    "test:unpacked": "node tests/ui.mjs release/win-unpacked/Boardwise.exe && node tests/journal.mjs release/win-unpacked/Boardwise.exe && node tests/flows.mjs release/win-unpacked/Boardwise.exe && node tests/practice.mjs release/win-unpacked/Boardwise.exe && node tests/teaching.mjs release/win-unpacked/Boardwise.exe && node tests/journey.mjs release/win-unpacked/Boardwise.exe && node tests/sprint.mjs release/win-unpacked/Boardwise.exe && node tests/visual.mjs release/win-unpacked/Boardwise.exe",
     "install:local": "pwsh.exe -NoProfile -File tools/install.ps1"
   },
   "build": {

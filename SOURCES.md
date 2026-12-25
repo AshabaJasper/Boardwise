@@ -24,9 +24,9 @@ Boardwise’s original application code, lesson text and original teaching inter
 
 - The illustrated woodland and facing chess knights in `public/woodland.png` and `public/duel.png` are original AI-generated Boardwise background art, designed to match the existing owl sprite. They contain no user game data.
 
-## Matching engine source for Boardwise 1.5.0
+## Matching engine source for Boardwise 1.6.0
 
-The [Boardwise 1.5.0 release](https://github.com/AshabaJasper/Boardwise/releases/tag/v1.5.0) provides the application source, [Stockfish.js v19.0.2 source with build scripts](https://github.com/AshabaJasper/Boardwise/releases/download/v1.5.0/stockfish.js-19.0.2-source.zip) and [the Lite evaluation network](https://github.com/AshabaJasper/Boardwise/releases/download/v1.5.0/nn-61e7af4bb97d.nnue). The source archive is the unmodified upstream tag. The network is from the [official Stockfish network service](https://tests.stockfishchess.org/api/nn/nn-61e7af4bb97d.nnue).
+The [Boardwise 1.6.0 release](https://github.com/AshabaJasper/Boardwise/releases/tag/v1.6.0) provides the application source, [Stockfish.js v19.0.2 source with build scripts](https://github.com/AshabaJasper/Boardwise/releases/download/v1.6.0/stockfish.js-19.0.2-source.zip) and [the Lite evaluation network](https://github.com/AshabaJasper/Boardwise/releases/download/v1.6.0/nn-61e7af4bb97d.nnue). The source archive is the unmodified upstream tag. The network is from the [official Stockfish network service](https://tests.stockfishchess.org/api/nn/nn-61e7af4bb97d.nnue).
 
 To rebuild the engine separately, extract the source, put the network in its `src/` directory and follow the build prerequisites in the archive’s README, including Emscripten 6.0.9. Use `node build.js --single-threaded --lite --no-split` from that source tree. Boardwise’s own build uses the precompiled upstream files.
 

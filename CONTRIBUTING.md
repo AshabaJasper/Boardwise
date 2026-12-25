@@ -39,7 +39,7 @@ npm.cmd run build
 node tests/sprint.mjs
 ```
 
-The sprint covers the introduction, challenges and progress. For all seven interface suites, use `npm.cmd run ui`. The suites use temporary profiles and save screenshots under `test-results/`. Review any image before sharing it. The automated Windows workflow runs the command-line checks only.
+The sprint covers the introduction, challenges and progress. For all eight interface suites, use `npm.cmd run ui`. The suites use temporary profiles and save screenshots under `test-results/`. Review any image before sharing it. The automated Windows workflow runs the command-line checks only.
 
 ## Send a focused pull request
 

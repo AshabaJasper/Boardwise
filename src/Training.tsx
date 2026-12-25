@@ -2,7 +2,11 @@ import { moveChoices, quickReason } from './round'
 import { Arena } from './Arena'
 import { cue } from './sound'
 import { lessonFilm } from './lessonFilm'
-import { teachPlan } from './teachPlan'
+import { teachPlan, specialCorrection } from './teachPlan'
+import { usePassingMove } from './PassingMove'
+import { MoveTutorial } from './MoveTutorial'
+import { PracticeRoom } from './PracticeRoom'
+import './lesson-studio.css'
 import { PlayCircle, CircleCheck, Zap, CornerDownLeft } from 'lucide-react'
 import { Owl, Verdict, useDigits, TutorAudio, type Mood } from './Feedback'
 import { lessonFeedback } from './lessonFeedback'
@@ -10,7 +14,16 @@ import { traceLine } from './trails'
 import { X, MessageCircle } from 'lucide-react'
 import { recall } from './recall'
 import { useEffect, useState, useMemo } from 'react'
-import { ArrowRight, Check, ChevronDown, Eye, Lightbulb, LayoutGrid, RotateCcw, Sparkles } from 'lucide-react'
+import {
+  ArrowRight,
+  Dumbbell,
+  ChevronRight,
+  Eye,
+  Lightbulb,
+  LayoutGrid,
+  RotateCcw,
+  Sparkles,
+} from 'lucide-react'
 import { explain } from '../tutor.js'
 import { Stage } from './Stage'
 import { useDesk } from './desk'
@@ -24,7 +37,6 @@ import {
   record,
   canEarn,
   sideName,
-  type Lesson,
   type Attempt,
 } from './academy'
 import { Puzzles, Lab, Study } from './Practice'
@@ -33,7 +45,7 @@ import Language from './Language'
 import './training.css'
 import { LessonPath } from './LessonPath'
 import { LessonTrack, Achievement, PaceButton } from './LessonTrack'
-import { startPatch, recommendation } from './journey'
+import { startPatch, recommendation, nextLesson, savedLesson } from './journey'
 
 export default function Training() {
   const { p } = useDesk()
@@ -164,7 +176,7 @@ function QuickQuiz({
 }
 
 function Learn() {
-  const { p, set, go, play, review, ask } = useDesk()
+  const { p, set, go, review, ask } = useDesk()
   const t = p.train.learn ?? {},
     l = lessons.find((l) => l.id === t.id) ?? lessons[0],
     chapter = chapters.find((c) => c.lessons.includes(l))!
@@ -178,7 +190,10 @@ function Learn() {
   const current = replay(l.fen, moves),
     pos = current.fen()
   const atHead = cursor === i,
-    next = lessons[lessons.indexOf(l) + 1]
+    next = nextLesson(p, l)
+  const nextChapter =
+    next && !chapter.lessons.includes(next) ? chapters.find((c) => c.lessons.includes(next)) : undefined
+  const [practiceOpen, setPractice] = useState(false)
   const course = !!p.pathOpen
   const show = (pathOpen: boolean) => set({ pathOpen, pathSuggested: false })
   const [selected, select] = useState('')
@@ -201,7 +216,12 @@ function Learn() {
   const response = quizAnswer ? lessonFeedback(l, solvedQuiz) : ''
   const q = plan.choices
   const chosen = q?.options.find((o) => o.square === t.spot)
-  const inLesson = atHead && !course && !scene
+  const lead = usePassingMove(
+    l,
+    !course && atHead && !i && !scene,
+    !p.prefs.moveFirst && !t.spot && !t.skipped && !t.feedback && !t.hint,
+  )
+  const inLesson = atHead && !course && !scene && !lead.active && !practiceOpen
   const spotting = !!(
     inLesson &&
     q &&
@@ -255,7 +275,9 @@ function Learn() {
         e.altKey ||
         e.metaKey ||
         e.shiftKey ||
-        (e.target as Element)?.closest('input,textarea,select,button,summary,dialog,[contenteditable]') ||
+        (e.target as Element)?.closest(
+          'input,textarea,select,button:not(.sq),summary,dialog,[contenteditable]',
+        ) ||
         document.querySelector('.owl-response,.board.watching,[role="dialog"]')
       )
         return
@@ -272,6 +294,7 @@ function Learn() {
     set({ train: { ...p.train, learn: { ...t, id: l.id, ...v } }, ...extra })
   function open(id: string, practice = false, restart = false) {
     show(false)
+    setPractice(false)
     film(-1)
     select('')
     read(undefined)
@@ -310,15 +333,16 @@ function Learn() {
       const b = replay(pos, [u])
       miss(
         u,
-        quick
-          ? quickReason(pos, u, step)
-          : first
-            ? u.startsWith('d4')
-              ? 'Your rook can go there. This time, follow the arrow to the gold square.'
-              : 'That’s the king. Try the castle-shaped rook.'
-            : (b.isCheckmate()
-                ? 'You found mate! This exercise follows a different plan. '
-                : 'Legal move. This drill asks for another idea. ') + explain(pos, u),
+        specialCorrection(l, i, u) ||
+          (quick
+            ? quickReason(pos, u, step)
+            : first
+              ? u.startsWith('d4')
+                ? 'Your rook can go there. This time, follow the arrow to the gold square.'
+                : 'That’s the king. Try the castle-shaped rook.'
+              : (b.isCheckmate()
+                  ? 'You found mate! This exercise follows a different plan. '
+                  : 'Legal move. This drill asks for another idea. ') + explain(pos, u)),
       )
       return
     }
@@ -575,6 +599,24 @@ function Learn() {
       Show me why
     </button>
   )
+  if (lead.preview && !practiceOpen) return lead.preview
+  if (practiceOpen)
+    return (
+      <PracticeRoom
+        lesson={l}
+        moves={moves}
+        attempt={t.attempt}
+        back={() => {
+          setPractice(false)
+          refresh()
+        }}
+        restart={() => open(l.id, !!(t.missed || t.helped || t.practice || i))}
+        helped={() => {
+          if (!complete && !t.missed && !t.helped && !t.practice)
+            save({ helped: true }, { attempts: mark('hinted') })
+        }}
+      />
+    )
   if (course) {
     const target = p.pathSuggested ? recommendation(p).lesson : l
     return (
@@ -609,7 +651,7 @@ function Learn() {
           u,
           first && u[0] !== u[2] && u[1] !== u[3] && u.startsWith('d4')
             ? 'A rook can’t move diagonally. Click the rook again and follow the straight arrow.'
-            : reason,
+            : specialCorrection(l, i, u) || reason,
           true,
         )
       }
@@ -703,33 +745,12 @@ function Learn() {
             />
           )}
           {scene ? (
-            <section className="lesson-film">
-              <p key={frame}>{scene.text}</p>
-              {frame === 2 && chapter !== chapters[0] && t.why && t.why !== scene.text && (
-                <p className="film-reason">{t.why}</p>
-              )}
-              <div className="film-stops">
-                {['Before', 'Move', 'Effect'].map((s, n) => (
-                  <button key={s} aria-pressed={frame === n} onClick={() => changeScene(n)}>
-                    <span>{n + 1}</span>
-                    {s}
-                  </button>
-                ))}
-              </div>
-              <button className="primary wide" onClick={() => changeScene(frame === 2 ? -1 : frame + 1)}>
-                {['Watch it move', 'What changed?', 'Back to lesson'][frame]} <ArrowRight />
-              </button>
-              {frame !== 2 && (
-                <button className="film-close" onClick={() => changeScene(-1)}>
-                  Back to lesson
-                </button>
-              )}
-            </section>
+            <MoveTutorial scene={scene} frame={frame} change={changeScene} />
           ) : complete ? (
             <>
               <Achievement chapter={chapter} />
               {last && (
-                <div className="move-receipt">
+                <div className="move-receipt earned-move">
                   <span>
                     <img alt="" src={'./' + last.color + last.piece + '.svg'} />
                     {last.from}
@@ -768,11 +789,34 @@ function Learn() {
               )}
               {next ? (
                 <button
-                  className={'wide next-lesson ' + (solvedQuiz ? 'primary earned' : 'optional-next')}
+                  className={'wide next-lesson primary studio-next ' + (solvedQuiz ? 'earned' : '')}
+                  aria-label={
+                    first && next === lessons[1]
+                      ? 'Try another rook'
+                      : next.test
+                        ? 'Take the chapter test'
+                        : 'Next · ' + next.title
+                  }
+                  aria-description={next.title + (nextChapter ? ' · ' + nextChapter.name : '')}
                   onClick={() => open(next.id)}
                 >
-                  {first ? 'Try another rook' : next.test ? 'Take the chapter test' : 'Next · ' + next.title}
-                  {solvedQuiz ? <CornerDownLeft size={16} /> : <ArrowRight size={16} />}
+                  <span>
+                    <small>
+                      {savedLesson(p, next)
+                        ? 'Resume lesson'
+                        : next.test
+                          ? 'Chapter challenge'
+                          : 'Next lesson'}
+                      {nextChapter && ' · ' + nextChapter.name}
+                    </small>
+                    {next.title}
+                  </span>
+                  {solvedQuiz && (
+                    <kbd>
+                      Enter <CornerDownLeft size={14} />
+                    </kbd>
+                  )}
+                  <ArrowRight size={20} />
                 </button>
               ) : (
                 <button className="primary" onClick={() => go('today')}>
@@ -811,6 +855,7 @@ function Learn() {
             </>
           ) : (
             <>
+              {lead.replay}
               {spotting && q && (
                 <>
                   <div className="round-clue">
@@ -968,46 +1013,29 @@ function Learn() {
               )}
             </>
           )}
-          {!scene && (!first || complete) && (
-            <details className="bw-more">
-              <summary>
-                Practise this position <ChevronDown size={15} />
-              </summary>
-              <div className="stack">
-                <p>{complete ? l.takeaway : l.intro}</p>
-                {complete && <p>{plan.after}</p>}
-                {i > 0 && <p>{t.why}</p>}
-                <button onClick={() => play(l.fen)}>Play either side from the start</button>
-                {!current.isCheckmate() &&
-                  !current.isStalemate() &&
-                  !current.isInsufficientMaterial() &&
-                  i > 0 && <button onClick={() => play(pos)}>Play it out</button>}
-                <button onClick={() => review(l.fen, moves)}>Explore in Review</button>
-                {t.attempt && replaySafe(pos, t.attempt) && (
-                  <button onClick={() => review(l.fen, [...moves, t.attempt])}>Explore my alternative</button>
-                )}
-                {!complete && (
-                  <button onClick={() => open(l.id, !!(t.missed || t.helped || t.practice || i))}>
-                    Restart lesson
-                  </button>
-                )}
-                <button onClick={() => go('study')}>
-                  <Sparkles size={15} /> The king’s escape to h7
-                </button>
-              </div>
-            </details>
+          {!scene && (
+            <button
+              type="button"
+              aria-label="Practise this position"
+              className="studio-launch"
+              onClick={() => {
+                select('')
+                over('')
+                setPractice(true)
+                cue('step', p.prefs)
+              }}
+            >
+              <span>
+                <Dumbbell />
+              </span>
+              <span>
+                Practise this position<small>Try it again or play both sides</small>
+              </span>
+              <ChevronRight size={18} />
+            </button>
           )}
         </div>
       )}
     </Stage>
   )
-}
-
-function replaySafe(fen: string, u: string) {
-  try {
-    replay(fen, [u])
-    return true
-  } catch {
-    return false
-  }
 }

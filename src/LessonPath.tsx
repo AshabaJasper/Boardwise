@@ -3,6 +3,8 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Bookmark,
+  LocateFixed,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -30,7 +32,9 @@ import { chapters, lessons, replay, type Lesson } from './academy'
 import { useDesk } from './desk'
 import { Owl } from './Feedback'
 import { goals } from './lessonGoals'
+import { goalFor, recommendation, savedLesson } from './journey'
 import './lesson-path.css'
+import './course-guide.css'
 
 function searchKey(s: string) {
   return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[’']/g, '').trim()
@@ -177,6 +181,44 @@ function Position({ lesson, line }: { lesson: Lesson; line: string[] }) {
   )
 }
 
+function ChapterRail({
+  selected,
+  suggested,
+  change,
+}: {
+  selected: number
+  suggested: number
+  change: (index: number) => void
+}) {
+  const { p } = useDesk()
+  return (
+    <div role="navigation" aria-label="Jump to chapter" className="lp-rail">
+      {chapters.map((chapter, n) => {
+        const progress = chapter.lessons.filter((l) => p.done[l.id]).length
+        const complete = progress === chapter.lessons.length
+        const Icon = complete ? Check : chapterIcons[n] || BookOpen
+        const title =
+          n + 1 + '. ' + chapter.name + ' · ' + progress + ' of ' + chapter.lessons.length + ' done'
+        return (
+          <button
+            key={chapter.name}
+            onClick={() => change(n)}
+            aria-label={'Chapter ' + title}
+            title={title}
+            aria-current={selected === n ? 'step' : undefined}
+            className={
+              complete ? 'lp-passed' : suggested === n ? 'lp-suggested' : progress ? 'lp-started' : ''
+            }
+          >
+            <Icon aria-hidden="true" />
+            {n + 1}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 type Props = {
   active: string
   open: (id: string, restart?: boolean) => void
@@ -185,8 +227,9 @@ type Props = {
 }
 export function LessonPath({ active, open, close, back }: Props) {
   const { p, go } = useDesk()
-  const current = directory.find((d) => d.lesson.id === active) || directory[0]
-  const [index, change] = useState(current.index)
+  const recommended = recommendation(p)
+  const home = chapters.indexOf(recommended.chapter)
+  const [index, change] = useState(home)
   const [query, write] = useState('')
   const search = useRef<HTMLInputElement>(null)
   const route = useRef<HTMLDivElement>(null)
@@ -199,17 +242,22 @@ export function LessonPath({ active, open, close, back }: Props) {
   const total = chapter.lessons.length
   const count = chapter.lessons.filter((l) => p.done[l.id]).length
   const done = lessons.filter((l) => p.done[l.id]).length
-  const focus =
-    current.index === index || key
-      ? current.lesson
-      : chapter.lessons.find((l) => !p.done[l.id]) || chapter.lessons[0]
-  const here = focus.id === active
-  const saved = here && p.train.learn?.id === active ? p.train.learn : p.train.bookmarks?.[focus.id]
+  const browsing = index !== home && !key
+  const focus = browsing
+    ? chapter.lessons.find((l) => !p.done[l.id]) || chapter.lessons[0]
+    : recommended.lesson
+  const saved = savedLesson(p, focus)
   const line: string[] = saved?.moves || []
-  const complete = line.length === focus.steps.length
-  const chapterOfFocus = key ? current.index : index
+  const revisit = !!p.done[focus.id] && !saved
+  const chapterOfFocus = browsing ? index : home
   const spotlight = chapters[chapterOfFocus].lessons.indexOf(focus)
-  const take = (id: string) => (id === active ? close() : open(id))
+  const nextChapter = chapters[index + 1]
+  function take(lesson: Lesson) {
+    const id = lesson.id
+    if (p.done[id] && !savedLesson(p, lesson)) open(id, true)
+    else if (id === active) close()
+    else open(id)
+  }
   function clear() {
     write('')
     search.current?.focus()
@@ -249,7 +297,7 @@ export function LessonPath({ active, open, close, back }: Props) {
             onChange={(e) => write(e.target.value)}
             placeholder="Find a lesson"
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && matches.length === 1) take(matches[0].lesson.id)
+              if (e.key === 'Enter' && matches.length === 1) take(matches[0].lesson)
             }}
           />
           {query && (
@@ -269,61 +317,64 @@ export function LessonPath({ active, open, close, back }: Props) {
       </div>
       <div className="lp-body">
         <div className="lp-chart">
-          {key ? (
-            <div className="lp-chapter">
-              <h2 role="status">{matches.length === 1 ? '1 lesson' : matches.length + ' lessons'}</h2>
-              <button className="link" onClick={clear}>
-                Show path
-              </button>
-            </div>
-          ) : (
-            <div className="lp-chapter">
-              <div className="lp-switch">
-                <small>
-                  Chapter {index + 1} of {chapters.length}
-                </small>
-                <h2>
-                  {chapter.name}
-                  <ChevronDown />
-                </h2>
-                <select
-                  value={index}
-                  aria-label="Choose chapter"
-                  onChange={(e) => change(Number(e.target.value))}
-                >
-                  {chapters.map((c, n) => (
-                    <option value={n} key={c.name}>
-                      {n + 1}. {c.name} · {c.lessons.filter((l) => p.done[l.id]).length}/{c.lessons.length}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="lp-progress" role="status">
-                <small>
-                  {count} of {total} done
-                </small>
-                <progress max={total} value={count} aria-label={chapter.name + ' progress'} />
-              </div>
-              <div className="lp-prevnext">
-                <button
-                  aria-label="Previous chapter"
-                  title="Previous chapter"
-                  onClick={() => change(index - 1)}
-                  disabled={index === 0}
-                >
-                  <ChevronLeft />
-                </button>
-                <button
-                  aria-label="Next chapter"
-                  title="Next chapter"
-                  onClick={() => change(index + 1)}
-                  disabled={index === chapters.length - 1}
-                >
-                  <ChevronRight />
+          <div className="lp-overview">
+            {key ? (
+              <div className="lp-chapter">
+                <h2 role="status">{matches.length === 1 ? '1 lesson' : matches.length + ' lessons'}</h2>
+                <button className="link" onClick={clear}>
+                  Show path
                 </button>
               </div>
-            </div>
-          )}
+            ) : (
+              <div className="lp-chapter">
+                <div className="lp-switch">
+                  <small>
+                    Chapter {index + 1} of {chapters.length}
+                  </small>
+                  <h2>
+                    {chapter.name}
+                    <ChevronDown />
+                  </h2>
+                  <select
+                    value={index}
+                    aria-label="Choose chapter"
+                    onChange={(e) => change(Number(e.target.value))}
+                  >
+                    {chapters.map((c, n) => (
+                      <option value={n} key={c.name}>
+                        {n + 1}. {c.name} · {c.lessons.filter((l) => p.done[l.id]).length}/{c.lessons.length}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="lp-progress" role="status">
+                  <small>
+                    {count} of {total} done
+                  </small>
+                  <progress max={total} value={count} aria-label={chapter.name + ' progress'} />
+                </div>
+                <div className="lp-prevnext">
+                  <button
+                    aria-label="Previous chapter"
+                    title={chapters[index - 1]?.name || 'Previous chapter'}
+                    onClick={() => change(index - 1)}
+                    disabled={index === 0}
+                  >
+                    <ChevronLeft />
+                  </button>
+                  <button
+                    aria-label="Next chapter"
+                    title={nextChapter?.name || 'Next chapter'}
+                    onClick={() => change(index + 1)}
+                    disabled={index === chapters.length - 1}
+                  >
+                    <ChevronRight />
+                  </button>
+                </div>
+              </div>
+            )}
+            {!key && <ChapterRail selected={index} suggested={home} change={change} />}
+          </div>
           <div className="lp-scroll" ref={route}>
             {key ? (
               <div className="lp-matches">
@@ -332,9 +383,9 @@ export function LessonPath({ active, open, close, back }: Props) {
                   return (
                     <button
                       key={l.id}
-                      onClick={() => take(l.id)}
+                      onClick={() => take(l)}
                       aria-label={(l.test ? 'Challenge · ' : '') + l.title}
-                      aria-current={active === l.id ? 'step' : undefined}
+                      aria-current={focus === l ? 'step' : undefined}
                     >
                       <span className="lp-thumb">
                         <Badge lesson={l} chapter={item.index} />
@@ -360,110 +411,153 @@ export function LessonPath({ active, open, close, back }: Props) {
                 )}
               </div>
             ) : (
-              <ol className="lp-route" key={index} aria-label={chapter.name + ' lessons'}>
-                {chapter.lessons.map((l, n) => {
-                  const finished = p.done[l.id]
-                  const here = active === l.id
-                  const odd = Math.floor(n / 3) % 2 === 1
-                  const side = odd ? 3 - (n % 3) : (n % 3) + 1
-                  const bend = n % 3 === 2
-                  const bridge = n + 1 < total
-                  const next = bridge ? chapter.lessons[n + 1] : undefined
-                  const linked = finished && next && (p.done[next.id] || next.id === active)
-                  const status = finished?.independent ? 'Solved on your own' : finished ? 'Practised' : ''
-                  const label = (l.test ? 'Challenge · ' : '') + l.title
-                  return (
-                    <li
-                      key={l.id}
-                      style={{ gridRow: Math.floor(n / 3) + 1, gridColumn: side }}
-                      className={
-                        (finished ? 'lp-done ' : '') + (l.test ? 'lp-test ' : '') + (here ? 'lp-current' : '')
-                      }
-                    >
-                      {bridge && (
-                        <svg
-                          className={
-                            'lp-track ' +
-                            (odd ? 'lp-backward ' : '') +
-                            (linked ? 'lp-linked ' : '') +
-                            (bend ? 'lp-turn' : '')
-                          }
-                          aria-hidden="true"
-                          viewBox="0 0 100 100"
-                          preserveAspectRatio="none"
-                        >
-                          <path
-                            d={bend ? 'M 0 0 C 53 0 53 100 0 100' : 'M 0 0 H 100'}
-                            vectorEffect="non-scaling-stroke"
-                          />
-                        </svg>
-                      )}
-                      <button
-                        onClick={() => take(l.id)}
-                        ref={l === focus ? activeNode : undefined}
-                        aria-label={label}
-                        aria-describedby={'lp-goal-' + n}
-                        title={[goals[l.id], status].filter(Boolean).join(' · ') || label}
-                        aria-current={here ? 'step' : undefined}
+              <div className="lp-map">
+                <ol className="lp-route" key={index} aria-label={chapter.name + ' lessons'}>
+                  {chapter.lessons.map((l, n) => {
+                    const finished = p.done[l.id]
+                    const here = focus === l
+                    const paused = !!savedLesson(p, l)
+                    const cue = paused
+                      ? 'Resume'
+                      : here
+                        ? revisit
+                          ? 'Practise again'
+                          : browsing
+                            ? 'Start here'
+                            : 'Up next'
+                        : ''
+                    const odd = Math.floor(n / 3) % 2 === 1
+                    const side = odd ? 3 - (n % 3) : (n % 3) + 1
+                    const bend = n % 3 === 2
+                    const bridge = n + 1 < total
+                    const next = bridge ? chapter.lessons[n + 1] : undefined
+                    const linked = finished && next && (p.done[next.id] || next === focus)
+                    const status = finished?.independent ? 'Solved on your own' : finished ? 'Practised' : ''
+                    const label = (l.test ? 'Challenge · ' : '') + l.title
+                    return (
+                      <li
+                        key={l.id}
+                        style={{ gridRow: Math.floor(n / 3) + 1, gridColumn: side }}
+                        className={
+                          (finished ? 'lp-done ' : '') +
+                          (l.test ? 'lp-test ' : '') +
+                          (here ? 'lp-current' : '')
+                        }
                       >
-                        <span className="lp-medal" aria-hidden="true">
-                          <Badge lesson={l} chapter={index} />
-                          <span className="lp-index">{n + 1}</span>
-                          {finished && (
-                            <span className="lp-earned">
-                              {finished.independent ? <Star fill="currentColor" /> : <Check />}
+                        {bridge && (
+                          <svg
+                            className={
+                              'lp-track ' +
+                              (odd ? 'lp-backward ' : '') +
+                              (linked ? 'lp-linked ' : '') +
+                              (bend ? 'lp-turn' : '')
+                            }
+                            aria-hidden="true"
+                            viewBox="0 0 100 100"
+                            preserveAspectRatio="none"
+                          >
+                            <path
+                              d={bend ? 'M 0 0 C 53 0 53 100 0 100' : 'M 0 0 H 100'}
+                              vectorEffect="non-scaling-stroke"
+                            />
+                          </svg>
+                        )}
+                        <button
+                          onClick={() => take(l)}
+                          ref={l === focus ? activeNode : undefined}
+                          aria-label={label}
+                          aria-describedby={'lp-goal-' + n}
+                          title={[goals[l.id], status].filter(Boolean).join(' · ') || label}
+                          aria-current={here ? 'step' : undefined}
+                        >
+                          <span className="lp-medal" aria-hidden="true">
+                            <Badge lesson={l} chapter={index} />
+                            <span className="lp-index">{n + 1}</span>
+                            {finished && (
+                              <span className="lp-earned">
+                                {finished.independent ? <Star fill="currentColor" /> : <Check />}
+                              </span>
+                            )}
+                          </span>
+                          <span className="lp-name">
+                            {l.test ? 'Challenge · ' : ''}
+                            {l.title}
+                          </span>
+                          {cue && (
+                            <span className="lp-here">
+                              {paused && <Bookmark size={13} fill="currentColor" aria-hidden="true" />}
+                              {cue}
                             </span>
                           )}
-                        </span>
-                        <span className="lp-name">
-                          {l.test ? 'Challenge · ' : ''}
-                          {l.title}
-                        </span>
-                        {here ? (
-                          <span className="lp-here">You’re here</span>
-                        ) : p.train.bookmarks?.[l.id] ? (
-                          <span className="lp-here">Resume</span>
-                        ) : null}
-                        <span hidden id={'lp-goal-' + n}>
-                          {[status, goals[l.id]].filter(Boolean).join('. ')}
-                        </span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ol>
+                          <span hidden id={'lp-goal-' + n}>
+                            {[cue, status, goals[l.id]].filter(Boolean).join('. ')}
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ol>
+                {nextChapter && (
+                  <button
+                    className="lp-chapter-link"
+                    onClick={() => change(index + 1)}
+                    aria-label={'Explore chapter ' + (index + 2) + ' · ' + nextChapter.name}
+                  >
+                    <Flag aria-hidden="true" />
+                    <small>Chapter {index + 2}</small>
+                    <strong>{nextChapter.name}</strong>
+                    <ArrowRight aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             )}
           </div>
         </div>
         <aside className="lp-next" aria-label="Continue learning">
+          {browsing && (
+            <button className="lp-locate" onClick={() => change(home)}>
+              <LocateFixed aria-hidden="true" />
+              <span>
+                <small>{recommended.allDone ? 'Course start' : 'Back to my lesson'}</small>
+                <strong>{recommended.lesson.title}</strong>
+              </span>
+            </button>
+          )}
           <div className="lp-prompt" key={focus.id}>
             <div className="lp-kicker">
-              <Owl mood={complete ? 'right' : 'ready'} />
+              <Owl mood={revisit ? 'right' : 'ready'} />
               <span>
-                {here ? 'Your lesson' : count === total ? 'Revisit' : 'Up next'}
+                {saved ? 'Pick up here' : revisit ? 'Practise again' : browsing ? 'Start here' : 'Up next'}
                 <small>
-                  Chapter {chapterOfFocus + 1} · {focus.test ? 'Challenge' : 'Lesson ' + (spotlight + 1)}
+                  Chapter {chapterOfFocus + 1} ·{' '}
+                  {focus.test
+                    ? 'Challenge'
+                    : 'Lesson ' + (spotlight + 1) + ' of ' + chapters[chapterOfFocus].lessons.length}
                 </small>
               </span>
             </div>
             <h2>{focus.title}</h2>
-            {goals[focus.id] && <p>{goals[focus.id]}</p>}
-            <button className="lp-preview" onClick={() => take(focus.id)} aria-label="Open this position">
+            <p>{goals[focus.id] || goalFor(focus)}</p>
+            <button className="lp-preview" onClick={() => take(focus)} aria-label="Open this position">
               <Position lesson={focus} line={line.slice(0, saved?.cursor ?? line.length)} />
             </button>
             <div className="lp-action">
-              <button className="primary" onClick={() => take(focus.id)}>
-                {complete
-                  ? 'View result'
+              <button className="primary" onClick={() => take(focus)}>
+                {revisit
+                  ? 'Practise again'
                   : saved
-                    ? 'Resume'
+                    ? 'Resume lesson'
                     : focus.test
                       ? 'Start challenge'
                       : 'Start lesson'}{' '}
                 <ArrowRight />
               </button>
-              {saved && here && p.train.learn?.id === active && (
-                <button aria-label="Restart lesson" title="Restart lesson" onClick={() => open(active)}>
+              {saved && (
+                <button
+                  aria-label="Restart lesson"
+                  title="Restart lesson"
+                  onClick={() => open(focus.id, true)}
+                >
                   <RotateCcw />
                 </button>
               )}

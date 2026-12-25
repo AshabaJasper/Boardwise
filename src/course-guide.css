@@ -1,0 +1,250 @@
+/* Keep the chapter selector and the twelve direct jumps in reach as the map scrolls. */
+.lp-overview {
+  container-type: inline-size;
+  border-bottom: 1px solid var(--line);
+}
+.lp-overview .lp-chapter {
+  border-bottom: 0;
+  padding: clamp(11px, 1.8vh, 20px) 4% 10px;
+}
+.lp-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(3px, 0.65cqw, 7px);
+  padding: 0 4% clamp(9px, 1.6vh, 15px);
+}
+.lp-rail button {
+  min-width: 0;
+  padding: 0;
+  min-height: clamp(30px, 4vh, 40px);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 710;
+  border-radius: 10px;
+  gap: 4px;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid transparent;
+}
+.lp-rail button svg {
+  width: 16px;
+  height: 16px;
+}
+.lp-rail .lp-passed,
+.lp-rail .lp-started {
+  background: var(--soft);
+  color: var(--green);
+}
+.lp-rail .lp-passed svg {
+  stroke-width: 3.2;
+}
+.lp-rail .lp-suggested {
+  border-color: var(--green);
+  color: var(--green);
+}
+.lp-rail button[aria-current],
+.lp-rail button[aria-current]:hover:not(:disabled, .sq) {
+  color: white;
+  background: var(--btn);
+  border-color: transparent;
+  box-shadow: 0 2px #064935;
+}
+@container (max-width: 680px) {
+  .lp-rail button svg {
+    display: none;
+  }
+  .lp-rail .lp-passed:not([aria-current]) {
+    box-shadow: inset 0 -3px #31b287;
+  }
+}
+@container (max-width: 408px) {
+  .lp-rail {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+}
+.lp-map {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.lp-map .lp-route {
+  --coin: clamp(54px, 8vh, 80px);
+  --pad: clamp(12px, 1.9vh, 22px);
+  flex: 1 0 auto;
+  min-height: 0;
+  padding-block: 7px;
+  grid-auto-rows: minmax(calc(var(--coin) + var(--pad) + 4.1rem), 1fr);
+}
+.lp-route button {
+  scroll-margin-block: 12px;
+}
+.lp-map .lp-name {
+  margin-top: 15px;
+}
+.lp-route .lp-here {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.lp-current .lp-here {
+  border-radius: 100px;
+  margin-top: 5px;
+  padding: 2px 10px;
+  background: var(--soft);
+  line-height: 1.3;
+}
+.lp-current:not(.lp-done) .lp-here {
+  color: white;
+  background: var(--btn);
+}
+.lp-map .lp-chapter-link {
+  flex: none;
+  border: 0;
+  border-radius: 0;
+  padding: 12px 4%;
+  border-top: 1px solid var(--line);
+  justify-content: flex-start;
+  font-size: 0.96rem;
+}
+.lp-chapter-link strong {
+  flex: 1;
+  text-align: right;
+}
+.lp-chapter-link small {
+  font-weight: 630;
+}
+.lp-next .lp-locate {
+  display: flex;
+  flex: none;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 12px 6%;
+  text-align: left;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  border-radius: 16px;
+}
+.lp-locate small,
+.lp-locate strong {
+  display: block;
+}
+.lp-locate strong {
+  color: var(--ink);
+}
+.lp-locate svg {
+  flex: none;
+}
+.lp-next:has(.lp-locate) .lp-preview {
+  width: clamp(120px, 22vh, 215px);
+}
+.lp-action .primary {
+  gap: 0.5em;
+  padding-inline: 8px;
+}
+.lp-next .lp-prompt {
+  gap: 8px;
+}
+.lp-prompt .lp-action {
+  flex: none;
+}
+@media (max-height: 780px) {
+  .lp-map .lp-route {
+    --coin: 56px;
+    --pad: 12px;
+    grid-auto-rows: minmax(calc(var(--coin) + var(--pad) + 3.85rem), 1fr);
+  }
+  .lp-map .lp-chapter-link {
+    padding-block: 9px;
+  }
+  .lp-overview .lp-chapter {
+    padding-block: 9px;
+  }
+  .lp-rail {
+    padding-bottom: 9px;
+  }
+  .lp-next .lp-preview {
+    width: clamp(135px, 23vh, 185px);
+  }
+  .lp-next:has(.lp-locate) .lp-preview {
+    width: 135px;
+  }
+}
+@media (max-height: 660px), (max-width: 920px) {
+  .lp-map .lp-route {
+    --coin: 50px;
+    grid-auto-rows: minmax(calc(var(--coin) + var(--pad) + 4.45rem), 1fr);
+  }
+  .lp-map .lp-chapter-link {
+    font-size: 0.88rem;
+  }
+  .lp-next .lp-prompt {
+    gap: 6px;
+  }
+  .lp-prompt .lp-action {
+    order: 1;
+  }
+  .lp-prompt .lp-preview {
+    order: 2;
+  }
+  .lp-next .lp-locate {
+    padding: 7px 10px;
+    gap: 8px;
+  }
+  .lp-action .primary {
+    font-size: 0.94rem;
+  }
+  .lp-action button:not(.primary) {
+    padding-inline: 8px;
+  }
+}
+@media (max-height: 560px) {
+  .lp-rail {
+    display: none;
+  }
+}
+@media (max-width: 710px) {
+  .lp-next:has(.lp-locate) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .lp-locate {
+    grid-column: 1 / -1;
+  }
+  .lp-next .lp-locate span {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .lp-map .lp-route {
+    --coin: 46px;
+  }
+}
+
+.badge-shelf h3 small {
+  margin-left: auto;
+  font-weight: 630;
+  color: var(--muted);
+}
+.badge-shelf .chapter-actions {
+  flex-wrap: nowrap;
+}
+.badge-shelf .chapter-resume {
+  flex: 1;
+  text-align: left;
+  justify-content: space-between;
+  border-radius: 12px;
+  background: var(--soft);
+}
+.chapter-resume b {
+  font-size: 1.06em;
+  color: var(--ink);
+}
+.chapter-resume small {
+  display: block;
+  color: var(--green);
+  margin-bottom: 4px;
+  font-weight: 630;
+}

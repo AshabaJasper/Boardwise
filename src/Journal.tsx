@@ -671,7 +671,7 @@ function Preferences() {
                 value={prefs.palette}
                 onChange={(e) => change({ palette: e.target.value })}
               >
-                <option value="moss">Moss</option>
+                <option value="moss">Green (default)</option>
                 <option value="walnut">Walnut</option>
                 <option value="slate">Slate</option>
               </select>

@@ -24,7 +24,7 @@ export const lessonHints: Record<string, string> = {
 
   'c03-l01': 'Think about what the king did earlier, even if the board looks the same now.',
   'c03-l02': 'Follow the king from e1 to c1 and count which squares its feet touched.',
-  'c03-l03': 'The pawn just rushed past d6, so consider what happens if you wait a turn.',
+  'c03-l03': 'If you move your king first, will the pawn’s two steps still be Black’s last move on your next turn?',
   'c03-l04': 'Check whose turn it is as soon as the new queen appears on c8.',
   'c03-l05': 'Picture the L-shaped jumps from f8 toward h7 and d7.',
   'bw-transit': 'Trace the enemy rook straight down from f8 to the king’s short route.',
@@ -131,7 +131,8 @@ const explanations: Record<string, string> = {
   'c01-l03': 'The bishop crossed from c1 to h6 on one diagonal, always on the same colour.',
   'c01-l04': 'The queen went diagonally to a4, waited for Black’s move, then went straight up to a6.',
   'c01-l05': 'The knight jumped from g1 to f3 in an L shape. Every pawn stayed put.',
-  'c01-l06': 'The pawn on e6 blocks the way from e5. A pawn can keep walking when the square ahead is empty.',
+  'c01-l06':
+    'The pawn on e6 blocks the way from e5. A pawn can keep walking when the square ahead is empty.',
   'c01-l07':
     'From d4 the pawn captured on e5, one step forward and across. It could not take straight ahead on d5.',
   'c01-l08': 'The black king on c4 controls d3 from one step away. The white king is safe on d2.',
@@ -142,10 +143,14 @@ const explanations: Record<string, string> = {
   'c02-l06': 'The white king on c6 guards b7, so the black king cannot capture the checking queen.',
   'bw-safety-test': 'The rook attacks straight down from h4. Stepping to g2 takes the king off that line.',
   'c03-l01': 'Once the king has moved, it loses the right to castle for the rest of the game.',
-  'c03-l03': 'The chance to take the passing pawn lasts for one reply, immediately after the double step.',
+  'c03-l02': 'The king only touched e1, d1 and c1. The rook can cross b1 even though Black attacks it.',
+  'c03-l03':
+    'You moved from e5 to d6 and took the pawn on d5. En passant is only available on the very next move.',
   'c03-l04': 'The pawn became a queen as it landed on c8. Black gets the next turn.',
   'c03-l05': 'From f8 the knight checked the king on h7 and attacked the queen on d7 at the same time.',
-  'bw-window': 'Playing f3 used your chance to capture on c6. Waiting one turn was enough for it to expire.',
+  'bw-transit': 'The rook on f8 attacked f1. Your king took the safe route through d1 instead.',
+  'bw-window':
+    'Playing f3 used your chance to capture on c6. After Black moved the king, only a straight pawn step was left from d5.',
   'bw-promote-test': 'A pawn can become a queen even if your first queen is still on the board.',
   'c04-l01': 'Castling moves the king and rook together. Black gets a turn only after both have moved.',
   'c04-l03': 'The pawn on c7 guards d6. Taking the knight on g4 avoids losing your queen to that pawn.',
@@ -171,7 +176,8 @@ const explanations: Record<string, string> = {
     'Taking back on d7 would leave the queen unable to stop the other rook’s attack on row 8.',
   'c07-l04': 'The black rook and pawns filled every nearby square, leaving the king trapped on h8.',
   'bw-mate-test': 'Once the first rook was taken on e8, the rook behind it could reach that same square.',
-  'c08-l01': 'The knight and bishop joined the action while castling gave the king cover behind three pawns.',
+  'c08-l01':
+    'The knight and bishop joined the action while castling gave the king cover behind three pawns.',
   'c08-l02': 'The bishop escaped to f4 before the pawn on e3 could close its diagonal.',
   'c08-l03': 'Black’s c-pawn left its column, opening a route for a rook toward White’s c-pawn.',
   'c08-l05': 'The bishop could reach f5 before the pawn on e6 closed the path from c8.',
@@ -186,7 +192,8 @@ const explanations: Record<string, string> = {
   'c10-l01': 'The king reached b8 just in time to capture the pawn on a7 before it could promote.',
   'c10-l03': 'A player with no legal move draws by stalemate if their king is safe from attack.',
   'c10-l05': 'The rook on a1 watched the pawn all the way to a7 and could take back on that square.',
-  'bw-queen-box': 'The white king on c6 guards b7, letting the queen give check right beside the black king.',
+  'bw-queen-box':
+    'The white king on c6 guards b7, letting the queen give check right beside the black king.',
   'bw-keys': 'The king went ahead to e6, keeping the defender away before the pawn moved to e4.',
   'bw-distant': 'The pawn needed three turns to promote. The king on f6 could not get there in time.',
   'bw-philidor': 'After the pawn reached e3, its king could no longer hide there from checks from behind.',
