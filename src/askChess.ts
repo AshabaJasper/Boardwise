@@ -219,6 +219,20 @@ function notation(b: Chess, san: string): Answer {
   }
 }
 
+// The pawn being taken and the square where the capturing pawn lands differ
+// only for en passant. Derive both from legal moves, including any king pins.
+const passedPawn = (m: Move) => m.to[0] + m.from[1]
+function passingCapture(options: Move[]): Answer {
+  const { color, to } = options[0]
+  const from = options.map((m) => m.from).join(' or ')
+  return {
+    title: 'En passant',
+    text: `${side(other(color))}’s pawn crossed ${to} and stopped on ${passedPawn(options[0])}. This turn only, move diagonally from ${from} to the empty square ${to} to capture it.`,
+    arrows: options.map((m) => m.lan),
+    highlights: [to],
+  }
+}
+
 interface Request {
   from?: Square
   to: Square
@@ -273,6 +287,8 @@ function candidate(b: Chess, r: Request): Answer {
     )
   }
   if (!choices.length) {
+    const passing = legal.filter((m) => m.isEnPassant() && passedPawn(m) === to && (!from || m.from === from))
+    if (passing.length && (!piece || piece === 'p') && !r.san && !r.promotion) return passingCapture(passing)
     const origins = from ? [from] : piece ? b.findPiece({ type: piece, color: us }) : []
     if (origins.length === 1) return coachFact(b, 'illegal', origins[0] + to + (r.promotion || ''))
     const target = piece ? names[piece] : 'piece'
@@ -619,6 +635,43 @@ export function askChess(b: Chess, question: string, attempt?: string): Answer {
       color: who,
       capture: san.includes('x'),
     })
+  }
+  // Treat “why d6?” as a question about the crossed square before the
+  // generic square handler considers a king step. Keep named pieces, safety
+  // questions and ordinary square lookups on their usual routes.
+  if (
+    (!piece || piece === 'p') &&
+    !/\b(?:king|rook|knight|bishop|queen|safe|unsafe|attacked|protected|guarded|controls?)\b/.test(q) &&
+    (why || /\b(?:take|capture|en ?passant|disappear\w*|gone|vanish\w*|removed)\b/.test(q))
+  ) {
+    if (
+      last?.isEnPassant() &&
+      /\b(?:disappear\w*|gone|vanish\w*|removed)\b/.test(q) &&
+      coordinates.every((sq) => sq === last.to || sq === passedPawn(last))
+    ) {
+      return {
+        title: 'En passant',
+        text: `${side(last.color)}’s pawn landed on ${last.to}, the square the other pawn crossed. That removed the pawn from ${passedPawn(last)}.`,
+        arrows: [last.lan],
+        highlights: [last.to],
+      }
+    }
+    const passing = b.moves({ verbose: true }).filter((m) => m.isEnPassant())
+    if (passing.length) {
+      const move = passing[0]
+      const victim = passedPawn(move)
+      const takePawn = q.match(/\b(?:take|capture) (?:the )?(?:(white|black) )?pawn\b/)
+      const aboutPawn = coordinates.length
+        ? coordinates.every((sq) => sq === move.to || sq === victim)
+        : /\ben ?passant\b/.test(q) ||
+          (takePawn && b.findPiece({ type: 'p', color: other(move.color) }).length === 1)
+      if (aboutPawn && (!who || (takePawn?.[1] ? who !== move.color : who === move.color)))
+        return closed(b) || passingCapture(passing)
+      if (!coordinates.length && why && attempt && !who) {
+        const attempted = passing.find((m) => attempt === m.from + victim)
+        if (attempted) return closed(b) || passingCapture([attempted])
+      }
+    }
   }
   if (single) {
     if (

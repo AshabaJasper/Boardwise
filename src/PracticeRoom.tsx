@@ -134,7 +134,9 @@ export function PracticeRoom({
   const arrows = scene
     ? scene.arrows
     : warning
-      ? [warning.u]
+      ? match?.isEnPassant()
+        ? []
+        : [warning.u]
       : tip && match
         ? [match.lan]
         : free
@@ -188,7 +190,13 @@ export function PracticeRoom({
       onIllegal={miss}
       arrows={arrows}
       highlights={
-        scene ? scene.focus : warning ? [warning.u.slice(2, 4)] : tip && match ? [match.from, match.to] : []
+        scene
+          ? scene.focus
+          : warning
+            ? [match?.isEnPassant() ? match.from : warning.u.slice(2, 4)]
+            : tip && match
+              ? [match.from, match.to]
+              : []
       }
       trail={{
         squares: scene ? scene.path : arrows.flatMap(traceLine),
@@ -266,7 +274,7 @@ export function PracticeRoom({
                     {step.auto
                       ? sideName(pos) + ' plays next.'
                       : match?.isEnPassant()
-                        ? 'Capture the pawn that just passed yours.'
+                        ? 'Move diagonally onto the empty square the pawn crossed.'
                         : plan.task}
                   </h3>
                   {step.auto ? (
@@ -279,7 +287,9 @@ export function PracticeRoom({
                       {match.from}
                       <ArrowRight />
                       {match.to}
-                      {match.isEnPassant() && <strong>Take the pawn on {match.to[0] + match.from[1]}</strong>}
+                      {match.isEnPassant() && (
+                        <strong>The pawn on {match.to[0] + match.from[1]} disappears.</strong>
+                      )}
                       {match.promotion && (
                         <img alt="Promote to" src={'./' + match.color + match.promotion + '.svg'} />
                       )}

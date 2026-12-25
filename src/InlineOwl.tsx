@@ -96,9 +96,8 @@ export function useInlineOwl(
     cue('step', p.prefs)
     const b = replay(track.fen, track.moves)
     const move = b.history({ verbose: true }).at(-1)
-    const a = /^why[?.! ]*$/i.test(q)
-      ? coachFact(b, track.attempt ? 'illegal' : 'simple', track.attempt)
-      : askChess(b, q, track.attempt)
+    const a =
+      !track.attempt && /^why[?.! ]*$/i.test(q) ? coachFact(b, 'simple') : askChess(b, q, track.attempt)
     if ('action' in a && a.action === 'engine') {
       if (p.page === 'review')
         return respond(q, {

@@ -161,7 +161,12 @@
   background: #38e5aa58;
 }
 .board.board-visuals .sq.en-passant:not(.pinned-choice)::after {
+  width: 62%;
+  background: #f8fff37a;
   border-style: dashed;
+}
+.board.board-visuals .sq.en-passant.goal:not(.pinned-choice)::after {
+  content: none;
 }
 .board.board-visuals .sq:is(.target, .capture).pinned-choice::after {
   content: none;

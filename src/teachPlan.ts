@@ -279,7 +279,7 @@ export function specialCorrection(l: Lesson, ply: number, attempt: string): stri
   const from = attempt.slice(0, 2)
   const to = attempt.slice(2, 4)
   if (l.id === 'c03-l03') {
-    if (to === 'd5') return 'The pawn sits on d5. Move yours diagonally to the empty square it crossed.'
+    if (to === 'd5') return 'Your pawn can’t move sideways onto d5. Land on the empty square d6 instead.'
     if (to === 'f6') return 'Black passed on the d-column. Try the other diagonal from e5.'
     if (from === 'e5' && to === 'e6')
       return 'Going straight lets Black’s pawn escape. Take it now with a diagonal step.'
@@ -693,7 +693,7 @@ const tasks: Record<string, string[]> = {
   'c02-l05': ['Slide the queen to c7 and count Black’s legal moves.'],
   'c03-l01': ['Move your king two squares towards the rook on h1.'],
   'c03-l02': ['Move your king two squares towards the rook on a1.'],
-  'c03-l03': ['Move from e5 to empty d6 to take the pawn on d5.'],
+  'c03-l03': ['Move your pawn from e5 to d6. The black pawn on d5 disappears.'],
   'c03-l04': ['Move the pawn to row 8 and choose a queen.'],
   'bw-transit': ['Castle on the side where the king can cross safely.'],
   'c03-l05': [

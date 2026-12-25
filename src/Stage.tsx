@@ -158,7 +158,6 @@ export function Stage(props: Props) {
     () => (selected ? board.moves({ square: selected as Square, verbose: true }) : []),
     [pos, selected],
   )
-  const passing = legal.find((m) => m.isEnPassant())
   const order = flipped ? reversedSquares : SQUARES
   const idx = (sq: string) => order.indexOf(sq as Square)
   function squareAt(clientX: number, clientY: number) {
@@ -200,6 +199,10 @@ export function Stage(props: Props) {
   const canDraw = touchPen && assist && !watching && !answering
   const drawing = canDraw && pen
   const canMove = !answering && !props.locked && !!onMove && !setup && !props.choiceMode && !watching
+  // En passant lands on an empty square. Only that square is a move target.
+  const passing = assist && canMove ? legal.find((m) => m.isEnPassant()) : undefined
+  const capturedPawn = passing && passing.to[0] + passing.from[1]
+  const lessonLanding = props.isLesson && passing && activeArrows.includes(passing.lan) ? passing.to : ''
   function clear() {
     pick('')
     promote([])
@@ -319,7 +322,13 @@ export function Stage(props: Props) {
   const checker = !setup && shown.isCheck() ? shown.findPiece({ type: 'k', color: shown.turn() })[0] : ''
   const pins = assist && !watching ? (answering ? qa.pins : props.pins) : undefined
   const mood = watching ? 'ready' : trail?.mood || 'ready'
-  const routes = boardRoutes(overlay, flipped, visible, pins, props.guided && !answering ? 'd7' : '')
+  const routes = boardRoutes(
+    overlay,
+    flipped,
+    visible,
+    pins,
+    props.guided && !answering ? 'd7' : lessonLanding,
+  )
   const danger = new Set<string>()
   for (const r of routes) {
     if (watching || r.move === preview || drawings.includes(r.move)) continue
@@ -424,7 +433,7 @@ export function Stage(props: Props) {
                       ? last.from
                       : undefined
                   const target = canMove && !frozen && !competitive && legal.find((m) => m.to === sq)
-                  const enPassant = assist && canMove && passing && sq === passing.to[0] + passing.from[1]
+                  const passTarget = passing?.to === sq
                   const threat = assist && attacks && board.isAttacked(sq, rival)
                   const hint = watching
                     ? sq === last?.from || sq === last?.to
@@ -438,7 +447,10 @@ export function Stage(props: Props) {
                   const column = !answering && (props.guide === 'd' || props.guide === 'd7') && sq[0] === 'd'
                   const row = !answering && (props.guide === '7' || props.guide === 'd7') && sq[1] === '7'
                   const goal =
-                    !answering && sq === 'd7' && (row || column || (props.guided && (from === 'd4' || hint)))
+                    sq === lessonLanding ||
+                    (!answering &&
+                      sq === 'd7' &&
+                      (row || column || (props.guided && (from === 'd4' || hint))))
                   const origin = last?.from === sq
                   const destination = last?.to === sq
                   const moving = source && showing !== 'before'
@@ -459,7 +471,10 @@ export function Stage(props: Props) {
                         (pin ? ' option ' + pin.number : '') +
                         (pin?.state === 'again' ? ' try again' : pin?.state === 'right' ? ' correct' : '') +
                         (selected === sq ? ' selected' : '') +
-                        (enPassant ? ' capturable en passant' : '') +
+                        (passTarget
+                          ? ' land here to capture the pawn on ' + capturedPawn + ' en passant'
+                          : '') +
+                        (sq === capturedPawn ? ' removed when your pawn lands on ' + passing?.to : '') +
                         (target ? ' legal destination' : '') +
                         (checker === sq ? ' in check' : '') +
                         (threat ? ' attacked' : '')
@@ -480,9 +495,13 @@ export function Stage(props: Props) {
                         selected === sq ? 'selected' : '',
                         checker === sq ? 'checked' : '',
                         threat ? 'threat' : '',
-                        enPassant ? 'en-passant' : '',
+                        passTarget ? 'en-passant' : '',
                         target && sq === landing ? 'landing' : '',
-                        target && !props.guided ? (id ? 'capture' : 'target') : '',
+                        target && !props.guided && !lessonLanding && !passTarget
+                          ? id
+                            ? 'capture'
+                            : 'target'
+                          : '',
                       ].join(' ')}
                       onPointerDown={(e) => {
                         if (e.pointerType === 'touch' && !e.isPrimary) return
@@ -540,9 +559,9 @@ export function Stage(props: Props) {
                           style={{ animationDelay: Math.min(trace * (watching ? 78 : 55), 540) + 'ms' }}
                         />
                       )}
-                      {goal && props.guided && !pin && !id && (
+                      {goal && (props.guided || passTarget) && !pin && !id && (
                         <span className="goal-label" aria-hidden="true">
-                          d7
+                          {sq}
                         </span>
                       )}
                       {threat && <span className="danger-mark" aria-hidden="true" />}

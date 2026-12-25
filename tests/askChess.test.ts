@@ -106,6 +106,57 @@ test('Special moves, ambiguous notation, pin, attacked transit and discovered ki
   const king = new Chess('7k/8/8/8/8/8/8/r2K4 w - - 0 1')
   assert.deepEqual(askChess(king, 'Can the king go to e1?').arrows, ['a1e1'])
 })
+test('En passant questions distinguish the landing square from the pawn removed for both colours', () => {
+  for (const [fen, from, to, victim, opponent] of [
+    [lessons.find((l) => l.id === 'c03-l03')!.fen, 'e5', 'd6', 'd5', 'black'],
+    [lessons.find((l) => l.id === 'bw-window')!.fen, 'd5', 'c6', 'c5', 'black'],
+    ['7k/8/8/8/3pP3/8/8/6K1 b - e3 0 2', 'd4', 'e3', 'e4', 'white'],
+  ]) {
+    const board = new Chess(fen)
+    for (const q of [
+      'Why ' + to + '?',
+      'Why is ' + to + ' empty?',
+      'Why can’t I take ' + victim + '?',
+      'Can I take the pawn on ' + victim + '?',
+      'Can I take on ' + to + '?',
+      'Can I take the ' + opponent + ' pawn?',
+      'Why not ' + from + victim + '?',
+    ]) {
+      const answer = askChess(board, q)
+      assert.equal(answer.title, 'En passant', q)
+      assert(answer.text.includes('crossed ' + to + ' and stopped on ' + victim), q)
+      assert(answer.text.includes('from ' + from + ' to the empty square ' + to), q)
+      assert.deepEqual(answer.arrows, [from + to])
+      assert.deepEqual(answer.highlights, [to])
+      assert.equal(answer.move, undefined)
+    }
+    assert.deepEqual(askChess(board, 'Why is that illegal?', from + victim).arrows, [from + to])
+    assert.equal(board.fen(), fen)
+    assert.equal(askChess(board, from + to).move, from + to)
+    assert.match(askChess(board, 'Why can’t my king move to ' + to + '?').text, /king/)
+    assert.match(askChess(board, 'Where is ' + to + '?').text, /empty/)
+    assert.notEqual(askChess(board, 'Why is ' + to + ' unsafe?').title, 'En passant')
+    assert.notEqual(askChess(board, 'Can ' + opponent + ' capture on ' + to + '?').title, 'En passant')
+    board.move(from + to)
+    const answer = askChess(board, 'Why did the pawn on ' + victim + ' disappear?')
+    assert.equal(answer.title, 'En passant')
+    assert(answer.text.includes('landed on ' + to))
+    assert(answer.text.includes('removed the pawn from ' + victim))
+    assert.equal(board.history().length, 1)
+  }
+})
+
+test('A second possible capturer, expired rights and a pinned pawn get only legal arrows', () => {
+  const two = new Chess('7k/8/8/2PpP3/8/8/8/6K1 w - d6 0 2')
+  assert.deepEqual(askChess(two, 'Why d6?').arrows?.sort(), ['c5d6', 'e5d6'])
+  assert.deepEqual(askChess(two, 'Why not e5d5?').arrows, ['e5d6'])
+  two.move('Kh1')
+  two.move('Kh7')
+  assert.notEqual(askChess(two, 'Can I take the pawn on d5?').title, 'En passant')
+  const pinned = new Chess('k3r3/8/8/3pP3/8/8/8/4K3 w - d6 0 2')
+  assert.notEqual(askChess(pinned, 'Can I take the pawn on d5?').title, 'En passant')
+})
+
 test('Definitions, endings, help and honest unknown routing', () => {
   const b = new Chess()
   for (const [q, pattern] of [

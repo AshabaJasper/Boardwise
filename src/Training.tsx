@@ -487,6 +487,8 @@ function Learn() {
         : plan.after
   const selectVerb = phone ? 'Tap' : 'Click'
   const task = first ? selectVerb + (picked ? ' the gold square.' : ' the white rook.') : plan.task
+  const pass = choices.find((m) => m.lan === step.move && m.isEnPassant())
+  const takingPass = pass && selected === pass.from
   const failed = !!t.feedback && !selected
   const missed = spotting && chosen && !chosen.correct
   const answered = !!chosen?.correct && !selected && !failed && !t.hint
@@ -562,6 +564,14 @@ function Learn() {
       path = traceLine(lastPath)
       focus = plan.afterFocus.slice(1)
       if (!solvedQuiz) tone = 'ready'
+    } else if (takingPass) {
+      arrows = [pass.lan]
+      path = [pass.from, pass.to]
+      tone = 'ready'
+    } else if (failed && pass) {
+      // A sideways retry arrow would point straight at the wrong square.
+      focus = [pass.from]
+      tone = 'ready'
     } else if (failed) {
       arrows = t.lines?.length ? t.lines : [t.attempt]
       path = arrows.flatMap(traceLine)
@@ -916,7 +926,7 @@ function Learn() {
                         <section className="challenge lesson-check quick-play">
                           <h3>
                             <img alt="" src={'./' + quickMoves[0].color + quickMoves[0].piece + '.svg'} />
-                            {plan.task}
+                            {pass ? 'Capture by landing on the square Black crossed.' : plan.task}
                           </h3>
                           <div className="options">
                             {quickMoves.map((m, n) => (
@@ -941,7 +951,21 @@ function Learn() {
                       ) : (
                         <div className={'move-task ' + (guided ? 'rook-task' : '')}>
                           <div>
-                            <h3>{task}</h3>
+                            {pass ? (
+                              <div aria-live="polite">
+                                <h3>
+                                  {selectVerb}{' '}
+                                  {takingPass ? 'the empty square ' + pass.to : 'your pawn on ' + pass.from}.
+                                </h3>
+                                <p>
+                                  {takingPass
+                                    ? `Black’s pawn crossed ${pass.to}. Landing there removes it from ${pass.to[0]}${pass.from[1]}.`
+                                    : 'Black just moved two squares. You can capture it on the square it crossed.'}
+                                </p>
+                              </div>
+                            ) : (
+                              <h3>{task}</h3>
+                            )}
                             {guided ? (
                               <p>
                                 {picked

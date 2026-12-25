@@ -54,7 +54,11 @@ Your white pawn is on e5. Black’s pawn moves from d7 to d5 in one turn. Select
 <details>
 <summary>Make the capture</summary>
 
-Tap **d6**. Now move your pawn from **e5 to d6**. Black’s pawn leaves **d5**, even though your pawn lands on the empty square behind it. That is *en passant*, French for “in passing.” You have to do it on this turn.
+In **Spot**, choose **d6**, the square Black crossed. In **Play**, choose **d6** again to make the capture, or select your pawn on **e5** and follow the arrow to the gold square **d6**.
+
+![White’s pawn on e5 is selected. The arrow points diagonally to the empty square d6.](screenshots/en-passant-landing.png)
+
+Your pawn lands on **d6** and the black pawn comes off **d5**. This is *en passant*, French for “in passing.” You have only this turn to make the capture.
 
 ![The Move frame shows the white pawn landing on d6 with Black’s pawn gone from d5.](screenshots/move-breakdown.png)
 

@@ -15,7 +15,7 @@ function specialFrames(m: Move, before: Frame, travel: Frame, covered: Square[])
     before.text = 'The pawn moved from ' + start + ' to ' + taken + '. It crossed ' + m.to + ' in one turn.'
     travel.title = 'Take it in passing'
     travel.text =
-      'To take the pawn on ' + taken + ', move diagonally from ' + m.from + ' to empty ' + m.to + '.'
+      'The pawn on ' + taken + ' crossed ' + m.to + '. Move diagonally from ' + m.from + ' to ' + m.to + '.'
     return {
       title: 'One turn to take it',
       text:
