@@ -8,7 +8,7 @@ import { cue } from './sound'
 import { traceLine } from './trails'
 import { illegal } from '../tutor.js'
 import { useDesk, locked } from './desk'
-import { pieceNames, obstacle } from './academy'
+import { pieceNames, obstacle, replay } from './academy'
 import { BoardArrows } from './BoardArrows'
 import { boardRoutes, pinLeft } from './boardRoutes'
 import './board-visuals.css'
@@ -36,6 +36,8 @@ interface Props {
   highlights?: string[]
   onArrows?: (arrows: string[]) => void
   onSelection?: (from: string) => void
+  onInspect?: (active: boolean) => void
+  onFlip?: (flipped: boolean) => void
   guide?: import('./FirstMove').Part
   guided?: boolean
   pins?: { square: string; number: number; state?: 'right' | 'again' }[]
@@ -126,6 +128,7 @@ export function Stage(props: Props) {
   }, [showing])
   const [reversed, reverse] = useState(false),
     flipped = flip !== reversed
+  useLayoutEffect(() => props.onFlip?.(flipped), [flipped, props.onFlip])
   const [attacks, attack] = useState(false),
     [san, notation] = useState(false),
     [input, type] = useState('')
@@ -168,18 +171,22 @@ export function Stage(props: Props) {
     const y = Math.floor((8 * (clientY - rect.top)) / rect.height)
     return x < 0 || y < 0 || x > 7 || y > 7 ? '' : order[y * 8 + x]
   }
+  const [reading, read] = useState<import('./Language').Part>()
+  const guidedHistory = props.isLesson && p.page !== 'learn' && !!onCursor && !props.hideMoves && !frozen
   const track = {
     fen,
     moves: moves.slice(0, cursor),
     title: props.title,
     attempt:
-      bad ||
-      (p.page === 'puzzles' && p.arenaOpen
-        ? p.arena?.run?.show
-          ? undefined
-          : p.arena?.run?.wrong
-        : p.train[p.page]?.attempt) ||
-      undefined,
+      cursor !== moves.length || frozen || (p.page === 'lab' && p.planning)
+        ? undefined
+        : bad ||
+          (p.page === 'puzzles' && p.arenaOpen
+            ? p.arena?.run?.show
+              ? undefined
+              : p.arena?.run?.wrong
+            : p.train[p.page]?.attempt) ||
+          undefined,
   }
   const studyRoom = ['learn', 'puzzles', 'lab', 'study'].includes(p.page)
   const talking =
@@ -195,12 +202,21 @@ export function Stage(props: Props) {
     props.optionSquares,
   )
   const answering = !!qa.overlay
-  const trail = qa.overlay?.trail || props.trail
-  const activeArrows = qa.overlay?.arrows || arrows
-  const activeHighlights = qa.overlay?.highlights || highlights
+  const symbol = guidedHistory && !answering ? reading : undefined
+  const inspecting = !!(qa.inspecting || watching || symbol)
+  useLayoutEffect(() => props.onInspect?.(inspecting), [inspecting, props.onInspect])
+  useLayoutEffect(() => {
+    read(undefined)
+  }, [fen, key, cursor, answering, guidedHistory])
+  const trail = symbol
+    ? { squares: symbol.path, mood: 'ready' as const, id: symbol.text + symbol.meaning }
+    : qa.overlay?.trail || props.trail
+  const activeArrows = symbol?.arrows || qa.overlay?.arrows || arrows
+  const activeHighlights = symbol?.focus || qa.overlay?.highlights || highlights
   const canDraw = touchPen && assist && !watching && !answering
   const drawing = canDraw && pen
-  const canMove = !answering && !props.locked && !!onMove && !setup && !props.choiceMode && !watching
+  const canMove =
+    !answering && !symbol && !props.locked && !!onMove && !setup && !props.choiceMode && !watching
   // En passant lands on an empty square. Only that square is a move target.
   const passing = assist && canMove ? legal.find((m) => m.isEnPassant()) : undefined
   const capturedPawn = passing && passing.to[0] + passing.from[1]
@@ -232,7 +248,7 @@ export function Stage(props: Props) {
     togglePen(false)
     draw([])
     watch('idle')
-  }, [pos, cursor, props.title, setup, props.choiceMode, props.locked, answering])
+  }, [pos, cursor, props.title, setup, props.choiceMode, props.locked, answering, !!symbol])
   // Personal annotations belong to one question. Don't present them as
   // part of the owl's next hint on the same position.
   useLayoutEffect(() => {
@@ -252,7 +268,8 @@ export function Stage(props: Props) {
   }, [props.title, fen, cursor, props.panelView, answering, qa.overlay?.trail.id])
   useLayoutEffect(() => {
     if (assist) current.current = track
-  }, [fen, key, cursor, bad, assist, props.title])
+    else if (frozen && !competitive) current.current = { fen, moves: [], title: props.title }
+  }, [fen, key, cursor, track.attempt, assist, frozen, competitive, props.title])
   useLayoutEffect(() => props.onSelection?.(selected), [selected])
   const before = useRef(cursor)
   const audioPrefs =
@@ -296,7 +313,7 @@ export function Stage(props: Props) {
       qa.onSquare(s)
       return
     }
-    if (onSquare?.(s) || !canMove || promotion.length) return
+    if (symbol || onSquare?.(s) || !canMove || promotion.length) return
     if (from === s) {
       clear()
       return
@@ -339,9 +356,10 @@ export function Stage(props: Props) {
       ? replayMoves
       : [...activeArrows, ...(answering ? [] : drawings), ...blocked, preview]
   const replayPath = replayMoves.flatMap(traceLine)
-  const turn = shown.turn(),
+  const turn = frozen ? board.turn() : shown.turn(),
     rival = turn === 'w' ? 'b' : 'w'
-  const checker = !setup && shown.isCheck() ? shown.findPiece({ type: 'k', color: shown.turn() })[0] : ''
+  const checker =
+    !frozen && !setup && shown.isCheck() ? shown.findPiece({ type: 'k', color: shown.turn() })[0] : ''
   const pins = assist && !watching ? (answering ? qa.pins : props.pins) : undefined
   const mood = watching ? 'ready' : trail?.mood || 'ready'
   const routes = boardRoutes(
@@ -487,7 +505,8 @@ export function Stage(props: Props) {
                   const showLast = !props.isLesson || watching
                   const origin = showLast && last?.from === sq
                   const destination = showLast && last?.to === sq
-                  const retry = assist && !watching && !answering && props.retrySquare === sq && !pin
+                  const retry =
+                    assist && !watching && !answering && !symbol && props.retrySquare === sq && !pin
                   const moving = source && showing !== 'before'
                   const dx = source ? (((idx(source) % 8) - (i % 8)) * 100) / 0.88 : 0
                   const dy = source ? (((idx(source) >> 3) - (i >> 3)) * 100) / 0.88 : 0
@@ -786,7 +805,7 @@ export function Stage(props: Props) {
               {last.promotion && <span>The pawn becomes a {pieceNames[last.promotion]}.</span>}
             </div>
           )}
-          {qa.page || children}
+          {!symbol && (qa.page || children)}
           {assist && p.page !== 'coach' && !props.inlineAsk && !qa.input && (
             <div className="ask">
               <button className="wide" onClick={() => ask(track)}>
@@ -802,6 +821,12 @@ export function Stage(props: Props) {
               seek={onCursor}
               review={p.page === 'review'}
               explain={assist && p.page !== 'learn'}
+              onPart={guidedHistory ? read : undefined}
+              repeated={
+                guidedHistory && cursor >= 8
+                  ? replay(fen, moves.slice(0, cursor)).isThreefoldRepetition()
+                  : undefined
+              }
             />
           )}
           {qa.input}

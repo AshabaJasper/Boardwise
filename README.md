@@ -95,6 +95,8 @@ Imagine your move, their reply and your next move. That’s **Calculation**. Wha
 
 On a phone, open **More → Calculation**. Start with two decisions and try **Guided**. Wait to tap **Show reply** until you have a guess.
 
+**Found a different move?** Boardwise checks your idea locally. If it works, play on from your position. In Puzzles, tap **Why this move worked** to see what changed. In Calculation, tap a move under **Yours** or **Training** to compare the two positions. [How alternatives are checked](CONTENT.md#other-solutions)
+
 ## Train for the game you actually play
 
 | If this sounds familiar | Open | What you’ll do |
@@ -186,6 +188,7 @@ Development uses a separate profile. The first build downloads tools and depende
 | `npm run typecheck` | Check the TypeScript project. |
 | `npm test` | Validate the course, run the Stockfish smoke test and exercise the chess and storage logic. |
 | `npm run test:lessons` | Render every lesson in Chromium and check the pieces, answer numbers, hints, arrow endpoints, replays and quiz feedback. Run `npx playwright install chromium` once first. |
+| `npm run test:puzzles` | Check the rendered board, owl, move arrows and highlights for every puzzle in Puzzles and Calculation, including alternate checkmates. Uses the same Chromium install. |
 | `npm run phone:build` | Build the installable app with its offline cache list in `phone-dist/`. |
 | `npm run phone:preview` | Preview it locally at `http://127.0.0.1:4178/Boardwise/?offline=1`. |
 | `npm run phone:test` | Run [mobile browser checks](docs/phone.md#run-the-phone-build-locally) against the preview. |

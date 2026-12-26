@@ -10,7 +10,13 @@ For a practical endgame, find **Lucena** or **Philidor**. Open **Practise this p
 
 In **Puzzles**, start from the position you see. The nine skill sets overlap. The original 1,200 Lichess IDs and the 4,800 supplementary IDs remain separate in [the first bank](content/puzzles.json) and [the expansion](content/variety.json). The [sampler](tools/select-puzzles.mjs) takes a local decompressed Lichess CSV, applies the setup move and selects across colours, skills and lengths. The shipped JSON is the fixed snapshot for offline builds. A wrong attempt, hint, reveal or skip brings a position back in 20 minutes. A first independent solution returns in 90 minutes. Successful scheduled recalls extend the next interval to 1, 3, 7, 14 and finally 30 calendar days. Early replays do not add independent credit. Progress counts logged attempts. An initial miss and a later reveal can both be recorded.
 
-**Calculation** introduces the idea through three playable examples and counts your own decisions. The 27 longest drills contain 19 half-moves each, split into ten decisions and nine replies. A matching streak measures agreement with an example. A departure is a candidate to investigate. Use the local reply and Review to compare it.
+**Calculation** introduces the idea through three playable examples and counts your own decisions. The 27 longest drills contain 19 half-moves each, split into ten decisions and nine replies. Try a different continuation, then compare **Yours** with **Training** one move at a time.
+
+### Other solutions
+
+A different checkmate wins immediately. In a mate-in-two exercise Boardwise can also try every defence to check a different first move. After a verified alternative the next reply, hints and arrows follow that continuation. Moving through history shows the board as it was at that point.
+
+For other moves, [the local check](src/solutions.ts) compares Stockfish searches at the same depth. It can credit a forced mate within the exercise or a winning continuation within 0.35 pawns of the best evaluation when both scores are at least 1.5 pawns ahead. Searches are short and can miss good moves. An inconclusive check is marked unverified, without a miss. Unverified Calculation attempts stay out of the score. **Review** lets you explore a line further.
 
 **King’s escape** counts Black’s moves from the position after Qe8+. All three examples end in mate. The study treats the piece on h1 as a black rook. The counts describe the three example lines. Other replies may change the length of the game.
 

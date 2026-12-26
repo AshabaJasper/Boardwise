@@ -142,7 +142,7 @@ function App({ data, info }: { data: any; info: Info }) {
         : null
     const active =
       (key === 'learn' && (t.moves?.length || 0) < lesson.steps.length) ||
-      (item && (t.moves?.length || 0) < item.moves.length)
+      (item && (t.moves?.length || 0) < (t.line || item.moves).length && !(t.alternative && !t.line))
     const log =
       active && !t.helped && !t.missed
         ? [

@@ -29,7 +29,7 @@ export const puzzleSets = {
   },
   tactics: {
     name: 'Forks & pins',
-    prompt: 'Attack two targets or pin a defender.',
+    prompt: 'Look for a fork or a pin in the combination.',
     matches: tagged('fork', 'pin'),
   },
   defence: {
@@ -39,7 +39,7 @@ export const puzzleSets = {
   },
   pawns: {
     name: 'Pawns',
-    prompt: 'Which pawn can break through or block a threat?',
+    prompt: 'Which pawn matters most in this position?',
     matches: tagged('advancedPawn', 'promotion', 'underPromotion', 'pawnEndgame', 'enPassant'),
   },
   opening: {
@@ -49,12 +49,12 @@ export const puzzleSets = {
   },
   endgame: {
     name: 'Endgames',
-    prompt: 'Which king or pawn needs attention?',
+    prompt: 'Where can your remaining pieces make a difference?',
     matches: tagged('endgame'),
   },
   deep: {
     name: 'Long lines',
-    prompt: 'Which move gives them the fewest replies?',
+    prompt: 'What could they play after your first move?',
     matches: (x: Puzzle) => x.moves.length >= 7,
   },
 } satisfies Record<string, SetInfo>

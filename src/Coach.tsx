@@ -17,7 +17,7 @@ import {
 import { Stage } from './Stage'
 import { useDesk, search, type SearchResult, type Position, type Reply } from './desk'
 import { replay, pieceNames } from './academy'
-import { coachFact, coachTrace, moveClues, type Tip } from './coachFacts'
+import { coachFact, coachTrace, previewMove, attemptQuestion, type Tip } from './coachFacts'
 import { challenge, challengeClues } from './coachChallenge'
 import { askChess } from './askChess'
 import { Owl, TutorAudio, Verdict, useDigits, type Mood } from './Feedback'
@@ -30,14 +30,15 @@ const empty: string[] = []
 const rookRow = '6k1/3R4/8/8/8/8/8/6K1 b'
 function opening(b: Chess, attempt?: string): Answer {
   if (attempt) return coachFact(b, 'illegal', attempt)
-  if (b.fen().startsWith('6k1/5p2/8/8/8/5R2/8/7K b') && b.history().at(-1) === 'Rxf3') {
+  const last = b.history({ verbose: true }).at(-1)
+  if (b.fen().startsWith('6k1/5p2/8/8/8/5R2/8/7K b') && last?.lan === 'b3f3' && last.captured === 'n') {
     return {
       title: 'Your rook took the knight.',
       text: 'The rook went across row 3 and landed on f3. The knight came off the board. That’s what the x in Rxf3 means.',
       arrows: ['b3f3'],
     }
   }
-  if (b.history().at(-1) === 'Bxh6' && b.fen().startsWith('4k3/8/7B/8/8/8/4P3/4K3 b')) {
+  if (last?.lan === 'c1h6' && last.captured === 'p' && b.fen().startsWith('4k3/8/7B/8/8/8/4P3/4K3 b')) {
     return {
       title: 'Your bishop stayed on one colour.',
       text: 'From c1 to h6, it slid corner to corner. That’s a diagonal. The x means it took the pawn on h6.',
@@ -92,11 +93,12 @@ export default function Coach() {
   const symbol = parts[token]
   const quiz = page === 'Coach' && mode === 'quiz'
   const changed = line !== original || index !== original.moves.length || attempt !== original.attempt
+  const attemptPrompt = useMemo(() => attemptQuestion(b, attempt), [b, attempt])
   const mood: Mood = guess
     ? guess.correct
       ? 'right'
       : 'again'
-    : attempt && (!responses.length || mode === 'free')
+    : attemptPrompt && !attemptPrompt.legal && (!responses.length || mode === 'free')
       ? 'again'
       : 'ready'
   const correct = guess?.correct
@@ -162,7 +164,11 @@ export default function Coach() {
           question: 'Why?',
           ...challengeClues(b, question, guess),
         })
-    } else if (recent?.san === 'Rxf3' && fen.startsWith('6k1/5p2/8/8/8/5R2/8/7K b')) {
+    } else if (
+      recent?.lan === 'b3f3' &&
+      recent.captured === 'n' &&
+      fen.startsWith('6k1/5p2/8/8/8/5R2/8/7K b')
+    ) {
       respond({
         title: 'The path was clear.',
         text: 'There was nothing on c3, d3 or e3. Your rook could reach the knight on f3, but it couldn’t jump over it.',
@@ -210,12 +216,9 @@ export default function Coach() {
       if (ctrl.signal.aborted) return
       const demo = new Chess(fen),
         m = demo.move(e.best)
-      const insight = coachFact(demo, 'changed')
-      const lead = 'Move the ' + pieceNames[m.piece] + ' from ' + m.from + ' to ' + m.to + '.'
       respond({
-        title: lead,
-        text: insight.text,
-        ...moveClues(m),
+        title: 'One idea from Stockfish',
+        ...previewMove(demo, m),
         move: e.best,
         question: 'What move would Stockfish try?',
       })
@@ -291,6 +294,7 @@ export default function Coach() {
   }
   useDigits(rolling ? question.options.length : 0, (i) => answer(question.options[i].square))
   const clues = useMemo<Partial<Tip> & { axis?: string[] }>(() => {
+    if (page === 'Reply' && line.moves.length) return base
     if (page !== 'Coach') return {}
     if (symbol) return { highlights: symbol.focus, arrows: symbol.arrows, axis: symbol.path }
     if (quiz) {
@@ -299,16 +303,18 @@ export default function Coach() {
       return { ...tip, highlights: [...new Set([...(tip.highlights || []), question.from])] }
     }
     return tip
-  }, [b, page, guess, quiz, tip, question, hint, afterRook, symbol])
+  }, [b, base, line.moves.length, page, guess, quiz, tip, question, hint, afterRook, symbol])
   const arrows = clues.arrows || empty
   const trace =
-    page !== 'Coach'
-      ? []
-      : clues.axis
-        ? clues.axis
-        : quiz && afterRook && !guess && question.from
-          ? 'defghcba'.split('').map((f) => f + '7')
-          : coachTrace(clues)
+    page === 'Reply'
+      ? coachTrace(clues)
+      : page !== 'Coach'
+        ? []
+        : clues.axis
+          ? clues.axis
+          : quiz && afterRook && !guess && question.from
+            ? 'defghcba'.split('').map((f) => f + '7')
+            : coachTrace(clues)
   const pins = quiz
     ? question.options
         .map((o, i) => ({
@@ -323,11 +329,11 @@ export default function Coach() {
         }))
         .filter((pin) => !correct || pin.square === guess?.square)
     : undefined
-  const topics: [string, Parameters<typeof coachFact>[1]][] = [
+  const topics: (readonly [string, Parameters<typeof coachFact>[1]])[] = [
     ['What changed?', 'changed'],
     ['What is hanging?', 'loose'],
     ['What is my opponent threatening?', 'threat'],
-    ['Why is this illegal?', 'illegal'],
+    ...(attemptPrompt ? [[attemptPrompt.question, 'illegal'] as const] : []),
     ['Explain it more simply', 'simple'],
     ['Give me a hint', 'hint'],
   ]

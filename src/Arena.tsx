@@ -19,14 +19,14 @@ import {
   Undo2,
 } from 'lucide-react'
 import { type Square } from 'chess.js'
-import { pieceNames, replay } from './academy'
+import { replay } from './academy'
 import { locked, useDesk } from './desk'
 import { Owl, TutorAudio, Verdict, useDigits } from './Feedback'
-import { practiceTrail } from './PracticeGuide'
 import { cue } from './sound'
 import { Stage } from './Stage'
 import {
   assess,
+  arenaCue,
   deck,
   exits,
   exitDiagram,
@@ -37,7 +37,6 @@ import {
   mixedCard,
   question,
   side,
-  solution,
   task,
   type Card,
   type Deck,
@@ -286,24 +285,6 @@ type RoundProps = {
   again: () => void
   next: () => void
 }
-function counterResult(board: ReturnType<typeof location>, wrong: string, counter: string) {
-  const end = replay(board.fen(), [wrong, counter])
-  const m = end.history({ verbose: true }).at(-1)!
-  const move =
-    'The ' +
-    pieceNames[m.piece] +
-    (m.captured ? ' took your ' + pieceNames[m.captured] + ' on ' : ' moved to ') +
-    m.to +
-    '.'
-  if (end.isCheckmate()) {
-    const guard = end.attackers(m.to, m.color)[0]
-    if (guard && end.attackers(end.findPiece({ type: 'k', color: end.turn() })[0], m.color).includes(m.to))
-      return move + ' The ' + pieceNames[end.get(guard)!.type] + ' on ' + guard + ' guards it. Checkmate.'
-    return move + ' Checkmate. There’s no legal way out.'
-  }
-  return move
-}
-
 function KingExits({
   board,
   flip,
@@ -371,12 +352,13 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
   )
   const mate = !!done && board.isCheckmate()
   const doors = useMemo(() => (mate ? exits(board) : []), [mate, board])
-  const checking = doors.find((d) => d.square === run.inspect)
-  const suggestions = useMemo(
-    () => (done || hint < 2 || scanning ? '' : solution(card, moves)),
-    [card, moves, done, hint, scanning],
+  const [flipped, flip] = useState(initial.turn() === 'b')
+  const [selected, select] = useState('')
+  const view = useMemo(
+    () => arenaCue(card, run, previewing, selected, board, q),
+    [card, run, previewing, selected, board, q],
   )
-  const { goal, hint: clue } = task(card, moves)
+  const { goal } = task(card, moves)
   const header = scene?.title || pack.title
   const retry = () => {
     preview(false)
@@ -434,7 +416,7 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
   function help() {
     if (hint >= 2) {
       if (scanning && q) pick(q.options.indexOf(q.answer))
-      else if (suggestions) move(suggestions, true)
+      else if (view.lessonMove) move(view.lessonMove, true)
       return
     }
     cue('hint', p.prefs)
@@ -449,46 +431,18 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
       picked: scanning ? undefined : picked,
     })
   }
-  const hintText =
-    hint === 1
-      ? scanning
-        ? q!.hint
-        : clue
-      : scanning
-        ? 'Look at the highlighted square.'
-        : suggestions
-          ? 'Move the ' +
-            pieceNames[board.get(suggestions.slice(0, 2) as Square)!.type] +
-            ' from ' +
-            suggestions.slice(0, 2) +
-            ' to ' +
-            suggestions.slice(2, 4) +
-            (suggestions.length === 5
-              ? ' and promote to a ' + pieceNames[suggestions[4] as 'q' | 'n' | 'b' | 'r']
-              : '') +
-            '.'
-          : ''
   const pins = scanning
     ? q?.options.map((square, n) => ({
         square,
         number: n + 1,
-        state: square === picked ? ('again' as const) : undefined,
+        state:
+          square === picked
+            ? ('again' as const)
+            : hint >= 2 && square === q.answer
+              ? ('right' as const)
+              : undefined,
       }))
     : undefined
-  const marks = checking
-    ? [checking.square]
-    : mate
-      ? doors.map((d) => d.square)
-      : scanning && hint === 2
-        ? [q!.answer]
-        : []
-  const path = checking
-    ? checking.arrow
-    : waiting
-      ? previewing
-        ? wrong
-        : counter
-      : wrong || (!scanning && hint === 2 ? suggestions : done || moves.length ? moves.at(-1) : undefined)
   const firstLabel = q?.reply
     ? 'Predict their reply'
     : scanning
@@ -522,7 +476,7 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
       : scanning && kind === 'capture'
         ? 'Spot the target'
         : firstLabel
-  const feedback = waiting && !previewing ? counterResult(board, wrong, counter) : run.note
+  const feedback = view.text
   return (
     <Stage
       title={header}
@@ -536,6 +490,11 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
       fen={card.fen}
       moves={displayed}
       flip={initial.turn() === 'b'}
+      onFlip={flip}
+      onSelection={select}
+      isLesson
+      lessonMove={view.lessonMove}
+      retrySquare={view.retrySquare}
       locked={waiting || done || scanning}
       choiceMode={scanning || done}
       pins={pins}
@@ -545,14 +504,14 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
       onMove={move}
       onHoverSquare={over}
       hoverSquare={hover}
-      highlights={marks}
-      arrows={path ? [path] : []}
-      trail={practiceTrail(path, wrong ? 'again' : done ? 'right' : 'ready', run.inspect)}
+      highlights={view.highlights}
+      arrows={view.arrows}
+      trail={view.trail}
       onIllegal={(u, reason) => {
         cue('retry', p.prefs)
         save({ ...run, wrong: u, note: reason, helped: true, counter: undefined, hint: 0 })
       }}
-      panelView={[picked, moves.length, wrong, show, done].join('|')}
+      panelView={[picked, moves.length, wrong, hint, show, done, run.inspect].join('|')}
       actions={
         <button onClick={menu}>
           <Grid2X2 />
@@ -587,7 +546,7 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
         )}
         {done ? (
           <div className="ar-finish">
-            {!mate && feedback && <p role="status">{feedback}</p>}
+            {!run.inspect && feedback && <p role="status">{feedback}</p>}
             <div className="ar-advance">
               <button className="primary" onClick={next}>
                 {total === 1 ? 'Play again' : 'Next challenge'}
@@ -603,9 +562,9 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
             {mate && (
               <KingExits
                 board={board}
-                flip={initial.turn() === 'b'}
+                flip={flipped}
                 selected={run.inspect}
-                reason={checking?.reason}
+                reason={run.inspect ? feedback : undefined}
                 tap={tap}
               />
             )}
@@ -659,19 +618,19 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
               </div>
             ) : (
               <>
-                {!wrong && picked && feedback && (
+                {!wrong && !hint && feedback && (
                   <p className="ar-confirm" role="status">
                     <CircleCheck aria-hidden />
                     {feedback}
                   </p>
                 )}
                 <h3 className="ar-goal">{goal}</h3>
-                {wrong && (
+                {wrong && !selected && (
                   <Verdict title="Look again" right={false}>
                     {feedback}
                   </Verdict>
                 )}
-                {wrong && counter && (
+                {wrong && !selected && counter && (
                   <button
                     onClick={() => {
                       preview(
@@ -692,7 +651,7 @@ function Round({ run, card, save, hover, over, number, total, menu, again, next 
                 {hint > 0 && (
                   <p className="ar-clue">
                     <Lightbulb />
-                    {hintText}
+                    {feedback}
                   </p>
                 )}
                 <div className="ar-tools">

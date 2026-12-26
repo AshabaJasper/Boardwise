@@ -329,10 +329,6 @@
 .ar-round .ar-map [data-tone='dark'] {
   background: color-mix(in srgb, var(--darkSq), white 26%);
 }
-/* Mirror the board after a manual flip, keeping each square readable. */
-.workspace:has(button[aria-label='Flip board'][aria-pressed='true']) :is(.ar-map, .ar-map > *) {
-  rotate: 180deg;
-}
 .ar-map img {
   width: 85%;
 }

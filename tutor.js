@@ -120,14 +120,17 @@ function teachingNote(fen, uci) {
   } else if (inCheck) {
     main = type === 'k' ? 'The king steps out of check to ' + to + '.' : 'The ' + name[type] + ' blocks the check on ' + to + '.';
   }
-  if (!replies.length && !checks.length) return 'Stalemate. ' + side[them] + ' has no legal move but the king is safe. The game is drawn.';
+  if (!replies.length && !checks.length) return 'Stalemate. ' + (main ? main + ' ' : '') + side[them] + ' has no legal move but the king is safe. The game is drawn.';
   if (b.isInsufficientMaterial()) return (main || 'The ' + name[type] + ' moves to ' + to + '.') + ' Neither side has enough material to checkmate.';
   if (checks.length) {
     const discovered = checks.find(s => s !== to && before.get(s)?.color === us);
     const kind = !replies.length ? 'Checkmate' : checks.length > 1 ? 'Double check' : discovered ? 'Discovered check' : 'Check';
-    const cause = checks.length > 1 ? 'The ' + listed(checks.map(s => describe(b, s))) + ' both attack the king.'
+    // Captures, en passant and promotions can also uncover a checking line.
+    // Keep the move itself in the explanation even when another piece checks.
+    const action = main && (checks.length > 1 || discovered) ? main + ' ' : '';
+    const cause = action + (checks.length > 1 ? 'The ' + listed(checks.map(s => describe(b, s))) + ' both attack the king.'
       : discovered ? 'Moving the ' + name[m.piece] + ' opens the line from the ' + describe(b, discovered) + ' to the king on ' + k + '.'
-      : main || 'The ' + describe(b, checks[0]) + ' attacks the king on ' + k + '.';
+      : main || 'The ' + describe(b, checks[0]) + ' attacks the king on ' + k + '.');
     if (!replies.length) return kind + '! ' + cause + ' There is no legal escape.';
     if (checks.length > 1) return kind + '! ' + cause + ' Only a king move can answer both.';
     const targets = b.board().flat().filter(p => p && p.color === them && 'qrbn'.includes(p.type) && hasTarget(b, to, p.square, us)).sort((p,q) => value[q.type] - value[p.type]);
@@ -166,7 +169,9 @@ function teachingNote(fen, uci) {
     else if (attacked.length) tip = 'The ' + describe(b, to) + ' puts pressure on the pawn on ' + attacked[0].square + '.';
     else if (type === 'p' && to[1] === (us === 'w' ? '7' : '2')) {
       const target = to[0] + home(them);
-      tip = 'The pawn on ' + to + ' is one step from promotion on ' + target + '.';
+      tip = b.get(target)
+        ? 'The pawn on ' + to + ' is one row from promotion. The ' + describe(b, target) + ' blocks it.'
+        : 'The pawn on ' + to + ' is one step from promotion on ' + target + '.';
     }
     else if (central.length && !(type === 'p' && centre.includes(to))) tip = 'From ' + to + ' the ' + name[type] + ' controls ' + listed(central) + ' in the centre.';
     else if (castled) tip = 'Check how well the pawns in front of the king are protected.';

@@ -53,6 +53,13 @@ const play = async (u) => {
   await at(u.slice(0, 2)).click()
   await at(u.slice(2, 4)).click()
 }
+const arrows = async (...expected) =>
+  assert.deepEqual(
+    await page.locator('.board .route').evaluateAll((nodes) => nodes.map((n) => n.dataset.move).sort()),
+    expected.sort(),
+  )
+const marks = async () =>
+  page.locator('.board .sq.hint').evaluateAll((nodes) => nodes.map((n) => n.dataset.square).sort())
 const key = (n) => page.keyboard.press(String(n))
 const ready = async (selector) => page.locator(selector).first().waitFor()
 try {
@@ -68,16 +75,23 @@ try {
   await shot('calculation-intro')
   await key('1')
   await see('The queen on d8 is too far away')
+  await arrows()
+  assert.deepEqual(await marks(), ['d8', 'e5', 'h8'])
   await at('f7').click()
   await see('This is called a fork')
   await ready('[data-move="f7d8"]')
+  await arrows('f7h8', 'f7d8')
+  assert.equal(await page.locator('.board .square-trace').count(), 3)
   await page.waitForTimeout(650)
   await shot('calculation-reply')
   await size(810, 503)
   await shot('calculation-small')
   await key('2')
   await see('Black’s own pawn')
+  await arrows()
   await click('Option 1, g8')
+  await arrows('f6g7')
+  assert((await marks()).includes('h7'))
   await key('2')
   await see('You looked two moves ahead!')
   assert.equal(await page.locator('.calc-line .filled').count(), 3)
@@ -88,9 +102,11 @@ try {
   await click('Another example')
   for (const square of ['b8', 'e8', 'e8']) await at(square).click()
   await see('Checkmate! The pawns')
+  await arrows('e8g8')
   await click('Another example')
   for (const square of ['c2', 'h7', 'c1']) await at(square).click()
   await see('You promoted first')
+  await arrows('c1a1')
   await at('c1').locator('img[src$="bq.svg"]').waitFor()
   await size(1440, 853)
   assert.equal((await saved()).lab.length, 0)
@@ -104,6 +120,11 @@ try {
     JSON.parse(fs.readFileSync(new URL('../content/' + name + '.json', import.meta.url))),
   )
   const line = puzzles.find((x) => x.id === state.id).moves
+  await click('Which piece?')
+  assert.deepEqual(await marks(), [line[0].slice(0, 2)])
+  await click('Show arrow')
+  await arrows(line[0].slice(0, 4))
+  assert.equal(await page.locator('.sq.goal').getAttribute('data-square'), line[0].slice(2, 4))
   await play(line[0])
   if (line[0].length === 5)
     await page
@@ -111,6 +132,7 @@ try {
       .first()
       .click()
   await see('Predict the reply')
+  await ready('[data-move="' + line[0].slice(0, 4) + '"]')
   await page.waitForTimeout(1700)
   assert.deepEqual((await saved()).train.lab.moves, line.slice(0, 1))
   await click('How to calculate')
@@ -125,9 +147,112 @@ try {
   await see('What changed?')
   await click('New drill')
   assert.notEqual((await saved()).train.lab.id, state.id)
+
+  // Same landing square, three mates. Only the promotion opens the d-file.
+  // A training answer may never replace the learner's recorded attack.
+  for (const mode of ['guided', 'fading', 'frozen']) {
+    const data = await saved()
+    const lab = { id: '02NvQ', mode, length: 1 }
+    await page.evaluate(({ data, lab }) => window.bw.save({ ...data, train: { ...data.train, lab } }), {
+      data,
+      lab,
+    })
+    await page.reload()
+    await see('How to calculate')
+    const promote = mode === 'fading'
+    const choice = promote ? 'd2e1r' : 'e8e1'
+    await play(choice)
+    if (promote) await page.getByRole('dialog').getByRole('button', { name: 'rook', exact: true }).click()
+    await see('Evaluate the result')
+    if (mode === 'frozen') {
+      await arrows()
+      assert.deepEqual(await marks(), [])
+      await at('e8').locator('img[src$="br.svg"]').waitFor()
+      await at('e1').locator('img[src$="wb.svg"]').waitFor()
+      assert.equal(await page.locator('.board .checked,.board .square-trace,.board .last').count(), 0)
+    } else {
+      await arrows(...(promote ? ['d2e1', 'e1d1', 'd8d1'] : ['e8e1', 'e1d1']))
+    }
+    await click('Black')
+    await click('Submit prediction')
+    await see('1 of 1 unaided')
+    await see('Another mate!')
+    assert.equal((await saved()).lab.at(-1).correct, 1)
+    assert.equal(await page.locator('.bw-line.diff').count(), 0)
+    assert.deepEqual((await saved()).train.lab.moves, [choice])
+    await at('e1').locator('img[src$="br.svg"]').waitFor()
+    await arrows(...(promote ? ['d2e1', 'e1d1', 'd8d1'] : ['e8e1', 'e1d1']))
+    await page.locator('.bw-line button').nth(1).click()
+    await at('e1').locator('img[src$="bq.svg"]').waitFor()
+    await arrows('d2e1', 'e1d1', 'd8d1')
+    await see('double check')
+    await click('Start')
+    await arrows()
+    await see('Starting position. Pick a move to replay it.')
+    await page.locator('.bw-line button').first().click()
+    await see('Another mate!')
+    await at('e1').locator('img[src$="br.svg"]').waitFor()
+    await arrows(...(promote ? ['d2e1', 'e1d1', 'd8d1'] : ['e8e1', 'e1d1']))
+    if (!promote)
+      assert.doesNotMatch(await page.locator('.practice-guide').innerText(), /double check|became a queen/)
+  }
+  // Frozen predictions can also diverge on a sound defence. Only the
+  // selected column and cursor may supply arrows or engine suggestions.
+  const data = await saved()
+  const lab = { id: '0Evtx', mode: 'frozen', length: 2 }
+  await page.evaluate(({ data, lab }) => window.bw.save({ ...data, train: { ...data.train, lab } }), {
+    data,
+    lab,
+  })
+  await page.reload()
+  await see('How to calculate')
+  for (const u of ['g7g2', 'g1h1', 'g2h2']) {
+    await play(u)
+    await arrows()
+    assert.deepEqual(await marks(), [])
+  }
+  await click('Black')
+  await click('Submit prediction')
+  await see('2 of 2 unaided')
+  await see('Another mate!')
+  await arrows('g2h2', 'h2h1')
+  await page.locator('.bw-line').nth(1).locator('button').first().click()
+  await arrows('g1h1')
+  await see('king moved from g1 to h1')
+  await click('Show reply arrow')
+  await arrows('g2h2')
+  await see('rook would move from g2 to h2')
+  await page.locator('.bw-line').nth(1).locator('button').last().click()
+  await arrows('g1f1')
+  await see('king moved from g1 to f1')
+  await click('Show reply arrow')
+  await arrows('g2g1')
+  await see('rook would move from g2 to g1')
+  await click('Hide reply arrow')
+  await arrows('g1f1')
+  await click('Quiet plans')
+  await see('Play candidate A')
+  assert.deepEqual(await marks(), ['e4'])
+  await play('e1g1')
+  await arrows('e1g1', 'h1f1')
+  await see('White castled')
+  await play('g8f6')
+  await arrows('g8f6')
+  await see('knight moved from g8 to f6')
+  await click('Previous move')
+  await arrows('e1g1', 'h1f1')
+  await see('White castled')
+  assert.equal(await btn('Save candidate').count(), 0)
+  await click('Latest')
+  await arrows('g8f6')
+  await click('Try again')
+  await page.locator('.pane select').first().selectOption('2')
+  await see('Play Black')
+  assert.deepEqual(await marks(), ['d4'])
+  await arrows()
   assert.deepEqual(errors, [])
   console.log(
-    'PASS Three illustrated Calculation examples, repeat, flipped board, manual guided reveal, preservation, fresh drill and small windows.',
+    'PASS Three illustrated Calculation examples, alternate mates in all three modes, comparison columns, frozen cues, repeat, flipped board, manual guided reveal, preservation, fresh drill and small windows.',
   )
 } catch (e) {
   console.log(errors, (await page.locator('body').innerText()).slice(-920))

@@ -275,3 +275,46 @@ test('Saved retries cannot reuse a previously validated ID with different or ill
   assert.throws(() => mergeProgress(shorter, first))
   assert.throws(() => captureProgress({ ...profile(), retries: [{ ...retry, moves: ['a1a1'] }] }, first))
 })
+
+test('An alternative and its continuation resume together, with the player’s board selected', () => {
+  const line = ['g7g2', 'g1h1', 'g2h2']
+  const id = '0Evtx'
+  const puzzle = { id, moves: line.slice(0, 2), line, cursor: 2, alternative: true, hint: 3 }
+  const lab = {
+    id,
+    moves: line,
+    line,
+    length: 2,
+    mode: 'frozen',
+    verdict: 'alternative',
+    submitted: true,
+    example: false,
+    cursor: 3,
+  }
+  const desktop = {
+    ...profile({ puzzles: puzzle, lab }),
+    lab: [
+      { id, at: 20, correct: 1, length: 2, actualLength: 1, mode: 'guided', assisted: false },
+      { id, at: 30, correct: 0, length: 2, mode: 'frozen', assisted: false, unverified: true },
+    ],
+  }
+  const saved = wire(captureProgress(desktop, undefined, 100))
+  const phone = applyProgress(profile(), saved)
+  assert.deepEqual(phone.train.puzzles, puzzle)
+  assert.deepEqual(phone.train.lab, lab)
+  assert.deepEqual(phone.lab, desktop.lab)
+  for (const invalid of [
+    ['g7g2', 'g1h1', 'g2g1'],
+    ['g7g2', 'g1h1'],
+    ['g7g2'],
+    ['a1a8'],
+    ['g7g2', 'g1f1', 'g2g1'],
+  ]) {
+    const bad = structuredClone(saved)
+    bad.puzzles!.value!.line = invalid
+    assert.throws(() => wire(bad))
+  }
+  const knownMate = { id: '02NvQ', moves: ['e8e1'], alternative: true }
+  const legacy = wire(captureProgress(profile({ puzzles: knownMate }), undefined, 1))
+  assert.deepEqual(applyProgress(profile(), legacy).train.puzzles, knownMate)
+})

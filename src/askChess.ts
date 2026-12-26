@@ -1,5 +1,5 @@
-import { Chess, type Color, type PieceSymbol, type Square } from 'chess.js'
-import { coachFact, moveClues, passedPawn, passingCapture, type Tip } from './coachFacts'
+import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js'
+import { coachFact, moveClues, previewMove, passedPawn, passingCapture, type Tip } from './coachFacts'
 
 type Answer = Tip & { action?: 'engine' | 'challenge' | 'explore' | 'unknown'; move?: string }
 const side = (c: Color) => (c === 'w' ? 'White' : 'Black')
@@ -112,14 +112,12 @@ function safety(b: Chess, s: Square, c: Color, kingMove: boolean): Answer {
   }
   const sources = trial.attackers(s, other(c))
   if (sources.length) {
-    const attacker = sources[0]
+    const attackers = sources.map((src) => pieceAt(b, src) + ' on ' + src)
     return {
       title: s + ' is attacked',
       text:
-        pieceAt(b, attacker) +
-        ' on ' +
-        attacker +
-        ' attacks ' +
+        attackers.join(' and ') +
+        (sources.length > 1 ? ' attack ' : ' attacks ') +
         s +
         '. ' +
         (s === from ? 'That puts the king in check.' : side(c) + '’s king cannot step there.'),
@@ -159,19 +157,25 @@ function safety(b: Chess, s: Square, c: Color, kingMove: boolean): Answer {
         : distance > 1
           ? 'The king on ' + from + ' is too far away for a single step.'
           : 'A move can change which squares are attacked.'),
-    [s],
+    distance > 1 ? [from, s] : [s],
   )
 }
 
-function notation(b: Chess, san: string): Answer {
+function notation(b: Chess, san: string, last?: Move): Answer {
   const token = san.toLowerCase().replace(/[+#]$/, '')
-  const last = b.history({ verbose: true }).at(-1)
-  // Consecutive recaptures can differ only by check or mate (Rxe8, Rxe8#).
-  const prior =
+  // A bishop capture Bxc3 and a pawn capture bxc3 can both be legal.
+  // Preserve the case the player typed, and prefer the actual last move
+  // on a recapture only when the notation matches it.
+  const recent =
     last && (last.san.toLowerCase() === san.toLowerCase() || (!/[+#]$/.test(san) && sameSan(last.san, token)))
       ? last
       : undefined
-  const here = prior || b.moves({ verbose: true }).find((m) => sameSan(m.san, token))
+  const bishopOrPawn = /^bx/.test(token)
+  const matchesCase = (m: Move) => !bishopOrPawn || m.san[0] === san[0]
+  const exact = recent && matchesCase(recent) ? recent : undefined
+  const candidates = exact ? [] : b.moves({ verbose: true }).filter((m) => sameSan(m.san, token))
+  const here = exact || candidates.find(matchesCase) || recent || candidates[0]
+  const prior = here && here === recent
   if (token === 'o-o' || token === 'o-o-o') {
     const short = token === 'o-o'
     const title = 'Reading ' + (here?.san || san.toUpperCase())
@@ -199,11 +203,13 @@ function notation(b: Chess, san: string): Answer {
   if (!to) return unknown
   const p =
     here?.piece ||
-    (/^[a-h]x[a-h][1-8]/.test(token)
-      ? 'p'
-      : /^[kqrbn]/.test(token) && token.length > 2
-        ? (token[0] as PieceSymbol)
-        : 'p')
+    (/^Bx/.test(san)
+      ? 'b'
+      : /^[a-h]x[a-h][1-8]/.test(token)
+        ? 'p'
+        : /^[kqrbn]/.test(token) && token.length > 2
+          ? (token[0] as PieceSymbol)
+          : 'p')
   const code = p.toUpperCase()
   const promo = token.match(/=([qrnb])$/)?.[1] as PieceSymbol | undefined
   const takes = token.includes('x')
@@ -234,15 +240,23 @@ function notation(b: Chess, san: string): Answer {
       ? ' ' + side(here.color) + ' moved the ' + names[p] + ' from ' + here.from + ' to ' + to + '.'
       : ' Here the ' + names[p] + ' on ' + here.from + ' can reach ' + to + '.'
     : ' This describes a ' + names[p] + ' going to ' + to + '.'
+  const illustration: { arrows?: string[]; highlights: string[] } = here
+    ? moveClues(here)
+    : { highlights: [to] }
+  if (prior && here?.isEnPassant()) illustration.highlights.push(passedPawn(here))
   return {
     title: 'Reading ' + heading,
     text:
       meaning +
       specify +
-      (here?.isEnPassant() ? ' En passant removes the pawn from ' + passedPawn(here) + '.' : '') +
+      (here?.isEnPassant()
+        ? prior
+          ? ' En passant removed the pawn from ' + passedPawn(here) + '.'
+          : ' En passant takes the pawn beside it.'
+        : '') +
       (promo ? ' The pawn becomes a ' + names[promo] + '.' : '') +
       (heading.endsWith('#') ? ' # means checkmate.' : heading.endsWith('+') ? ' + means check.' : ''),
-    ...(here ? moveClues(here) : { highlights: [to] }),
+    ...illustration,
   }
 }
 
@@ -296,7 +310,7 @@ function candidate(b: Chess, r: Request): Answer {
     return message(
       'Which piece?',
       'More than one piece can reach ' + to + '. Give the starting square as well.',
-      choices.map((m) => m.from),
+      [...choices.map((m) => m.from), to],
     )
   }
   if (!choices.length) {
@@ -327,20 +341,24 @@ function candidate(b: Chess, r: Request): Answer {
       [m.from, m.to],
     )
   if (r.san?.endsWith('#') && !m.san.endsWith('#'))
-    return message('That is not mate', 'The move is legal, but it does not end the game by checkmate.')
+    return message('That is not mate', 'The move is legal, but it does not end the game by checkmate.', [
+      m.from,
+      m.to,
+    ])
   if (r.san?.endsWith('+') && !/[+#]$/.test(m.san))
-    return message('That is not check', 'The move is legal, but it does not attack the opposing king.')
+    return message('That is not check', 'The move is legal, but it does not attack the opposing king.', [
+      m.from,
+      m.to,
+    ])
   // Replay the history on a fresh board so repetition is preserved without touching the original.
   const past = b.history({ verbose: true })
   const trial = new Chess(past[0]?.before || b.fen())
   for (const old of past) trial.move(old.lan)
   const played = trial.move(m.lan)
-  const fact = coachFact(trial, 'changed')
   return {
     title: 'If you play ' + played.san,
-    text: fact.text,
     move: played.lan,
-    ...moveClues(played),
+    ...previewMove(trial, played),
   }
 }
 
@@ -460,14 +478,14 @@ const definitions: Array<[RegExp, string, string]> = [
 export function askChess(b: Chess, question: string, attempt?: string): Answer {
   if (typeof question !== 'string' || question.length > 600 || /[<>]|https?:\/\//i.test(question))
     return unknown
-  const q = question
+  const original = question
     .trim()
-    .toLowerCase()
     .replace(/[’‘]/g, "'")
     .replace(/[→–—]/g, '-')
     .replace(/[“”"!?.,:;]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
+  const q = original.toLowerCase()
   if (
     !q ||
     /\b(?:email|download|password|install|script|computer|website|king charles|queen elizabeth|weather)\b/.test(
@@ -491,10 +509,14 @@ export function askChess(b: Chess, question: string, attempt?: string): Answer {
       q,
     )
   const testedMove = q.match(/\b([a-h][1-8])\s*(?:to|takes|x|-|\s)?\s*([a-h][1-8])(?:\s*=?([qrbn])\b)?\b/)
-  const spec = q.match(
-    /\b(?:[kqrbn](?:[a-h][1-8]|[a-h1-8])?x?[a-h][1-8]|(?:[a-h]x)?[a-h][1-8](?:=[qrnb])?)(?:[+#])?(?![a-z0-9])/i,
-  )?.[0]
+  // Match the whole pawn move, including any promotion suffix, before
+  // considering the identical-looking start of a bishop capture.
+  const matched = q.match(
+    /\b(?:(?:[a-h]x)?[a-h][1-8](?:=[qrnb])?|[kqrbn](?:[a-h][1-8]|[a-h1-8])?x?[a-h][1-8])(?:[+#])?(?![a-z0-9=])/,
+  )
+  const spec = matched?.[0]
   const san = spec && !/^[a-h][1-8]$/.test(spec) ? spec : undefined
+  const spelling = matched ? original.slice(matched.index!, matched.index! + matched[0].length) : ''
   const inquiry =
     /\b(?:move|play|go|goes|to|step|reach|take|takes|capture|captures|put|advance|push|jump|slide|walk|land)\b/.test(
       q,
@@ -589,7 +611,7 @@ export function askChess(b: Chess, question: string, attempt?: string): Answer {
         )
       : coachFact(b, 'simple')
 
-  if (testedMove) {
+  if (testedMove && !/^B[1-8]x?[a-h][1-8]/.test(spelling)) {
     const [, from, to, choice] = testedMove
     if (
       last?.lan === from + to + (choice || '') &&
@@ -610,9 +632,9 @@ export function askChess(b: Chess, question: string, attempt?: string): Answer {
   // "Where is e4?" and "What is e4?" still identify a square.
   const castle = q.match(/\b[o0]-[o0](?:-[o0])?(?=[+#\s]|$)/)?.[0]
   if (definition && !hypothetical && !why && !/\b(?:play|legal|possible|safe)\b/.test(q)) {
-    if (castle) return notation(b, castle.replace(/0/g, 'o'))
+    if (castle) return notation(b, castle.replace(/0/g, 'o'), last)
     if (single && spec === single && /\b(?:mean|means|meaning|explain|read)\b/.test(q))
-      return notation(b, single)
+      return notation(b, single, last)
   }
   if (san) {
     if (
@@ -622,13 +644,13 @@ export function askChess(b: Chess, question: string, attempt?: string): Answer {
       sameSan(last.san, san) &&
       !/\b(?:illegal|cannot|can'?t)\b/.test(q)
     )
-      return why ? coachFact(b, 'changed') : notation(b, san)
+      return why ? coachFact(b, 'changed') : notation(b, spelling, last)
     if (definition && !hypothetical && !why && !/\b(?:play|legal|possible|safe)\b/.test(q))
-      return notation(b, san)
+      return notation(b, spelling, last)
     // The black b-file and a bishop share a letter in lowercase input.
     // Prefer the user's actual spelling, then an unambiguous legal reading.
     const matching = b.moves({ verbose: true }).filter((m) => sameSan(m.san, san))
-    const exact = matching.find((m) => question.includes(m.san.replace(/[+#]$/, '')))
+    const exact = matching.find((m) => m.san.replace(/[+#]$/, '') === spelling.replace(/[+#]$/, ''))
     const parsed = exact ?? (matching.length === 1 ? matching[0] : undefined)
     if (parsed)
       return candidate(b, {
@@ -646,7 +668,11 @@ export function askChess(b: Chess, question: string, attempt?: string): Answer {
         matching.map((m) => m.from),
       )
     const dest = san.match(/[a-h][1-8]/g)?.at(-1) as Square
-    const typ: PieceSymbol = /^[a-h]x/.test(san) || /^[a-h][1-8]=/.test(san) ? 'p' : (san[0] as PieceSymbol)
+    const typ: PieceSymbol = /^Bx/.test(spelling)
+      ? 'b'
+      : /^[a-h]x/.test(san) || /^[a-h][1-8][=+#]/.test(san)
+        ? 'p'
+        : (san[0] as PieceSymbol)
     return candidate(b, {
       to: dest,
       san,

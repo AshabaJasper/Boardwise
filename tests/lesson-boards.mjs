@@ -5,13 +5,18 @@ import { build } from 'vite'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 
+const puzzles = process.argv.includes('--puzzles')
 const bundle = await build({
   configFile: false,
   logLevel: 'error',
   define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   build: {
     write: false,
-    lib: { entry: path.resolve('tests/lesson-boards.tsx'), name: 'course', formats: ['iife'] },
+    lib: {
+      entry: path.resolve(puzzles ? 'tests/puzzle-boards.tsx' : 'tests/lesson-boards.tsx'),
+      name: 'course',
+      formats: ['iife'],
+    },
     commonjsOptions: { include: [/node_modules/, /\.cjs$/] },
   },
 })
@@ -48,7 +53,10 @@ try {
     }
   }
   assert.equal(failures.length, 0, failures.join('\n'))
-  console.log('Rendered the full course in Chromium', total)
+  console.log(
+    puzzles ? 'Rendered Puzzles and Calculation in Chromium' : 'Rendered the full course in Chromium',
+    total,
+  )
 } finally {
   await browser.close()
 }

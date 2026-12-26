@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { ArrowRight, Check, ChevronRight, RotateCcw, Shuffle } from 'lucide-react'
-import { demos } from './calculationExamples'
+import { demos, exampleCue } from './calculationExamples'
 import { Stage } from './Stage'
 import { useDigits } from './Feedback'
-import { PracticeGuide, practiceTrail } from './PracticeGuide'
+import { PracticeGuide } from './PracticeGuide'
 import { useDesk } from './desk'
 import { cue } from './sound'
 import { replay, pieceNames } from './academy'
@@ -52,7 +52,7 @@ export function CalculationGuide({
     setAt(n)
     cue('step', p.prefs)
   }
-  const arrows = wrong ? [] : q?.arrows || (!q ? demo.finish || [moves.at(-1)!] : [])
+  const illustration = exampleCue(demo, step, wrong)
   return (
     <Stage
       key={at}
@@ -68,9 +68,9 @@ export function CalculationGuide({
       hideMoves
       flip={demo.fen.split(' ')[1] === 'b'}
       panelView={at + '-' + step + '-' + wrong}
-      highlights={wrong ? [wrong] : q ? [from] : []}
-      trail={wrong ? practiceTrail(from + wrong, 'again') : practiceTrail(moves.at(-1), 'right', step)}
-      arrows={arrows}
+      highlights={illustration.highlights}
+      trail={illustration.trail}
+      arrows={illustration.arrows}
       pins={q?.squares.map((square, i) => ({
         square,
         number: i + 1,
@@ -97,7 +97,7 @@ export function CalculationGuide({
                     ? 'You found it!'
                     : 'Right again!'
           }
-          text={wrong ? q.retry : q?.feedback || demo.takeaway}
+          text={illustration.text}
         />
         <ol className="calc-line" aria-label="Two decisions and a reply">
           {['You move', 'They reply', 'You follow up'].map((label, j) => {

@@ -11,6 +11,8 @@ type Props = {
   seek: (i: number) => void
   review: boolean
   explain: boolean
+  onPart?: (part?: import('./Language').Part) => void
+  repeated?: boolean
 }
 
 const RecordList = memo(function RecordList({
@@ -63,7 +65,7 @@ const RecordList = memo(function RecordList({
   )
 })
 
-export function MoveHistory({ history, cursor, seek, review, explain }: Props) {
+export function MoveHistory({ history, cursor, seek, review, explain, onPart, repeated }: Props) {
   const [open, toggle] = useState(review)
   const controls = useId()
   const last = history[cursor - 1]
@@ -88,7 +90,10 @@ export function MoveHistory({ history, cursor, seek, review, explain }: Props) {
           aria-label="History"
           aria-expanded={open}
           aria-controls={controls}
-          onClick={() => toggle(!open)}
+          onClick={() => {
+            if (open) onPart?.(undefined)
+            toggle(!open)
+          }}
         >
           <History />
           <span>History</span>
@@ -118,7 +123,7 @@ export function MoveHistory({ history, cursor, seek, review, explain }: Props) {
             <RecordList history={history} cursor={cursor} seek={seek} />
             {explain && last && (
               <div className="read-last">
-                <Language lessonId="" move={last.lan} fen={last.before} />
+                <Language lessonId="" move={last.lan} fen={last.before} onPart={onPart} repeated={repeated} />
               </div>
             )}
           </>

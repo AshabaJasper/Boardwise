@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowUp, ArrowUpRight, Lightbulb, RotateCcw, X } from 'lucide-react'
-import { replay, pieceNames } from './academy'
+import { replay } from './academy'
 import { askChess } from './askChess'
-import { coachFact, coachTrace, moveClues, type Tip } from './coachFacts'
+import { coachFact, coachTrace, attemptQuestion, previewMove, type Tip } from './coachFacts'
 import { useDesk, search, type Position } from './desk'
 import { decodeMove, type Part } from './Language'
 import { challenge, challengeClues } from './coachChallenge'
@@ -35,7 +35,7 @@ export function useInlineOwl(
     expand(false)
     write('')
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     reset()
     return () => searchRef.current?.abort()
   }, [marker, enabled])
@@ -112,19 +112,9 @@ export function useInlineOwl(
         const r = await search(track.fen, track.moves, 13, 1300, 20, ctl.signal)
         if (ctl.signal.aborted) return
         const next = b.move(r.best)
-        const insight = coachFact(b, 'changed')
         respond(q, {
           title: 'One idea from Stockfish',
-          text:
-            'Move the ' +
-            pieceNames[next.piece] +
-            ' from ' +
-            next.from +
-            ' to ' +
-            next.to +
-            '. ' +
-            insight.text,
-          ...moveClues(next),
+          ...previewMove(b, next),
         })
       } catch {
         if (!ctl.signal.aborted)
@@ -246,10 +236,12 @@ export function useInlineOwl(
       )}
     </section>
   )
-  const recentName = (answer || show) && last ? replay(track.fen, track.moves).history().at(-1) : ''
+  const shown = board || (show ? replay(track.fen, track.moves) : undefined)
+  const recentName = last ? shown?.history().at(-1) : undefined
+  const attempt = shown && attemptQuestion(shown, track.attempt)
   const samples = [
-    track.attempt
-      ? 'Why is this illegal?'
+    attempt
+      ? attempt.question
       : recentName
         ? 'What does ' + recentName + ' mean?'
         : startHint
@@ -322,5 +314,5 @@ export function useInlineOwl(
       )}
     </div>
   )
-  return { overlay, page, input, pins, onSquare }
+  return { overlay, page, input, pins, onSquare, inspecting: enabled && !!(show || answer) }
 }

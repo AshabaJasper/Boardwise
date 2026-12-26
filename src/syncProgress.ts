@@ -127,11 +127,15 @@ function drill(v: Row) {
   const { id } = object(v)
   const length = Math.ceil(puzzle(id).moves.length / 2)
   check(v.length === length)
+  const actualLength = v.actualLength === undefined ? length : integer(v.actualLength, length)
+  check(actualLength > 0)
   return {
     id,
     at: integer(v.at),
     length,
-    correct: integer(v.correct, length),
+    ...(actualLength !== length ? { actualLength } : {}),
+    ...(v.unverified === undefined ? {} : { unverified: bool(v.unverified) }),
+    correct: integer(v.correct, actualLength),
     mode: oneOf(v.mode, modes),
     assisted: bool(v.assisted),
     ...(v.evaluation === undefined ? {} : { evaluation: oneOf(v.evaluation, assessments) }),
@@ -182,14 +186,34 @@ function learn(v: Row) {
   if (state.moves?.some((m: string, i: number) => m !== lesson.steps[i].move)) replay(lesson.fen, state.moves)
   return { id, ...state }
 }
+// A checked variation carries its own continuation. A phone must never
+// append the original puzzle reply to a different position.
+function variation(raw: unknown, item: Puzzle) {
+  const line = moves(raw, item.moves.length)
+  check(line.length % 2 === 1)
+  const b = replay(item.fen, [])
+  for (const u of line) {
+    check(!b.isGameOver())
+    b.move(u)
+  }
+  if (line.length !== item.moves.length) check(b.isGameOver())
+  // A legal branch can still drop a required mate, e.g. when the defending
+  // king chooses the other escape square. Never resume that as the solution.
+  if (replay(item.fen, item.moves).isCheckmate()) check(b.isCheckmate())
+  return line
+}
 function puzzles(v: Row, retries: Puzzle[]) {
   const { id } = object(v)
   const item = id === undefined ? null : puzzle(id, retries)
-  const state = board(v, [...flags, 'paused', 'empty', 'alternative'], item?.moves.length ?? 0)
+  const state = board(v, [...flags, 'paused', 'empty', 'alternative', 'unverified'], item?.moves.length ?? 0)
   if (item) {
     state.id = id
     const line = state.moves || []
-    if (line.some((m: string, i: number) => m !== item.moves[i])) {
+    if (v.line !== undefined) {
+      state.line = variation(v.line, item)
+      check(line.every((u: string, j: number) => state.line[j] === u))
+      check(!!state.alternative && line.some((u: string, j: number) => item.moves[j] !== u))
+    } else if (line.some((m: string, i: number) => m !== item.moves[i])) {
       check(
         line.slice(0, -1).every((m: string, i: number) => m === item.moves[i]) &&
           replay(item.fen, line).isCheckmate(),
@@ -237,6 +261,9 @@ function calculation(v: Row) {
     state.id = id
     state.length = v.length
     if (state.moves?.length) replay(entry.fen, state.moves)
+    if (v.line !== undefined) state.line = variation(v.line, entry)
+    if (v.verdict !== undefined)
+      state.verdict = oneOf(v.verdict, ['line', 'mate', 'alternative', 'different', 'unverified'])
   }
   if (v.mode !== undefined) state.mode = oneOf(v.mode, modes)
   if (v.evaluation !== undefined) state.evaluation = oneOf(v.evaluation, assessments)

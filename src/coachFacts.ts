@@ -15,6 +15,45 @@ export function moveClues(m: Move) {
   return { arrows, highlights: arrows.map((a) => a.slice(2)) }
 }
 
+// The learner still sees the *before* board in a preview. Illustrate only
+// the actual motion (both pieces for castling). Arrows from new attackers
+// belong to the position after the move is played, never the empty squares
+// or opposing pieces that currently occupy those origins.
+export function previewMove(after: Chess, m: Move) {
+  const clues = moveClues(m)
+  const action = m.isEnPassant()
+    ? ' and take the adjacent pawn en passant'
+    : m.captured
+      ? ' and take the ' + names[m.captured]
+      : ''
+  let text =
+    side(m.color) + '’s ' + names[m.piece] + ' would move from ' + m.from + ' to ' + m.to + action + '.'
+  if (clues.arrows.length === 2)
+    text += ' The rook would cross from ' + clues.arrows[1].slice(0, 2) + ' to ' + clues.highlights[1] + '.'
+  if (m.promotion) text += ' The pawn would become a ' + names[m.promotion] + '.'
+  if (after.isCheckmate()) text += ' That would be checkmate.'
+  else if (after.isStalemate()) text += ' That would leave a stalemate.'
+  else if (after.isInsufficientMaterial()) text += ' Neither side would have enough material for mate.'
+  else if (after.isCheck()) {
+    const count = after.attackers(kingOf(after, after.turn()), m.color).length
+    text +=
+      count > 1
+        ? ' That would give double check. Only a king move could answer it.'
+        : ' That would give check.'
+  }
+  return { ...clues, text }
+}
+
+// The last try can be a legal alternative. Use the actual move spelling,
+// including promotion and disambiguation, instead of calling it illegal.
+export function attemptQuestion(board: Chess, attempt?: string) {
+  if (!attempt) return undefined
+  const legal = board
+    .moves({ square: attempt.slice(0, 2) as Square, verbose: true })
+    .find((m) => m.lan === attempt)
+  return { legal: !!legal, question: legal ? 'What if ' + legal.san + '?' : 'Why is this illegal?' }
+}
+
 export function coachTrace({ arrows, highlights }: Clues) {
   return arrows?.length ? [...new Set(arrows.flatMap(traceLine))] : highlights || []
 }
@@ -295,16 +334,9 @@ function attemptFact(b: Chess, attempt?: string): Tip {
         highlights: [from, to],
       }
     }
-    return {
-      title: 'That move is legal',
-      text:
-        'The ' +
-        label(b, from) +
-        ' can go to ' +
-        to +
-        '. A lesson may ask for a different idea. Check its goal and try again.',
-      ...moveClues(legal),
-    }
+    const trial = new Chess(b.fen())
+    trial.move(legal.lan)
+    return { title: 'That move is legal', ...previewMove(trial, legal) }
   }
   const tip: Tip = {
     title: 'Why that move stops',
@@ -375,6 +407,7 @@ export function coachFact(b: Chess, topic: Topic, attempt?: string): Tip {
   const terminal = ending(b, history)
   if (terminal && topic === 'changed' && last) {
     const move = moveClues(last)
+    if (last.isEnPassant()) move.highlights.push(passedPawn(last))
     return {
       ...terminal,
       text: describe(last) + ' ' + terminal.text,
@@ -387,6 +420,8 @@ export function coachFact(b: Chess, topic: Topic, attempt?: string): Tip {
   const position = b.fen().split(' ').slice(0, 2).join(' ')
   const own = side(b.turn()),
     king = kingOf(b, b.turn())
+  if (topic === 'changed' && last && !(position === cut && last.lan === 'd4d7'))
+    return changed(b, last, false)
   if (position === first)
     return {
       title: 'Meet the rook',
@@ -417,7 +452,6 @@ export function coachFact(b: Chess, topic: Topic, attempt?: string): Tip {
       highlights: last?.lan === 'd4d7' ? ['d4', 'd7', 'g8'] : ['d7', 'g8'],
     }
   }
-  if (topic === 'changed' && last) return changed(b, last, false)
   if (b.isCheck()) return check(b, topic)
   if (topic === 'hint') {
     return {

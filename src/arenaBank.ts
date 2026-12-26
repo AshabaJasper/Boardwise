@@ -1,9 +1,13 @@
 import { Chess, SQUARES, type Square, type Color, type Move } from 'chess.js'
+import { hintCue, positionCue, practiceCue, retryCue, type PracticeCue } from './practiceCues'
+import { references } from './lessonCues'
 import extra from '../content/challenges.json'
 import { puzzleById, pieceNames, replay, type Puzzle } from './academy'
 
 export type Kind = 'trap' | 'forced' | 'survive' | 'capture' | 'net' | 'combo' | 'personal'
 type Situation = {
+  focus: Square[]
+  arrows: string[]
   title: string
   question: string
   goal: string
@@ -25,16 +29,18 @@ export const traps: Scenario[] = [
     last: 'd1h5',
     move: 'g7g6',
     question: 'Which pawn is the queen attacking together with the bishop?',
+    focus: ['h5', 'c4'],
+    arrows: ['h5f7', 'c4f7'],
     options: ['h7', 'f7', 'e5'],
     answer: 'f7',
     notes: [
-      'The queen sees h7, but the bishop points diagonally from c4.',
-      'Both attack f7. If the queen takes it now, your king has no escape.',
+      'The queen sees h7. The bishop on c4 points elsewhere.',
+      'Both attack f7. If you ignore the threat, the queen can take it with mate.',
       'The queen sees e5. The bishop on c4 looks along a different line.',
     ],
     goal: 'Block the queen’s path to f7 with a pawn that also attacks her.',
     hint: 'Follow the queen’s diagonal from h5 to f7. What lies between?',
-    why: 'Your pawn cut the line to f7 and attacked the queen. Before chasing a piece, check what it threatens.',
+    why: 'Your pawn on g6 blocks the attack on f7 and threatens the queen on h5.',
   },
   {
     title: 'Two targets, one knight',
@@ -42,6 +48,8 @@ export const traps: Scenario[] = [
     last: 'f4e2',
     move: 'e1e2',
     question: 'The knight checks your king. Which other piece does it attack?',
+    focus: ['e2', 'g1'],
+    arrows: ['e2g1', 'e2c1'],
     options: ['e1', 'g1', 'c1'],
     answer: 'c1',
     notes: [
@@ -59,6 +67,8 @@ export const traps: Scenario[] = [
     last: 'c5b4',
     move: 'a2a3',
     question: 'Which piece cannot move because the king is behind it?',
+    focus: ['b4', 'e1'],
+    arrows: ['b4c3'],
     options: ['c3', 'a2', 'e1'],
     answer: 'c3',
     notes: [
@@ -76,6 +86,8 @@ export const traps: Scenario[] = [
     last: 'd7d8',
     move: 'h2h3',
     question: 'Where could the black rook land to checkmate you on the first row?',
+    focus: ['d8'],
+    arrows: ['d8d1'],
     options: ['a1', 'd1', 'f1'],
     answer: 'd1',
     notes: [
@@ -84,7 +96,7 @@ export const traps: Scenario[] = [
       'The rook would need to turn a corner to reach f1.',
     ],
     goal: 'Open h2 for your king with a one-square pawn move.',
-    hint: 'Look at the pawn on the far right.',
+    hint: 'Look for the pawn in column h.',
     why: 'Your king can now escape to h2 after the rook checks. A quiet move can be a defence.',
   },
   {
@@ -93,12 +105,14 @@ export const traps: Scenario[] = [
     last: 'a1e1',
     move: 'c8e6',
     question: 'Which piece is giving check to your black king?',
+    focus: ['e8'],
+    arrows: ['e1e8'],
     options: ['g1', 'b8', 'e1'],
     answer: 'e1',
     notes: [
       'The white king is too far away to attack e8.',
       'That knight is yours. Find an enemy piece on the king’s column.',
-      'The rook has a clear path up the e column.',
+      'The rook has a clear path along the e column.',
     ],
     goal: 'Block this check with your bishop.',
     hint: 'Trace the diagonal from c8 until it crosses the e column.',
@@ -110,6 +124,8 @@ export const traps: Scenario[] = [
     last: 'd7d5',
     move: 'e5d6',
     question: 'Which pawn just jumped two squares to land beside yours?',
+    focus: ['e5'],
+    arrows: [],
     options: ['d5', 'd6', 'e5'],
     answer: 'd5',
     notes: [
@@ -127,6 +143,8 @@ export const traps: Scenario[] = [
     last: 'd8d4',
     move: 'f3d4',
     question: 'Which white piece is beside the rook on the same row?',
+    focus: ['d4'],
+    arrows: ['d4c4', 'd4d1'],
     options: ['d1', 'c4', 'f3'],
     answer: 'c4',
     notes: [
@@ -136,7 +154,7 @@ export const traps: Scenario[] = [
     ],
     goal: 'Use your knight to take the rook.',
     hint: 'Picture an L from f3 toward the centre.',
-    why: 'The rook attacked two pieces. Your knight removed the attacker before either piece had to move.',
+    why: 'The rook attacked your bishop and queen. Your knight removed the attacker before either piece had to move.',
   },
   {
     title: 'One last guard',
@@ -144,6 +162,8 @@ export const traps: Scenario[] = [
     last: 'e1e8',
     move: 'a8e8',
     question: 'Which black piece can take the checking rook right now?',
+    focus: ['e8'],
+    arrows: ['a8e8'],
     options: ['c6', 'h7', 'a8'],
     answer: 'a8',
     notes: [
@@ -161,6 +181,8 @@ export const traps: Scenario[] = [
     last: 'd8d1',
     move: 'a1d1',
     question: 'Where did the enemy queen capture your queen?',
+    focus: ['g1'],
+    arrows: ['d1g1'],
     options: ['d1', 'a1', 'e4'],
     answer: 'd1',
     notes: [
@@ -178,6 +200,8 @@ export const traps: Scenario[] = [
     last: 'e7e5',
     move: 'f3e5',
     question: 'The pawn attacks your bishop. Which other piece is also in danger?',
+    focus: ['e5', 'd4'],
+    arrows: ['e5d4', 'e5f4'],
     options: ['g1', 'f4', 'f3'],
     answer: 'f4',
     notes: [
@@ -195,6 +219,8 @@ export const traps: Scenario[] = [
     last: 'd5f4',
     move: 'g2g1',
     question: 'The knight checks you. Which other piece also gives check now?',
+    focus: ['f4', 'g2'],
+    arrows: ['f4g2', 'b7g2'],
     options: ['d5', 'f4', 'b7'],
     answer: 'b7',
     notes: [
@@ -202,7 +228,7 @@ export const traps: Scenario[] = [
       'That is the knight. Follow the line through its old square.',
       'The bishop on b7 also checks. This is double check.',
     ],
-    goal: 'Move your king back one row on the same column.',
+    goal: 'Move your king to row 1 on the same column.',
     hint: 'A double check requires a king move. Check the g column.',
     why: 'The king stepped off both attacks. Blocking just the bishop would not stop the knight.',
   },
@@ -212,6 +238,8 @@ export const traps: Scenario[] = [
     last: 'b2b1q',
     move: 'a1b1',
     question: 'Where did the pawn turn into a queen?',
+    focus: ['g1'],
+    arrows: ['b1g1'],
     options: ['b1', 'b2', 'g1'],
     answer: 'b1',
     notes: [
@@ -221,7 +249,7 @@ export const traps: Scenario[] = [
     ],
     goal: 'Capture the new queen with your rook.',
     hint: 'Look for your tower on the same row.',
-    why: 'Promotion is powerful only if the new piece survives. Your rook was ready beside it.',
+    why: 'Your rook was beside the new queen and took it immediately.',
   },
   {
     title: 'Secure the king',
@@ -229,6 +257,8 @@ export const traps: Scenario[] = [
     last: 'g8f6',
     move: 'e1g1',
     question: 'Which white centre pawn did the arriving knight just attack?',
+    focus: ['f6'],
+    arrows: ['f6e4', 'd3e4'],
     options: ['d3', 'e4', 'f2'],
     answer: 'e4',
     notes: [
@@ -246,6 +276,8 @@ export const traps: Scenario[] = [
     last: 'f3d4',
     move: 'g8f6',
     question: 'Where did White’s knight just take your pawn?',
+    focus: [],
+    arrows: [],
     options: ['f3', 'd6', 'd4'],
     answer: 'd4',
     notes: [
@@ -255,7 +287,7 @@ export const traps: Scenario[] = [
     ],
     goal: 'Bring out your king’s knight so it attacks e4.',
     hint: 'From g8, find a square a knight’s jump away from e4.',
-    why: 'You brought a new piece into play with a threat. White must decide whether to guard e4.',
+    why: 'Your knight on f6 now attacks the undefended pawn on e4.',
   },
   {
     title: 'The second defender',
@@ -263,6 +295,8 @@ export const traps: Scenario[] = [
     last: 'f8e7',
     move: 'g5f6',
     question: 'Which new piece now stands between the knight and Black’s queen?',
+    focus: ['f6', 'd8'],
+    arrows: [],
     options: ['e7', 'd8', 'c8'],
     answer: 'e7',
     notes: [
@@ -272,7 +306,7 @@ export const traps: Scenario[] = [
     ],
     goal: 'Trade your bishop for the knight on f6.',
     hint: 'Follow the bishop’s diagonal from g5.',
-    why: 'Black’s bishop can take back on f6. Check the defending pieces before you agree to a trade.',
+    why: 'Black’s bishop on e7 can take your bishop on f6.',
   },
   {
     title: 'One step from promotion',
@@ -280,6 +314,8 @@ export const traps: Scenario[] = [
     last: 'e6e7',
     move: 'a8e8',
     question: 'Where could White’s pawn become a queen next turn?',
+    focus: ['e7'],
+    arrows: [],
     options: ['d8', 'e8', 'e7'],
     answer: 'e8',
     notes: [
@@ -288,8 +324,8 @@ export const traps: Scenario[] = [
       'That is the current square. Which square is directly ahead?',
     ],
     goal: 'Put a rook directly in front of the pawn.',
-    hint: 'The rook can slide across your last row.',
-    why: 'The rook blocks e8. Pawns cannot capture straight ahead, so this one is stuck.',
+    hint: 'The rook can slide across row 8.',
+    why: 'The rook blocks e8. That pawn cannot take straight ahead.',
   },
 ]
 
@@ -450,6 +486,9 @@ export function solution(c: Card, moves: string[]) {
 }
 
 type Choice = {
+  // Neutral before answering. Only verified attack paths belong to the explanation.
+  focus: Square[]
+  arrows: string[]
   question: string
   answer: Square
   options: Square[]
@@ -497,6 +536,8 @@ export function question(c: Card, moves: string[] = [], board?: Chess): Choice |
     )
     return {
       question: 'Where can the ' + name(r) + ' legally move?',
+      focus: [r.from],
+      arrows: [r.from + r.to],
       answer: r.to,
       options,
       reply: r.lan,
@@ -511,19 +552,31 @@ export function question(c: Card, moves: string[] = [], board?: Chess): Choice |
     }
   }
   if (moves.length) return
-  if (c.scene) return { ...c.scene, hint: 'Use Watch under the board to replay the last move.' }
+  if (c.scene) return { ...c.scene, hint: 'Choose Watch to replay the last move.' }
   if (c.kind === 'forced' || c.kind === 'survive') {
     const king = b.findPiece({ type: 'k', color: b.turn() })[0]
-    const checker = b.attackers(king, other(b.turn()))[0]
-    const options = trio(c.id, checker, enemySquares(b), [])
+    const checkers = b.attackers(king, other(b.turn()))
+    const checker = checkers[0]
+    const options = trio(c.id, checker, enemySquares(b), checkers)
     return {
-      question: 'Which piece is checking your king?',
+      question:
+        checkers.length > 1
+          ? 'Double check. Which numbered piece is one of the attackers?'
+          : 'Which piece is checking your king?',
+      focus: [king],
+      arrows: checkers.map((s) => s + king),
       answer: checker,
       options,
       hint: 'Trace attacks toward your king on ' + king + '. A knight can jump.',
       notes: options.map((s) =>
         s === checker
-          ? 'The ' + piece(b, s) + ' attacks your king on ' + king + '.'
+          ? checkers.length > 1
+            ? 'The ' +
+              checkers.map((s) => piece(b, s)).join(' and the ') +
+              ' both check your king on ' +
+              king +
+              '.'
+            : 'The ' + piece(b, s) + ' attacks your king on ' + king + '.'
           : 'The ' + piece(b, s) + ' does not give check on ' + king + '. Try another square.',
       ),
     }
@@ -549,6 +602,8 @@ export function question(c: Card, moves: string[] = [], board?: Chess): Choice |
     )
     return {
       question: 'Which piece can you take safely?',
+      focus: [],
+      arrows: [],
       answer: target,
       options,
       hint: 'After you take it, can they take back or give mate?',
@@ -605,7 +660,16 @@ export function exits(b: Chess) {
       square,
       guards,
       blocked,
-      reason,
+      reason:
+        !blocked && guards.length && !b.attackers(square, other(b.turn())).includes(guards[0])
+          ? 'As the king leaves ' +
+            king +
+            ', the ' +
+            piece(b, guards[0]) +
+            ' gains a clear line to ' +
+            square +
+            '.'
+          : reason,
       arrow: !blocked && guards.length ? guards[0] + square : undefined,
     }
   })
@@ -664,7 +728,14 @@ export function assess(c: Card, moves: string[], u: string): Result {
     if (r)
       return {
         right: false,
-        note: 'The ' + name(r) + ' can take your ' + pieceNames[m.piece] + ' back on ' + m.to + '.',
+        note:
+          'The ' +
+          name(r) +
+          ' can take your ' +
+          pieceNames[m.promotion ?? m.piece] +
+          ' back on ' +
+          m.to +
+          '.',
         counter: r.lan,
       }
     return {
@@ -737,4 +808,74 @@ export function task(c: Card, moves: string[]) {
     personal: 'Think back to the move you saved. Look for checks, captures and threats.',
   }[c.kind]
   return { goal, hint }
+}
+
+// Keep the diagram on the same board as the active question. A hypothetical
+// refutation becomes a move arrow only after Show reply changes the board.
+export function arenaCue(
+  card: Card,
+  run: Run,
+  previewing = false,
+  selected = '',
+  board = location(card, run.moves),
+  q = run.done ? undefined : question(card, run.moves, board),
+): PracticeCue {
+  const { moves, wrong, counter, show, hint = 0, picked, done, inspect } = run
+  if (wrong && show && counter) {
+    const visible = location(card, [...moves, wrong, ...(previewing ? [] : [counter])])
+    const view = positionCue(visible)
+    if (!previewing && visible.isCheckmate()) {
+      const last = visible.history({ verbose: true }).at(-1)!
+      const king = visible.findPiece({ type: 'k', color: visible.turn() })[0]
+      const guard = visible.attackers(last.to, last.color)[0]
+      if (guard && visible.attackers(king, last.color).includes(last.to)) {
+        const text = view.text + ' The ' + piece(visible, guard) + ' guards it on ' + last.to + '.'
+        return practiceCue(text, [...view.arrows, guard + last.to], [...view.highlights, guard])
+      }
+    }
+    return view
+  }
+  if (done) {
+    if (inspect && board.isCheckmate()) {
+      const exit = exits(board).find((d) => d.square === inspect)
+      if (exit)
+        return practiceCue(exit.reason, exit.arrow ? [exit.arrow] : [], [inspect, ...references(exit.reason)])
+    }
+    const view = positionCue(board)
+    const text = board.isCheckmate() || board.isDraw() ? view.text : card.scene?.why || run.note || view.text
+    return practiceCue(text, view.arrows, [...view.highlights, ...references(text)], 'right')
+  }
+  if (q && picked !== q.answer) {
+    const answer = hint >= 2
+    const note = picked ? q.notes[q.options.indexOf(picked as Square)] : ''
+    const text = answer ? 'Choose ' + q.answer + '.' : hint ? q.hint : note || q.question
+    const arrows = answer ? q.arrows : []
+    const marks = [...q.focus, ...references(text), ...arrows.flatMap((a) => [a.slice(0, 2), a.slice(2)])]
+    return practiceCue(text, arrows, marks)
+  }
+  if (wrong && !selected) {
+    const view = retryCue(board, wrong, run.note)
+    // A promotion choice can be wrong even though the square was right.
+    if (wrong.length === 5 && wrong.slice(0, 4) === solution(card, moves).slice(0, 4)) delete view.retrySquare
+    return view
+  }
+  const { goal, hint: clue } = task(card, moves)
+  if (hint) return hintCue(board, solution(card, moves), hint === 1 ? 1 : 4, clue)
+  if (selected) return practiceCue('', [], references(goal))
+  if (q && picked === q.answer) {
+    const text = run.note ? q.notes[q.options.indexOf(q.answer)] : ''
+    const marks = [...references(goal), ...references(text), ...(text ? [q.answer, ...q.focus] : [])]
+    // The opponent's pawn is removed, but only the empty crossing square is a target.
+    const ep = board.fen().split(' ')[3]
+    if (ep !== '-' && card.scene && q.answer === ep[0] + (board.turn() === 'w' ? '5' : '4'))
+      return practiceCue(
+        text,
+        [],
+        marks.filter((s) => s !== q.answer),
+      )
+    const arrows = text ? q.arrows : []
+    return practiceCue(text, arrows, [...marks, ...arrows.flatMap((a) => [a.slice(0, 2), a.slice(2)])])
+  }
+  if (moves.length) return positionCue(board)
+  return practiceCue('', [], references(goal))
 }

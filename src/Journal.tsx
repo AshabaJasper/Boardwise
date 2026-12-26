@@ -385,7 +385,9 @@ function Progress() {
   const { p, go, review } = useDesk()
   const { tries, drill, reviews, table, weakness, repeats } = summary(p)
   const games = p.games as Game[],
-    lab = p.lab as { correct: number; length: number; assisted: boolean }[]
+    lab = (p.lab as { correct: number; length: number; actualLength?: number; unverified?: boolean }[]).filter(
+      (v) => !v.unverified,
+    )
   const metric = (a: Attempt[]) => ratio(a.filter((x) => x.outcome === 'independent').length, a.length)
   const target = weakness ? readable(weakness[0]) : 'mixed tactics'
   const times = games.flatMap((g) => g.times.filter((v, i) => sideAt(g, i) === g.side))
@@ -449,19 +451,19 @@ function Progress() {
           )}
           <h3>Calculation</h3>
           <small>
-            Consecutive decisions matched before your first difference or hint, out of all requested
-            decisions. Legal alternatives can also work.
+            Correct decisions before your first miss or hint. Verified alternatives count, including shorter
+            mates. Unverified lines don’t affect your score.
           </small>
           {lab.length ? (
             [1, 2, 3, 5, 7, 10].map((n) => {
               const a = lab.filter((v) => v.length === n)
               return a.length ? (
                 <div className="stat" key={n}>
-                  {n} decisions · {a.length} drills{' '}
+                  {n} {n === 1 ? 'decision' : 'decisions'} · {a.length} {a.length === 1 ? 'drill' : 'drills'}{' '}
                   <b>
                     {ratio(
                       a.reduce((sum, x) => sum + x.correct, 0),
-                      n * a.length,
+                      a.reduce((sum, x) => sum + (x.actualLength ?? n), 0),
                     )}
                   </b>
                 </div>

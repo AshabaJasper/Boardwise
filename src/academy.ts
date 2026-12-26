@@ -192,7 +192,7 @@ export function aid(fen: string, u: string, level: number, first: string) {
         : m.promotion
           ? ' Choose a ' + pieceNames[m.promotion] + '.'
           : m.isEnPassant()
-            ? ' The pawn on ' + m.to[0] + m.from[1] + ' comes off.'
+            ? ' Land on the empty square to take the pawn beside yours.'
             : ''
     return 'Move the ' + name + ' from ' + from + ' to ' + m.to + ' (' + m.san + ').' + action
   }

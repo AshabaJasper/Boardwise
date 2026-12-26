@@ -84,6 +84,8 @@ Use **Learn → All lessons** to jump to a topic or try a chapter test. For the 
 
 ## Choose a puzzle
 
+Solve a puzzle and tap **Why this move worked**. The arrows show the effect of the move you played. Tap **Show my move** to see the path again. If you find a different solution, [Boardwise checks it locally](../CONTENT.md#other-solutions).
+
 Open **Puzzles → Quick wins** for one or two decisions. Try **Forks & pins** to practise attacking two pieces or **Defence** if you keep missing threats. **Mixed** hides the theme so you can spot it yourself.
 
 ![Nine skill choices with the number of matching puzzles. A knight can attack two pieces in this position.](screenshots/puzzle-sets-dark.png)

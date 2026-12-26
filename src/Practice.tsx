@@ -1,9 +1,12 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { ArrowRight, Filter as FilterIcon, RotateCcw, Shuffle, Flag } from 'lucide-react'
-import { explain } from '../tutor.js'
+import { illegal } from '../tutor.js'
+import { checkMove, type Solution } from './solutions'
+import { positionCue, hintCue, retryCue } from './practiceCues'
+import { lessonFilm } from './lessonFilm'
 import { useDesk } from './desk'
 import { Stage } from './Stage'
-import { PracticeGuide, delayedReply, practiceTrail, lastFact } from './PracticeGuide'
+import { PracticeGuide, delayedReply } from './PracticeGuide'
 import { cue } from './sound'
 import { Hints } from './Training'
 import { PuzzleMeter, PuzzleShelf } from './PuzzleShelf'
@@ -16,9 +19,7 @@ import {
   canEarn,
   candidates,
   matchingPuzzles,
-  obstacle,
   replay,
-  aid,
   readable,
   sideName,
   type Puzzle,
@@ -29,39 +30,6 @@ export { default as Lab } from './Lab'
 export { default as Study } from './Study'
 
 const noMoves: string[] = []
-const concepts: Record<string, string> = {
-  underPromotion:
-    'A knight can give a check that a new queen cannot. A smaller piece can also prevent stalemate.',
-  enPassant:
-    'A pawn that has just advanced two squares can be captured on the square it crossed, on the very next turn.',
-  castling: 'Castling moves the king and the rook in one turn. Look at the rook’s new line.',
-  discoveredAttack:
-    'One piece stepped aside and opened a line for another piece. Which target was hiding behind it?',
-  doubleCheck: 'Two pieces attack the king together. The king itself has to move to escape.',
-  trappedPiece: 'A piece can look safe until every escape leads to a capture.',
-  zugzwang: 'Having to move can be a weakness. Which square must the defender give up?',
-  xRayAttack: 'Look through the piece in front. Moving it can expose another target on the same line.',
-  backRankMate: 'The king is trapped behind its own pawns. Look for a heavy piece entering the last row.',
-  fork: 'One piece creates two problems at once. Check whether both targets can be saved in one reply.',
-  pin: 'A piece is tied to something more valuable behind it. Look down the entire line.',
-  interference: 'A defender loses its line through a blocked square. Trace that line again after the move.',
-  deflection: 'A defender was pulled away from a crucial job. Which square did it leave?',
-  quietMove:
-    'The important move works without a check or capture. Look at what the opponent can no longer do.',
-  promotion:
-    'A pawn on the last rank changes the balance immediately. Include the new piece in your calculation.',
-  discoveredCheck: 'Moving one piece opens a check from another. Follow the line through the vacated square.',
-  defensiveMove: 'First neutralise the danger. Compare the opponent’s checks before and after your move.',
-  sacrifice: 'Temporarily giving up material buys time for a stronger threat.',
-  attraction: 'A capture pulls a piece onto a vulnerable square.',
-  skewer: 'The front target must move, leaving the next target on the same line exposed.',
-  capturingDefender: 'Removing a guard changes which captures are safe.',
-  clearance: 'The move vacates a square needed by a second piece.',
-  intermezzo: 'A move with a stronger threat comes before the expected recapture.',
-  hangingPiece: 'Check which attacked piece has too little protection.',
-  advancedPawn: 'The threat of making a new piece can tie up an entire defence.',
-  mate: 'The king is attacked and no move can stop it. Look at the squares around the king.',
-}
 function PuzzleFilters({
   filter,
   apply,
@@ -198,10 +166,26 @@ export function Puzzles() {
   const moves: string[] = item ? t.moves || noMoves : noMoves,
     i = moves.length,
     cursor = item ? (t.cursor ?? i) : 0
-  const current = useMemo(() => replay(x.fen, moves), [x.fen, moves]),
-    pos = current.fen()
-  const complete = i >= x.moves.length || current.isCheckmate(),
-    auto = !!(i % 2) && !complete
+  const target: string[] = t.line || x.moves
+  const current = useMemo(() => replay(x.fen, moves), [x.fen, moves])
+  const pos = current.fen()
+  const complete = i >= target.length || current.isGameOver()
+  const auto = !!(i % 2) && !complete
+  const alternative = moves.some((u, j) => u !== x.moves[j])
+  const [inspecting, inspect] = useState(false)
+  const [effect, showEffect] = useState(false)
+  const [requesting, wait] = useState<{ source: unknown; u: string }>()
+  const pending = requesting && requesting.source === p.train.puzzles && !filters ? requesting.u : ''
+  const check = useRef<AbortController | null>(null)
+  // A result for one board must never be applied over a newer sync, filter or retry.
+  useLayoutEffect(() => {
+    wait(undefined)
+    showEffect(false)
+    return () => {
+      check.current?.abort()
+      check.current = null
+    }
+  }, [x.id, p.train.puzzles, filters])
   const save = (v: any, extra: any = {}) =>
     set({ train: { ...p.train, puzzles: { ...t, id: x.id, ...v } }, ...extra })
   const log = (outcome: Attempt['outcome']) => [
@@ -248,21 +232,18 @@ export function Puzzles() {
     })
     show(false)
   }
-  function miss(u: string, feedback: string, illegal = false) {
-    cue('retry', p.prefs)
+  function miss(u: string, feedback: string, unknown = false) {
+    if (!unknown) cue('retry', p.prefs)
     save(
-      { missed: true, feedback, attempt: u, lines: illegal ? obstacle(pos, u) : [] },
-      t.missed || t.helped ? {} : { attempts: log('incorrect') },
+      { missed: !!t.missed || !unknown, feedback, attempt: u, unverified: unknown, lines: [] },
+      unknown || t.missed || t.helped ? {} : { attempts: log('incorrect') },
     )
   }
-  function advance(u: string) {
-    const b = replay(pos, [u]),
-      mate = b.isCheckmate()
-    if (u !== x.moves[i] && !mate) {
-      miss(u, 'Legal, outside this line. ' + lastFact(b))
-      return
-    }
-    const end = i + 1 === x.moves.length || mate
+  function commit(u: string, result: Solution) {
+    if (result.kind === 'unverified')
+      return miss(u, 'I couldn’t verify that move. Explore it in Review or try another move.', true)
+    if (result.kind === 'different') return miss(u, 'Legal, outside this line. What else can you try?')
+    const end = i + 1 === result.line.length
     if (!auto) cue(end ? 'complete' : 'success', p.prefs)
     const outcome: Attempt['outcome'] = t.revealed
       ? 'revealed'
@@ -272,50 +253,100 @@ export function Puzzles() {
           ? 'incorrect'
           : 'independent'
     const extra = end && outcome === 'independent' ? { attempts: log(outcome) } : {}
+    const changed = alternative || u !== x.moves[i]
     save(
       {
         moves: [...moves, u],
+        line: changed ? result.line : undefined,
+        alternative: changed,
         cursor: i + 1,
         paused: false,
         hint: 0,
         feedback: '',
         attempt: '',
+        unverified: false,
         lines: [],
         outcome,
-        alternative: u !== x.moves[i],
-        why: end ? explain(pos, u) : lastFact(b),
-        earlier: auto ? t.why : '',
+        why: undefined,
+        earlier: undefined,
       },
       extra,
     )
   }
+  function advance(u: string) {
+    if (complete || cursor !== i || check.current) return
+    const request = new AbortController()
+    const result = checkMove(x.fen, target, moves, u, request.signal)
+    if (!(result instanceof Promise)) return commit(u, result)
+    check.current = request
+    wait({ source: p.train.puzzles, u })
+    const finish = (verdict: Solution) => {
+      if (request.signal.aborted) return
+      check.current = null
+      wait(undefined)
+      commit(u, verdict)
+    }
+    void result.then(finish, () => finish({ kind: 'unverified', line: target }))
+  }
   useEffect(() => {
-    if (!item || !auto || filters || cursor !== i || t.paused) return
-    return delayedReply(() => advance(x.moves[i]), 1950)
-  }, [item?.id, auto, filters, cursor, i, t])
-  const h =
-    complete || !t.hint
-      ? null
-      : aid(pos, x.moves[i], t.hint || 0, 'Is your king safe? Look for checks, captures and threats.')
+    if (!item || !auto || filters || cursor !== i || t.paused || inspecting || pending) return
+    return delayedReply(() => advance(target[i]), 1950)
+  }, [item?.id, auto, filters, cursor, i, t, inspecting, pending])
   const skill = signature(x)
-  const theme = concepts[skill] ? skill : Object.keys(concepts).find((k) => tags.includes(k))
+  const theme = skill === 'mixed' || alternative ? undefined : skill
   const pack = f.pack && puzzleSets[f.pack]
   const shelf = <PuzzleShelf filter={f} choose={(pack) => fresh({ pack }, 'choose')} />
-  const trail =
-    !item || filters
-      ? undefined
-      : cursor !== i
-        ? practiceTrail(moves[cursor - 1], 'ready', cursor)
-        : t.feedback
-          ? practiceTrail(t.lines?.[0] || t.attempt, 'again')
-          : t.hint
-            ? practiceTrail(h?.arrows[0], 'ready', t.hint)
-            : practiceTrail(moves[i - 1], complete || auto ? 'right' : 'ready', i)
-  const highlights = t.feedback ? [] : h?.highlights
+  const visible = useMemo(
+    () => (cursor === i ? current : replay(x.fen, moves.slice(0, cursor))),
+    [cursor, current],
+  )
+  const view = useMemo(() => {
+    if (pending || filters || !item) return undefined
+    if (cursor !== i) return positionCue(visible)
+    if (complete || auto) return positionCue(visible, complete)
+    if (t.attempt && t.feedback) {
+      const u = t.attempt
+      const reason = t.unverified
+        ? 'I couldn’t verify this move locally. You can explore it or try another move.'
+        : legal(pos, u)
+          ? 'Legal, outside this line. What else can you try?'
+          : illegal(pos, u.slice(0, 2), u.slice(2, 4))
+      return retryCue(current, u, reason)
+    }
+    if (t.hint) return hintCue(current, target[i], t.hint)
+    return positionCue(current, false, pack?.prompt || puzzleSets.mixed.prompt)
+  }, [
+    visible,
+    pending,
+    filters,
+    item,
+    cursor,
+    i,
+    complete,
+    auto,
+    t.attempt,
+    t.feedback,
+    t.hint,
+    t.unverified,
+    pack,
+    target,
+  ])
+  const scene = useMemo(() => {
+    const last = complete && effect && cursor === i && !filters && current.history({ verbose: true }).at(-1)
+    return last ? lessonFilm(last, current)[2] : undefined
+  }, [complete, effect, current, cursor, i, filters])
   function hint(hint: number) {
     cue('hint', p.prefs)
     save(
-      { hint, helped: true, revealed: t.revealed || hint === 4, feedback: '', lines: [], attempt: '' },
+      {
+        hint,
+        helped: true,
+        unverified: false,
+        revealed: t.revealed || hint === 4,
+        feedback: '',
+        lines: [],
+        attempt: '',
+      },
       hint === 4 && !t.revealed
         ? { attempts: log('revealed') }
         : !t.helped
@@ -326,12 +357,14 @@ export function Puzzles() {
   return (
     <Stage
       key={x.id}
-      inlineAsk={filters || !item}
+      isLesson
+      onInspect={inspect}
+      inlineAsk={filters || !item || !!pending}
       title="Puzzles"
       subtitle={
         (f.queue || 'Adaptive') + ' · ' + (f.theme ? readable(f.theme) : pack?.name || 'Mixed practice')
       }
-      panelView={String(filters)}
+      panelView={[filters, t.hint, t.attempt, effect, pending].join('|')}
       actions={
         <>
           <button className="primary" onClick={() => go('puzzles', { arenaOpen: true })}>
@@ -346,14 +379,19 @@ export function Puzzles() {
       fen={x.fen}
       moves={moves}
       cursor={cursor}
-      onCursor={filters || !item ? undefined : (j) => save({ cursor: j })}
+      onCursor={filters || !item || pending ? undefined : (j) => save({ cursor: j })}
       onMove={advance}
-      onIllegal={(u, r) => miss(u, r, true)}
-      locked={!item || filters || auto || complete || i !== cursor}
+      onSelection={(square) => {
+        if (square && t.feedback) save({ feedback: '', attempt: '', unverified: false })
+      }}
+      onIllegal={(u, r) => miss(u, r)}
+      locked={!item || filters || auto || complete || !!pending || i !== cursor}
       flip={x.fen.split(' ')[1] === 'b'}
-      arrows={filters || !item || i !== cursor ? [] : t.feedback ? t.lines || [] : h?.arrows || []}
-      highlights={!filters && item && i === cursor ? highlights : []}
-      trail={trail}
+      arrows={scene?.arrows || view?.arrows}
+      highlights={scene?.focus || view?.highlights}
+      trail={scene ? { squares: scene.path, mood: 'right', id: scene.title } : view?.trail}
+      lessonMove={view?.lessonMove}
+      retrySquare={t.unverified ? undefined : view?.retrySquare}
     >
       <div className="stack bw-practice puzzle-session">
         {t.empty && filters && (
@@ -378,49 +416,44 @@ export function Puzzles() {
           </>
         ) : i !== cursor ? (
           <>
-            <PracticeGuide
-              title={'Move ' + cursor}
-              text={
-                cursor
-                  ? lastFact(replay(x.fen, moves.slice(0, cursor)))
-                  : 'Look at both kings. Which pieces were under attack at the start?'
-              }
-            />
+            <PracticeGuide title={cursor ? 'Move ' + cursor : 'Starting position'} text={view!.text} />
             <button onClick={() => save({ cursor: i })}>Return to puzzle</button>
           </>
         ) : (
           <>
             <PuzzleMeter
-              count={x.moves.length}
+              count={complete ? i : target.length}
               moves={i}
               side={sideName(x.fen)}
               rating={x.rating}
               done={complete}
             />
-            {complete ? (
+            {pending ? (
+              <PracticeGuide
+                title="Checking your move"
+                text="Stockfish is comparing your idea with the puzzle on this device."
+              />
+            ) : complete ? (
               <>
-                {current.isCheckmate() && <h2>{t.alternative ? 'Another mate!' : 'Checkmate'}</h2>}
+                {current.isCheckmate() ? (
+                  <h2>{alternative ? 'Another mate!' : 'Checkmate'}</h2>
+                ) : alternative ? (
+                  <h2>Another solution</h2>
+                ) : null}
                 <PracticeGuide
                   mood="right"
-                  title={t.outcome === 'independent' ? 'Independent solve' : 'Practice recorded'}
-                  text={
-                    t.alternative
-                      ? 'You found a different way to leave the king without an escape.'
-                      : theme
-                        ? concepts[theme]
-                        : x.rating
-                          ? 'Compare the pieces and king safety now with the starting position.'
-                          : 'This is one line from your game. Other moves may work too.'
+                  title={
+                    scene?.title || (t.outcome === 'independent' ? 'Independent solve' : 'Practice recorded')
                   }
+                  text={scene?.text || view!.text}
                 />
                 <button className="primary" onClick={() => fresh()}>
                   Next puzzle <ArrowRight size={15} />
                 </button>
-                <details>
-                  <summary>Why this move worked</summary>
-                  <p>{t.why}</p>
-                  <small>{tags.map(readable).join(' · ')}</small>
-                </details>
+                <button className="link" aria-pressed={effect} onClick={() => showEffect(!effect)}>
+                  {effect ? 'Show my move' : 'Why this move worked'}
+                </button>
+                {!alternative && <small>{tags.map(readable).join(' · ')}</small>}
                 {theme &&
                   x.rating &&
                   f.theme !== theme &&
@@ -438,9 +471,9 @@ export function Puzzles() {
               </>
             ) : auto ? (
               <>
-                <PracticeGuide title="Predict the reply" mood="right" text={lastFact(current)} />
+                <PracticeGuide title="Predict the reply" mood="right" text={view!.text} />
                 {t.paused && (
-                  <button className="primary" onClick={() => advance(x.moves[i])}>
+                  <button className="primary" onClick={() => advance(target[i])}>
                     Show reply
                   </button>
                 )}
@@ -448,23 +481,32 @@ export function Puzzles() {
             ) : (
               <>
                 {t.feedback ? (
-                  <PracticeGuide mood="again" title="Look again" text={t.feedback} />
-                ) : h?.words ? (
-                  <PracticeGuide title={t.hint === 4 ? 'Try the revealed move' : 'A hint'} text={h.words} />
+                  <PracticeGuide
+                    mood={t.unverified ? 'ready' : 'again'}
+                    title={t.unverified ? 'Move not verified' : 'Look again'}
+                    text={view!.text}
+                  />
                 ) : (
                   <PracticeGuide
-                    title={i ? 'Continue your idea' : 'Find a strong move'}
-                    text={
-                      i
-                        ? lastFact(current)
-                        : current.isCheck()
-                          ? 'You’re in check. How can you escape?'
-                          : pack?.prompt || puzzleSets.mixed.prompt
+                    title={
+                      t.hint
+                        ? t.hint === 4
+                          ? 'Try the revealed move'
+                          : 'A hint'
+                        : i
+                          ? 'Continue your idea'
+                          : 'Find a strong move'
                     }
+                    text={view!.text}
                   />
                 )}
                 {t.attempt && !t.lines?.length && legal(pos, t.attempt) && (
                   <button onClick={() => review(x.fen, [...moves, t.attempt])}>Explore my alternative</button>
+                )}
+                {t.feedback && t.hint >= 3 && (
+                  <button onClick={() => save({ feedback: '', attempt: '', unverified: false })}>
+                    Show hint again
+                  </button>
                 )}
                 <Hints level={t.hint || 0} hint={hint} />
                 <div className="row">

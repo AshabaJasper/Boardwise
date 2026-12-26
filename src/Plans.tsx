@@ -1,10 +1,11 @@
 import { useRef, useState, useEffect } from 'react'
 import { Chess, DEFAULT_POSITION } from 'chess.js'
-import { explain } from '../tutor.js'
 import { useDesk, search, type SearchResult } from './desk'
 import { replay } from './academy'
 import { Stage } from './Stage'
-import { PracticeGuide, practiceTrail, lastFact } from './PracticeGuide'
+import { PracticeGuide } from './PracticeGuide'
+import { positionCue, retryCue, type PracticeCue } from './practiceCues'
+import { references } from './lessonCues'
 import { cue } from './sound'
 const plans = [
   [
@@ -24,6 +25,10 @@ const plans = [
   ],
 ]
 type Pick = { move: string; reply: string; idea: string; check?: SearchResult }
+function engineLine(pick: Pick) {
+  const check = pick.check!
+  return [pick.move, ...(check.pv[0] === check.best ? check.pv.slice(0, 3) : [check.best])]
+}
 export default function Plans({ exit }: { exit: () => void }) {
   const { p, set, review } = useDesk()
   const t = p.plans || {},
@@ -35,23 +40,25 @@ export default function Plans({ exit }: { exit: () => void }) {
   const fen = a.fen(),
     line: string[] = t.line || [],
     cursor = t.cursor ?? line.length
-  const update = (patch: any) => set({ plans: { ...t, ...patch } })
+  const update = (patch: any) => {
+    warn(undefined)
+    set({ plans: { ...t, ...patch } })
+  }
   const [busy, mark] = useState(false),
-    [error, warn] = useState('')
+    [warning, warn] = useState<PracticeCue>()
   const controller = useRef<AbortController | null>(null)
   useEffect(() => () => controller.current?.abort(), [])
   const change = (u: string) => {
     if (!line.length && choices.some((c) => u === c.move)) {
       cue('retry', p.prefs)
-      warn('Try a second move with a different idea.')
+      warn(retryCue(shown, u, 'Try a second move with a different idea.'))
       return
     }
-    warn('')
     update({ line: [...line, u], cursor: line.length + 1 })
   }
   async function compare() {
     mark(true)
-    warn('')
+    warn(undefined)
     const c = new AbortController()
     controller.current = c
     try {
@@ -60,53 +67,71 @@ export default function Plans({ exit }: { exit: () => void }) {
         const check = await search(DEFAULT_POSITION, [...start, pick.move], 13, 1000, 20, c.signal)
         checked.push({ ...pick, check })
       }
+      if (c.signal.aborted) return
       cue('complete', p.prefs)
-      update({ choices: checked, line: [], cursor: 0 })
+      const choice = checked[t.pref === 'B' ? 1 : 0]
+      update({ choices: checked, line: engineLine(choice), cursor: 2 })
     } catch (e) {
-      if (!c.signal.aborted) warn('Could not finish this search. You can try again.')
+      if (!c.signal.aborted)
+        warn(retryCue(shown, undefined, 'Could not finish this search. You can try again.'))
     } finally {
       mark(false)
     }
   }
   const shown = replay(fen, line.slice(0, cursor))
-  const picked = choices.some((v) => v.move === line[0])
+  const selected = choices.findIndex((v) => v.move === line[0])
+  const label = selected < 0 ? '' : selected === 0 ? 'A' : 'B'
   const tested = !!choices[0]?.check
-  const heading = error
+  const lookingBack = cursor !== line.length
+  const heading = warning
     ? 'Look again'
     : busy
       ? 'Checking both plans'
       : tested
-        ? 'You chose ' + t.pref
+        ? !label
+          ? 'Compare the plans'
+          : label === t.pref
+            ? 'You chose ' + t.pref
+            : 'Plan ' + label
         : choices.length === 2
-          ? 'Which plan would you choose?'
-          : cursor !== line.length
+          ? label
+            ? 'Plan ' + label
+            : 'Which plan would you choose?'
+          : lookingBack
             ? 'Look back'
-            : picked
+            : selected >= 0
               ? 'Your first idea'
               : line.length === 2
                 ? 'What changed?'
                 : line.length === 1
                   ? 'Play the strongest reply you expect.'
                   : 'Play candidate ' + (choices.length ? 'B' : 'A') + '.'
-  const prompt =
-    error ||
-    (busy
-      ? 'Stockfish is looking for a reply to each of your moves.'
-      : tested
-        ? 'Compare your replies with the ones Stockfish found. Both plans may be playable.'
-        : choices.length === 2
-          ? 'Which position would you rather play after the reply? Choose A or B.'
-          : cursor !== line.length
-            ? 'Select Latest to return to the end of your prediction.'
-            : picked
-              ? 'You’ve saved this line. Choose Try again to test a different first move.'
-              : line.length === 2
-                ? lastFact(shown) + ' Write down one advantage and one risk.'
-                : line.length === 1
-                  ? lastFact(shown) + ' Now move for the other side.'
-                  : choices.length
-                    ? 'Return to the same position and try a different idea.'
-                    : goal)
+  const task = busy
+    ? 'Stockfish is looking for a reply to each of your moves.'
+    : tested
+      ? 'Choose a prediction or a Stockfish line to replay.'
+      : choices.length === 2
+        ? 'Which position would you rather play after the reply? Choose A or B.'
+        : lookingBack
+          ? 'Select Latest to return to the end of your prediction.'
+          : selected >= 0
+            ? 'You’ve saved this line. Choose Try again to test a different first move.'
+            : line.length === 2
+              ? 'Write down one advantage and one risk.'
+              : line.length === 1
+                ? 'Now move for the other side.'
+                : choices.length
+                  ? 'Try a different idea from the same position.'
+                  : goal
+  const diagram =
+    warning ||
+    (cursor
+      ? positionCue(shown)
+      : {
+          ...positionCue(shown, false, task),
+          highlights: references(task),
+        })
+  const prompt = warning || !cursor || tested ? diagram.text : diagram.text + ' ' + task
   return (
     <Stage
       title="Compare two plans"
@@ -114,13 +139,21 @@ export default function Plans({ exit }: { exit: () => void }) {
       fen={fen}
       moves={line}
       cursor={cursor}
-      onCursor={(j) => update({ cursor: j })}
+      isLesson
+      panelView={[num, line.join(' '), cursor, warning?.text].join('-')}
+      onCursor={busy ? undefined : (j) => update({ cursor: j })}
       onMove={change}
-      onIllegal={(_, reason) => {
+      onIllegal={(u, reason) => {
         cue('retry', p.prefs)
-        warn(reason)
+        warn(retryCue(shown, u, reason))
       }}
-      trail={practiceTrail(line[cursor - 1], 'ready', cursor)}
+      onSelection={(s) => {
+        if (s) warn(undefined)
+      }}
+      trail={diagram.trail}
+      highlights={diagram.highlights}
+      arrows={diagram.arrows}
+      retrySquare={diagram.retrySquare}
       locked={busy || cursor !== line.length || choices.length === 2 || line.length === 2}
       flip={a.turn() === 'b'}
       actions={<button onClick={exit}>Return to drills</button>}
@@ -132,7 +165,7 @@ export default function Plans({ exit }: { exit: () => void }) {
             disabled={busy}
             value={num}
             onChange={(e) => {
-              warn('')
+              warn(undefined)
               set({ plans: { num: +e.target.value } })
             }}
           >
@@ -143,10 +176,10 @@ export default function Plans({ exit }: { exit: () => void }) {
             ))}
           </select>
         </label>
-        <PracticeGuide title={heading} text={prompt} mood={error ? 'again' : tested ? 'right' : 'ready'} />
+        <PracticeGuide title={heading} text={prompt} mood={warning ? 'again' : tested ? 'right' : 'ready'} />
         {choices.length < 2 ? (
           <>
-            {line.length === 2 && (
+            {line.length === 2 && !lookingBack && (
               <>
                 <textarea
                   aria-label="Plan"
@@ -174,8 +207,7 @@ export default function Plans({ exit }: { exit: () => void }) {
             {!!line.length && (
               <button
                 onClick={() => {
-                  warn('')
-                  update({ line: [], cursor: 0 })
+                  update({ line: [], cursor: 0, idea: '' })
                 }}
               >
                 Try again
@@ -186,7 +218,15 @@ export default function Plans({ exit }: { exit: () => void }) {
           <>
             <div className="row">
               {['A', 'B'].map((v) => (
-                <button key={v} aria-pressed={t.pref === v} onClick={() => update({ pref: v })}>
+                <button
+                  key={v}
+                  disabled={busy}
+                  aria-pressed={t.pref === v}
+                  onClick={() => {
+                    const choice = choices[v === 'B' ? 1 : 0]
+                    update({ pref: v, line: [choice.move, choice.reply], cursor: 2 })
+                  }}
+                >
                   {v}
                 </button>
               ))}
@@ -202,25 +242,31 @@ export default function Plans({ exit }: { exit: () => void }) {
         ) : null}
         {choices.map((v, i) => {
           const m = [v.move, v.reply],
-            tested = v.check ? [v.move, ...v.check.pv.slice(0, 3)] : []
+            tested = v.check ? engineLine(v) : []
           return (
             <div className="stack note" key={v.move}>
               <b>
                 {i ? 'B' : 'A'} · {v.idea}
               </b>
-              <button disabled={busy} onClick={() => update({ line: m, cursor: 2 })}>
+              <button
+                disabled={busy}
+                aria-pressed={m.join(' ') === line.join(' ')}
+                onClick={() => update({ line: m, cursor: 2 })}
+              >
                 My prediction · {replay(fen, m).history().join(' ')}
               </button>
               {v.check && (
                 <>
-                  <button onClick={() => update({ line: tested, cursor: 2 })}>
+                  <button
+                    aria-pressed={tested.join(' ') === line.join(' ')}
+                    onClick={() => update({ line: tested, cursor: 2 })}
+                  >
                     Stockfish · {replay(fen, tested).history().join(' ')}
                   </button>
                   <small>
                     {v.reply === v.check.best ? 'Your reply matched this search.' : 'A reply to compare.'}{' '}
                     Depth {v.check.depth}
                   </small>
-                  <p>{explain(replay(fen, [v.move]).fen(), v.check.best)}</p>
                   <button onClick={() => review(DEFAULT_POSITION, [...start, ...tested], start.length + 2)}>
                     Explore this branch
                   </button>
@@ -232,7 +278,7 @@ export default function Plans({ exit }: { exit: () => void }) {
         {!!choices.length && !busy && (
           <button
             onClick={() => {
-              warn('')
+              warn(undefined)
               set({ plans: { num } })
             }}
           >

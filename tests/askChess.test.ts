@@ -206,7 +206,11 @@ test('Every course move matches its preview and the owl’s notation shortcut be
         const answer = askChess(position, 'What does ' + move.san + ' mean?')
         assert.equal(answer.title, 'Reading ' + move.san, context)
         assert.deepEqual(answer.arrows, arrows, context)
-        assert.deepEqual(answer.highlights, destinations, context)
+        const marked =
+          move.isEnPassant() && position.history().length
+            ? [...destinations, move.to[0] + move.from[1]]
+            : destinations
+        assert.deepEqual(answer.highlights, marked, context)
         for (const sq of destinations) assert(answer.text.includes(sq), context + ' ' + sq)
       }
       // For back-to-back Rxd7 captures, “What does Rxd7 mean?” refers to the
