@@ -234,7 +234,7 @@ function Session({
       inlineAsk
       isLesson
       hideMoves
-      panelView={at + '-' + phaseName}
+      panelView={at + '-' + phaseName + '-' + hint}
       locked={!retry || recap}
       onMove={tryMove}
       arrows={arrows}

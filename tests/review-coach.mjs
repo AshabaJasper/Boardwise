@@ -49,10 +49,14 @@ function fixture(side) {
   return { game, review, before }
 }
 
-async function verify(type, phone) {
+async function verify(type, phone, compact = false) {
   const browser = await type.launch()
   const page = await browser.newPage(
-    phone ? { ...devices['iPhone 14'], reducedMotion: 'reduce' } : { viewport: { width: 1366, height: 768 } },
+    compact
+      ? { ...devices['iPhone SE'], viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' }
+      : phone
+        ? { ...devices['iPhone 14'], reducedMotion: 'reduce' }
+        : { viewport: { width: 1366, height: 768 } },
   )
   const errors = []
   page.setDefaultTimeout(20000)
@@ -69,8 +73,10 @@ async function verify(type, phone) {
   const load = () => page.evaluate(() => window.bw.load())
   async function seed(side) {
     const { game, review, before } = fixture(side)
+    const profile = await load()
     const data = {
-      ...(await load()),
+      ...profile,
+      ...(compact && { prefs: { ...profile.prefs, dark: true, size: 130 } }),
       page: 'play',
       guideOpen: false,
       guideSeen: true,
@@ -153,7 +159,20 @@ async function verify(type, phone) {
     assert(suggestion?.startsWith(source))
     assert.notEqual(suggestion, 'g2g4')
     await marked(suggestion)
-    await move(suggestion)
+    if (compact) {
+      const workspace = page.locator('.workspace:has(.owl-review)')
+      assert.equal(await workspace.evaluate((el) => el.scrollTop), 0, 'Show move brings the board into view')
+      await tap(page.locator('[data-square="' + suggestion.slice(0, 2) + '"]'))
+      const target = page.locator('[data-square="' + suggestion.slice(2, 4) + '"]')
+      // Reproduce tapping a square near the top after scrolling down to read a hint.
+      // When the result scrolls back, a second WebKit click could hit Back to moves.
+      await target.evaluate((square) => {
+        const rect = square.getBoundingClientRect()
+        square.closest('.workspace').scrollTop += rect.top + rect.height / 2 - 24
+      })
+      assert((await workspace.evaluate((el) => el.scrollTop)) > 0)
+      await tap(target)
+    } else await move(suggestion)
     await phase('solved')
     await board(fen, [...before, suggestion])
 
@@ -220,7 +239,7 @@ async function verify(type, phone) {
     assert.deepEqual(errors, [])
     console.log(
       'PASS',
-      type.name(),
+      type.name() + (compact ? ' 320px at 130% text' : ''),
       'offline game review, replay, arrows, alternate moves, puzzle bookmark and preserved game',
     )
   } catch (error) {
@@ -233,3 +252,4 @@ async function verify(type, phone) {
 
 await verify(chromium, false)
 await verify(webkit, true)
+await verify(webkit, true, true)
