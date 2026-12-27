@@ -156,6 +156,9 @@ export function audit(id: string) {
           q.options.map((o) => o.square),
           option?.square,
         )
+        const phaseName = step.auto ? 'predict' : 'spot'
+        if (!document.querySelector('[data-lesson-phase="' + phaseName + '"] .lesson-check .action-cue'))
+          fail('missing ' + phaseName + ' instruction')
         equal(routes(), [], 'unsolved arrows')
         equal(sq('.hint'), q.focus, 'question focus')
         equal(sq('.goal'), [], 'unsolved goals')
@@ -165,11 +168,24 @@ export function audit(id: string) {
       render(moves, { spot })
       if (step.auto) {
         equal(routes(), [m.from + m.to], 'predicted reply')
+        const reply = document.querySelector('.reply-preview')
+        if (
+          !reply ||
+          !reply.textContent?.includes(m.from) ||
+          !reply.textContent?.includes(m.to) ||
+          !reply
+            .querySelector('img')
+            ?.getAttribute('src')
+            ?.endsWith(m.color + m.piece + '.svg')
+        )
+          fail('preview does not match the predicted move')
         pins([])
       } else {
         const options = moveChoices(b.fen(), step)
         pins(options.map((o) => o.to))
         if (options.length) {
+          if (!document.querySelector('[data-lesson-phase="play"] .quick-play .action-cue'))
+            fail('missing play instruction')
           if (!sq('.hint').includes(m.from)) fail('numbered mover is missing')
           for (const s of coords(all('.quick-play h3')[0].textContent))
             if (!sq(':is(.hint,.pinned-choice)').includes(s)) fail('unmarked task ' + s)
@@ -233,6 +249,11 @@ export function audit(id: string) {
   const [question, right, wrong] = lesson.quiz || recall[id]
   for (const quizAnswer of [undefined, wrong, right]) {
     render(moves, { quizAnswer })
+    if (
+      quizAnswer !== right &&
+      !document.querySelector('.lesson-quiz .bonus-label')?.textContent?.includes('Optional')
+    )
+      fail('missing optional check label')
     const text = quizAnswer ? lessonFeedback(lesson, quizAnswer === right) : question
     if (!document.querySelector('.pane')!.textContent.includes(text)) fail('missing explanation ' + text)
     for (const s of coords(text)) if (!sq('.hint').includes(s)) fail('unmarked quiz square ' + s)

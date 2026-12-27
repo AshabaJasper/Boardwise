@@ -1,3 +1,131 @@
+/* Numbered questions and moves use the same colours on both sides of the board.
+   The action label still distinguishes them without colour. */
+.workspace:has([data-lesson-phase='spot']) {
+  --choice-hue: #245eb0;
+  --choice-surface: #eaf3ff;
+  --choice-pin: #21559a;
+}
+.workspace:has([data-lesson-phase='predict']) {
+  --choice-hue: #6c4399;
+  --choice-surface: #f3edff;
+  --choice-pin: #633791;
+}
+[data-theme='night'] .workspace:has([data-lesson-phase='spot']) {
+  --choice-hue: #b2d6ff;
+  --choice-surface: #223e50;
+}
+[data-theme='night'] .workspace:has([data-lesson-phase='predict']) {
+  --choice-hue: #dfc4ff;
+  --choice-surface: #39344c;
+}
+.lesson-focus .action-cue,
+.lesson-focus .bonus-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 0.83em;
+  font-weight: 680;
+  line-height: 1.25;
+  color: var(--choice-hue, var(--green));
+}
+.lesson-focus .lesson-check .action-cue {
+  color: var(--choice-hue, var(--green));
+  font-weight: 720;
+  margin-bottom: -0.26em;
+}
+.lesson-focus .lesson-check .action-cue.remind {
+  color: var(--red);
+}
+.lesson-focus .action-cue svg,
+.lesson-focus .bonus-label svg {
+  width: 1.08em;
+  height: 1.08em;
+  flex: none;
+}
+[data-lesson-phase] .lesson-check {
+  background: var(--choice-surface, var(--soft));
+}
+.lesson-focus .lesson-check .options button:not(.miss, .paired) span {
+  background: var(--choice-pin, #10664b);
+  color: white;
+  border: 0;
+}
+.workspace:has([data-lesson-phase])
+  .board.board-visuals
+  .sq.pinned-choice:not(:hover, .hover-choice, :focus-visible)
+  .answer-pin:not(.again, .right) {
+  --pin-edge: var(--choice-pin, #117b5b);
+  --pin-type: var(--choice-pin, #103d32);
+}
+.workspace:has([data-lesson-phase])
+  .board
+  .sq.pinned-choice:is(:hover, .hover-choice, :focus-visible)
+  .answer-pin:not(.again, .right) {
+  --pin-fill: var(--choice-pin, #075d47);
+  --pin-edge: var(--choice-pin, #084835);
+}
+.lesson-focus .reply-preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6em;
+  padding: 0.65em 0.85em;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--green);
+}
+.reply-preview img {
+  width: 2.35em;
+  background: var(--lightSq);
+  border-radius: 9px;
+}
+.reply-preview span {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-inline-start: auto;
+  border-radius: 9px;
+  background: var(--paper);
+  padding: 0.24em 0.68em;
+  font-weight: 800;
+}
+.reply-preview svg {
+  width: 1.1em;
+}
+.lesson-focus .reply-row button.primary {
+  width: 100%;
+}
+.lesson-focus .lesson-quiz .quiz-heading {
+  display: grid;
+  gap: 0.4em;
+}
+.lesson-focus .step-caption {
+  font-size: 0.8em;
+  color: var(--choice-hue, var(--green));
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off']) .lesson-focus :is(.action-cue, .reply-preview) {
+    animation: answer-in 0.24s ease-out;
+  }
+}
+@media (orientation: portrait) and (max-height: 620px) {
+  html[data-mobile] .boardroom .workspace:has(.lesson-focus) .left .boardWrap {
+    height: min(100vw - 2 * var(--gap) + 2px, 39dvh);
+  }
+}
+/* Put the question above the extra controls when the board fills a short phone. */
+@media (orientation: portrait) and (max-height: 740px) {
+  html[data-mobile] .lesson-focus > :is(.lesson-check, .reply-preview, .reply-row, .lesson-quiz) {
+    order: -5;
+  }
+  html[data-mobile] .lesson-focus .lesson-check {
+    padding: 9px 11px;
+    gap: 0.48em;
+  }
+  html[data-mobile] .lesson-focus .lesson-prompt .piece-pattern {
+    width: 46px;
+  }
+}
 /* Keep the learner's decision visually stronger than the turn, tips and tools. */
 .pane.with-owl .owl-lesson.lesson-focus {
   gap: clamp(9px, 1.45vh, 18px);

@@ -772,7 +772,7 @@ function effect(b: Chess, m: Move, opening: boolean) {
 }
 
 const operaFinish = [
-  'Bring your last knight out toward the centre.',
+  'Bring out your last knight to attack d5 and guard e4.',
   'Move the bishop from c1 to line up the knight on f6 with its queen.',
   'Offer your knight to draw the pawn off c6.',
   'Take back with the bishop and give check.',
@@ -792,16 +792,20 @@ const tasks: Record<string, string[]> = {
   'c03-l04': ['Move the pawn to row 8 and choose a queen.'],
   'bw-transit': ['Castle on the side where the king can cross safely.'],
   'c03-l05': [
-    'Choose a new piece that checks the king and attacks the queen.',
+    'Push the f7 pawn to the last row. Choose a piece that attacks both king and queen.',
     'Take the queen with your new piece.',
   ],
   'c04-l01': [
     'Play Bxc6 by taking the knight with your bishop.',
     'Play O-O by castling toward the rook on h1.',
   ],
+  'c04-l04': [
+    'Defend your knight with a pawn. Keep the knight in the centre.',
+    'Take the bishop back with the pawn you just moved.',
+  ],
   'c04-l05': [
     'Move your queen to f6 with check.',
-    'Follow the king to row 5 with check.',
+    'Keep your queen in the same column. Check the king on row 5.',
     'Return the queen to the first checking square.',
     'Repeat your second check.',
     'Give the first check one more time.',
@@ -813,9 +817,23 @@ const tasks: Record<string, string[]> = {
     'Aim your bishop at the pawn on f7.',
     'Castle to tuck your king behind the pawns.',
   ],
+  'c05-l03': [
+    'Push the pawn in front of your king two squares. Save the g-pawn to block a check.',
+    'Block the check and attack the queen with one pawn move.',
+  ],
+  'c05-l04': [
+    'Open paths for your queen and bishop with a two-square pawn move.',
+    'Bring your queen to h5.',
+    'Aim your bishop at f7 so two pieces attack it.',
+    'Give checkmate before the knight can take your queen.',
+  ],
   'c06-l02': ['Push a pawn to attack the knight and bishop at once.', 'Take the target that stayed behind.'],
   'c06-l03': ['Take the rook with your queen and check whether the black knight can move.'],
   'bw-magnet': ['Give up a rook with check.', 'Give mate with your other rook.'],
+  'bw-clear': [
+    'Move your rook out of the pawn’s way with check.',
+    'Push the pawn into the square your rook left. Choose a queen.',
+  ],
   'c07-l02': [
     'Check along row 6 while the rook on a5 guards row 5.',
     'Use the rook on a5 to give the next check.',
@@ -823,21 +841,51 @@ const tasks: Record<string, string[]> = {
   ],
   'c08-l02': [
     'Push the pawn in front of your queen two squares.',
-    'Bring your bishop on c1 beyond the square your e-pawn will occupy.',
+    'Slide the bishop from c1 just one square past e3.',
     'Support d4 and open a path for your other bishop.',
     'Use the c-pawn to complete a triangle around d4.',
     'Bring out a knight that guards d4 and helps you prepare to castle.',
   ],
-  'c09-l03': ['Make room for your king to escape to h2.', 'Get out of check using the space you made.'],
+  'c08-l05': [
+    'Move the c-pawn one square to support a push to d5.',
+    'Attack the e4 pawn with your d-pawn.',
+    'Bring out the bishop from c8 so it controls e4.',
+    'Move the e-pawn one square to free your other bishop.',
+  ],
+  'bw-deviation': [
+    'Take the undefended e-pawn with your knight.',
+    'Return that knight to the square it came from.',
+    'Push your queen’s pawn two squares to take the centre.',
+  ],
+  'c09-l03': ['Move the h-pawn one square to free h2 for your king.', 'Escape to the square you made.'],
+  'c09-l04': [
+    'Use your c-pawn to attack the pawn on d5.',
+    'Take the rook at the far end of the open column.',
+  ],
+  'c09-l05': [
+    'Trade queens with check to reach a pawn ending.',
+    'Advance your pawn in column a.',
+    'Push that pawn to one step from promotion.',
+    'Push the pawn to the last row. Choose a queen to give check.',
+  ],
+  'bw-sleeping': [
+    'Bring out the knight on b1 to attack d5.',
+    'Pin a knight to the queen with your last bishop.',
+  ],
   'c10-l06': [
-    'Choose a new piece that attacks the king and queen together.',
+    'Push the c7 pawn to the last row. Choose a piece that attacks both king and queen.',
     'Take the queen to secure a draw.',
+  ],
+  'bw-distant': [
+    'Start the race with the pawn farthest from Black’s king.',
+    'Advance the same pawn one more square.',
+    'Push the pawn to the last row and choose a queen.',
   ],
   'c11-l03': operaFinish,
   'bw-opera': [
-    'Open the centre with the pawn in front of your king.',
+    'Push the pawn in front of your king two squares.',
     'Bring out a knight that attacks e5.',
-    'Challenge the centre with your queen’s pawn.',
+    'Push your queen’s pawn two squares to attack e5.',
     'Trade the central pawns by taking on e5.',
     'Take the bishop back with your queen.',
     'Bring out a bishop and aim it at f7.',
@@ -861,7 +909,7 @@ const tasks: Record<string, string[]> = {
     'Bring out a second attacker against the same pawn.',
   ],
   'bw-plan-test': [
-    'Make an escape square for your king before taking any material.',
+    'Push your pawn on the edge one square to give your king an escape.',
     'Step out of check using the space you made.',
   ],
   'bw-race-test': [
@@ -876,11 +924,12 @@ const tasks: Record<string, string[]> = {
     'Keep checking with your next attacker.',
     'Finish with the last attacker in line.',
   ],
+  'bw-repertoire': ['Trade pawns in the centre.', 'Bring out the bishop that can aim at h7.'],
   'bw-club-test': [
-    'Open with your king’s pawn.',
+    'Push your king’s pawn two squares.',
     'Bring out a knight to attack the central pawn.',
-    'Aim the bishop near the black king.',
-    'Bring out your other knight.',
+    'Aim a bishop at the pawn guarded only by Black’s king.',
+    'Bring out your other knight to defend your central pawn.',
     'Try the central knight capture from this game.',
     'Give a check with your bishop.',
     'Find mate with your other knight.',

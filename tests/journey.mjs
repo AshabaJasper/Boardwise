@@ -82,7 +82,7 @@ try {
   await click('Build the Italian Game')
   await page.locator('.owl-lesson').waitFor()
   await click('All lessons')
-  await click('Start from zero')
+  await click('Open lesson 1')
   await at('d4').waitFor()
   await click('Guided')
   await see('Click the white rook.')

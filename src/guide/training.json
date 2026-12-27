@@ -14,10 +14,10 @@
     {
       "image": "learn-spot",
       "title": "Spot the square",
-      "text": "Read the owl’s question. Tap a numbered square or its matching answer. Your piece stays put.",
+      "text": "Blue means Spot. Tap a number on the board or below the question. Your piece stays put.",
       "rect": [
         37.69,
-        24.87,
+        24.97,
         14.73,
         26.21
       ]
@@ -39,7 +39,7 @@
       "text": "Tap the rook, then the gold square. Rd7 means move the rook to column d, row 7.",
       "rect": [
         40.77,
-        21.7,
+        21.77,
         10.37,
         18.46
       ]
@@ -47,10 +47,10 @@
     {
       "image": "learn-check",
       "title": "Check your understanding",
-      "text": "Answer the short question. Tap Show me why to replay the move and see what changed.",
+      "text": "The last move saves the lesson. Try the optional question or tap Show me why for a replay.",
       "rect": [
         71.51,
-        59.54,
+        59.38,
         22.94,
         9.05
       ]
@@ -75,6 +75,17 @@
         56.06,
         87.71,
         20.77
+      ]
+    },
+    {
+      "image": "learn-predict",
+      "title": "Predict a reply",
+      "text": "Purple means Predict. Choose where Black’s pawn can go. Show reply plays the move on the board.",
+      "rect": [
+        35.68,
+        42.71,
+        28.69,
+        18.3
       ]
     }
   ],

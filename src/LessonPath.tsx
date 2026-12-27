@@ -559,7 +559,7 @@ export function LessonPath({ active, open, close, back }: Props) {
           <div className="lp-shortcuts">
             <button onClick={() => open(lessons[0].id, true)}>
               <RotateCcw />
-              Start from zero
+              Open lesson 1
             </button>
             <button onClick={() => go('study')}>
               <Crown />

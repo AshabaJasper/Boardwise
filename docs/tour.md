@@ -57,6 +57,10 @@ In **Learn → Meet the rook**, point to the square just above the rook. That’
 
 **Rd7** means “rook to d seven.” The capital **R** names the piece. The **d** at the bottom gives you the column. The **7** at the side gives you the row. Tap **Show me d7** to see where they meet, or move the rook there yourself.
 
+In **Spot** (blue), pick a number to answer without moving. In **Play** (green), pick the number where the piece should land, or move it yourself. **Predict** (purple) lets you guess the opponent’s reply. Check the arrow, then tap **Show reply** to play it.
+
+![Black is in check. The purple numbers ask where the pawn on c7 can block the queen.](screenshots/lesson-predict.png)
+
 ### See what changed
 
 Choose **Show me why**. Step through **Before**, **Move** and **Effect**. Look at the empty squares between the rook and the arrowhead.
@@ -109,7 +113,7 @@ Choose **Show me why → Slow** or jump between the three replay steps. To test 
 - **Free play** lets you move both colours from the lesson position. You can undo moves or reset that board. Switch between the tabs to compare your line and the exercise.
 - **Back to lesson** returns to the saved turn. Practice lines are temporary. Choose **Explore in Review** to take a line into the analysis tools.
 
-After finishing a lesson, use the green **Next lesson** button. If you answer the quick check correctly, **Enter** also works. The button skips finished lessons and goes back for earlier gaps when you reach the end.
+The last move saves the lesson. Choose **Next lesson** straight away or answer the optional quick check. After a correct answer, **Enter** also works. The button skips finished lessons and goes back for earlier gaps when you reach the end.
 
 ## Choose a short session
 

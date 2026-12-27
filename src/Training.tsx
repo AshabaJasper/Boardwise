@@ -8,7 +8,16 @@ import { usePassingMove } from './PassingMove'
 import { MoveTutorial } from './MoveTutorial'
 import { PracticeRoom } from './PracticeRoom'
 import './lesson-studio.css'
-import { PlayCircle, BookOpen, CheckCircle2, Zap, CornerDownLeft } from 'lucide-react'
+import {
+  PlayCircle,
+  BookOpen,
+  CheckCircle2,
+  Zap,
+  CornerDownLeft,
+  ScanEye,
+  Pointer,
+  Brain,
+} from 'lucide-react'
 import { Owl, Verdict, useDigits, TutorAudio, type Mood } from './Feedback'
 import { lessonFeedback } from './lessonFeedback'
 import { answerDiagram, diagram, moveDiagram, resultDiagram, references, type Diagram } from './lessonCues'
@@ -28,7 +37,17 @@ import {
 import { explain } from '../tutor.js'
 import { Stage } from './Stage'
 import { useDesk } from './desk'
-import { chapters, lessons, replay, aid, accepted, record, canEarn, type Attempt } from './academy'
+import {
+  chapters,
+  lessons,
+  replay,
+  aid,
+  accepted,
+  record,
+  canEarn,
+  pieceNames,
+  type Attempt,
+} from './academy'
 import { Puzzles, Lab, Study } from './Practice'
 import { RookGuide, PiecePattern, type Part } from './FirstMove'
 import Language from './Language'
@@ -76,6 +95,7 @@ type Option = Warmup['options'][number]
 
 function Spot({
   diagram,
+  action,
   skip,
   q,
   chosen,
@@ -87,6 +107,7 @@ function Spot({
   pulse,
 }: {
   diagram?: string
+  action: React.ReactNode
   skip?: () => void
   q: Warmup
   chosen?: Option
@@ -99,6 +120,7 @@ function Spot({
 }) {
   return (
     <section className="challenge lesson-check">
+      {action}
       <div className="lesson-prompt">
         {diagram && <PiecePattern id={diagram} />}
         <h3>{q.prompt}</h3>
@@ -166,7 +188,9 @@ function QuickQuiz({
   return (
     <section className="lesson-quiz">
       <div className="quiz-heading">
-        <Sparkles />
+        <div className="bonus-label">
+          <Sparkles /> Quick check · Optional
+        </div>
         <strong>{question}</strong>
       </div>
       <div className="lesson-options">
@@ -207,6 +231,7 @@ function Learn() {
   const [part, setPart] = useState<Part>('')
   const [clue, clueOn] = useState(false)
   const [hover, over] = useState('')
+  const [nudge, remind] = useState(0)
   const [frame, film] = useState(-1)
   const [reading, read] = useState<import('./Language').Part>()
   const [detail, showDetail] = useState<'answer' | 'prior' | 'idea'>()
@@ -259,6 +284,7 @@ function Learn() {
     const move = quickMoves[n]
     if (!move || !tappable) return
     over('')
+    remind(0)
     advance(move.lan, true)
   }
   const checking = inLesson && !decoding && complete && !!quiz && !solvedQuiz
@@ -270,6 +296,7 @@ function Learn() {
   function chooseSpot(o: Option) {
     setPart('')
     read(undefined)
+    remind(0)
     save({ spot: o.square, quick: !!(t.quick || (o.correct && choices.length && !step.auto)) })
     over('')
     clueOn(false)
@@ -490,6 +517,32 @@ function Learn() {
   const failed = !!t.feedback && !selected
   const missed = spotting && chosen && !chosen.correct
   const answered = !!chosen?.correct && !selected && !failed && !t.hint
+  const phase = spotting
+    ? step.auto
+      ? 'predict'
+      : 'spot'
+    : tappable
+      ? 'play'
+      : checking
+        ? 'bonus'
+        : undefined
+  useEffect(() => remind(0), [phase, l.id, lineKey, t.spot, t.attempt, clue])
+  const mover = current.turn() === 'w' ? 'White' : 'Black'
+  const ActionIcon = nudge || phase === 'play' ? Pointer : phase === 'predict' ? Brain : ScanEye
+  const action = phase && phase !== 'bonus' && (
+    <small role="status" key={phase + nudge} className={'action-cue' + (nudge ? ' remind' : '')}>
+      <ActionIcon />
+      {nudge
+        ? 'Choose a numbered square'
+        : phase === 'spot'
+          ? 'Pick a number · No move yet'
+          : phase === 'predict'
+            ? 'Pick a number for ' + mover
+            : 'Pick a number to move'}
+    </small>
+  )
+  const replyPiece =
+    step?.auto && answered ? current.get(step.move.slice(0, 2) as import('chess.js').Square) : undefined
   const isReply = !!step?.auto
   const happy = !!(!scene && ((complete && (!quizAnswer || solvedQuiz)) || answered || (guided && picked)))
   const mood: Mood = scene
@@ -516,7 +569,7 @@ function Learn() {
             : l.test
               ? 'Your challenge'
               : spotting
-                ? 'Pick a square'
+                ? 'Find the square'
                 : 'Make your move'
   const pins = tappable
     ? quickMoves.map((m, n) => ({
@@ -673,6 +726,12 @@ function Learn() {
             return true
           }
         }
+        // A number answers the question. Selecting the mover directly still
+        // starts a normal move. Other taps should leave the question in place.
+        if ((spotting || tappable) && (isReply || s !== start)) {
+          remind((n) => n + 1)
+          return true
+        }
         if (guided && !picked && s !== 'd4') {
           selectPart('R')
           return true
@@ -728,6 +787,7 @@ function Learn() {
       ) : (
         <div
           data-decoding={decoding || undefined}
+          data-lesson-phase={phase}
           className={'stack bw-lesson owl-lesson' + (scene ? '' : ' lesson-focus')}
           key={l.id + '-' + i}
         >
@@ -874,6 +934,7 @@ function Learn() {
             <>
               {spotting && q && (
                 <Spot
+                  action={action}
                   diagram={i === 0 && !l.test ? l.id : undefined}
                   skip={isReply ? undefined : showStep}
                   q={q}
@@ -892,12 +953,23 @@ function Learn() {
               )}
               {isReply ? (
                 <>
+                  {replyPiece && (
+                    <div className="reply-preview" role="status">
+                      <img alt="" src={'./' + replyPiece.color + replyPiece.type + '.svg'} />
+                      <strong>
+                        {mover}’s {pieceNames[replyPiece.type]}
+                      </strong>
+                      <span>
+                        {step.move.slice(0, 2)} <ArrowRight /> {step.move.slice(2, 4)}
+                      </span>
+                    </div>
+                  )}
                   <div className="row reply-row">
-                    <button className="primary" onClick={() => advance(step.move)}>
+                    <button className={answered ? 'primary' : 'link'} onClick={() => advance(step.move)}>
                       Show reply
                       <ArrowRight />
                     </button>
-                    <small>Take your time.</small>
+                    {decoding && <small>Take your time.</small>}
                   </div>
                 </>
               ) : (
@@ -906,6 +978,7 @@ function Learn() {
                     <>
                       {tappable ? (
                         <section className="challenge lesson-check quick-play">
+                          {action}
                           <h3>
                             <img alt="" src={'./' + quickMoves[0].color + quickMoves[0].piece + '.svg'} />
                             {pass ? 'Capture by landing on the square Black crossed.' : plan.task}

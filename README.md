@@ -77,7 +77,9 @@ No. The rook now guards that whole row. The king can stay on g8 for the moment, 
 
 ## Inside a lesson
 
-Tap a number or move a piece yourself. After a correct answer, **Why that square?** brings back the exact position the owl asked about. **Back to lesson** returns you to the move.
+**Blue · Spot** asks about a square. Tap its number and your piece stays put. **Green · Play** moves your piece. **Purple · Predict** asks where the other side will go. Choose a number, then tap **Show reply**.
+
+Your final move saves the lesson. The quick check is optional. **Why that square?** brings back the exact position the owl asked about.
 
 Need a clue? **Which piece?** marks the starting square. **Show arrow** points to the landing square in gold. After the move, **Show me why** replays the starting position, the move and its effect.
 

@@ -17,7 +17,7 @@ export default async function training({ page, open, click, move, shot, button }
   await shot(
     'learn-spot',
     'Spot the square',
-    'Read the owl’s question. Tap a numbered square or its matching answer. Your piece stays put.',
+    'Blue means Spot. Tap a number on the board or below the question. Your piece stays put.',
     square('d5'),
     { width: 500, x: 0.45, y: 0.38 },
   )
@@ -44,7 +44,7 @@ export default async function training({ page, open, click, move, shot, button }
   await shot(
     'learn-check',
     'Check your understanding',
-    'Answer the short question. Tap Show me why to replay the move and see what changed.',
+    'The last move saves the lesson. Try the optional question or tap Show me why for a replay.',
     button('Show me why'),
     { width: 560, x: 0.83, y: 0.64 },
   )
@@ -67,6 +67,14 @@ export default async function training({ page, open, click, move, shot, button }
     { width: 597, y: 0.665 },
   )
 
+  await open('learn', { train: { learn: { id: 'c01-l04', moves: ['d1a4'], cursor: 1 } } })
+  await shot(
+    'learn-predict',
+    'Predict a reply',
+    'Purple means Predict. Choose where Black’s pawn can go. Show reply plays the move on the board.',
+    page.locator('.lesson-check .options button').nth(1),
+    { width: 540, y: 0.52 },
+  )
   await open('puzzles', { train: { puzzles: { id: '02NvQ' } } })
   await shot(
     'puzzles-skill',
