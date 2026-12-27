@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useGuideOpen } from './guide/Help'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Chess, DEFAULT_POSITION, type Color } from 'chess.js'
 import {
   ArrowLeftRight,
@@ -484,6 +485,11 @@ function Match({
       warn('Could not save this file. ' + String(e))
     }
   }
+  const guideOpen = useGuideOpen()
+  // Use the same pause as the game toolbar. Keep the clock stopped until the player resumes.
+  useLayoutEffect(() => {
+    if (guideOpen && running && !done) pause()
+  }, [guideOpen, running, done])
   function pause() {
     const ms = elapsed()
     if (!timeout(ms)) store({ ...g, pending: ms }, !running)

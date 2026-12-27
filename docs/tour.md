@@ -200,3 +200,20 @@ In **Progress**, check what you solved independently and look for recurring mist
 - **Replay introduction** brings back the miniature board for another try.
 
 Ready for another game? Before each move, ask **“What did their last move make possible?”** Then look for a square you can protect while attacking something of theirs.
+
+## Refresh the in-app guide
+
+The **?** guide uses cropped screenshots of Boardwise running with sample data. Each target is measured when the screenshot is taken. The guide draws the arrow and outline at the displayed size.
+
+To update a topic, edit its [capture script](../tools/guide) and run the corresponding command from the repository root. Use a Chromium installation from Playwright. The script starts a local preview, creates a temporary browser profile and writes a contact sheet to the system temporary folder.
+
+```sh
+npx playwright install chromium
+npm run phone:build
+node tools/guide/capture.mjs dashboard
+node tools/guide/capture.mjs board
+node tools/guide/capture.mjs training
+node tools/guide/capture.mjs games
+```
+
+Inspect the contact sheets, then rebuild and run the [phone tests](phone.md#run-the-phone-build-locally) and `npm run test:guide`. Commit the changed guide scripts, [WebP files](../public/guide) and [step data](../src/guide) together. Use fictional positions, names and results. Keep pairing codes and personal data out of every screenshot.

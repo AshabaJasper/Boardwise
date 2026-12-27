@@ -1,0 +1,81 @@
+{
+  "board": [
+    {
+      "image": "board-where",
+      "title": "Find a square",
+      "text": "Letters name columns. Numbers name rows. Follow column b to row 2 to find b2.",
+      "rect": [
+        24.26,
+        36.53,
+        15.33,
+        27.27
+      ]
+    },
+    {
+      "image": "board-move",
+      "title": "Move a piece",
+      "text": "Tap the pawn on e2, then a dot such as e4. You can also drag the piece there.",
+      "rect": [
+        50.41,
+        12.27,
+        11.06,
+        19.68
+      ]
+    },
+    {
+      "image": "board-draw",
+      "title": "Draw a plan in Review",
+      "text": "Right-drag on a computer. On a phone, tap Draw and drag. Repeat to erase. Turn Draw off to move.",
+      "rect": [
+        68.5,
+        89.59,
+        10.91,
+        8.75
+      ]
+    },
+    {
+      "image": "board-keyboard",
+      "title": "Type a move",
+      "text": "Choose Keyboard. Type the start and end squares, like e2e4, then choose Play move.",
+      "rect": [
+        25.45,
+        83.1,
+        29.13,
+        11.22
+      ]
+    },
+    {
+      "image": "board-replay",
+      "title": "Watch the last move",
+      "text": "Watch replays the last move in Review. The turn label tells you who plays next.",
+      "rect": [
+        32.09,
+        87.64,
+        11.81,
+        8.95
+      ]
+    },
+    {
+      "image": "board-flip",
+      "title": "See the other side",
+      "text": "Flip puts the other colour at the bottom. The squares keep their names. Flip again to switch back.",
+      "rect": [
+        45.41,
+        86.37,
+        9.05,
+        9.11
+      ]
+    },
+    {
+      "image": "board-danger",
+      "title": "Check for danger",
+      "text": "Attacks marks squares the other side controls. Try it before moving your king.",
+      "rect": [
+        55.69,
+        87.7,
+        12.71,
+        8.72
+      ]
+    }
+  ]
+}

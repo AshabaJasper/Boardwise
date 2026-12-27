@@ -85,6 +85,16 @@ Need a clue? **Which piece?** marks the starting square. **Show arrow** points t
 
 There are **103 lessons across 12 chapters**. Use **Practise this position** to try both sides without losing your place. [Watch a passing capture with sound](https://github.com/AshabaJasper/Boardwise/releases/download/v1.6.0/Boardwise-practice.webm) · [See the chapter map](docs/tour.md#catch-a-passing-pawn)
 
+## Find your way around
+
+Open **?** in the top bar or press **?** on your keyboard. On a phone, tap **Guide** in the navigation bar, then **All topics** to switch sections. You can also open the guide from the introduction.
+
+- Tap the gold outline or **Next** to follow a walkthrough. Tap the picture outside the outline to enlarge it.
+- Search for a control or a chess term like **clock**, **Rd7** or **arrow**. Try **Board basics** for the icons under the board.
+- Close with **×** or **Esc**. You keep your place and your unaided score. A live game pauses until you choose **Resume game**.
+
+All 13 topics work offline. [How to refresh the guide screenshots](docs/tour.md#refresh-the-in-app-guide)
+
 ## Learn to see the reply
 
 Imagine your move, their reply and your next move. That’s **Calculation**. What can White take once Black’s king moves?
@@ -191,6 +201,7 @@ Development uses a separate profile. The first build downloads tools and depende
 | `npm run test:puzzles` | Check the rendered board, owl, move arrows and highlights for every puzzle in Puzzles and Calculation, including alternate checkmates. Uses the same Chromium install. |
 | `npm run phone:build` | Build the installable app with its offline cache list in `phone-dist/`. |
 | `npm run phone:preview` | Preview it locally at `http://127.0.0.1:4178/Boardwise/?offline=1`. |
+| `npm run test:guide` | Check every visual guide picture and arrow in Chromium and WebKit with the phone preview running. |
 | `npm run phone:test` | Run [mobile browser checks](docs/phone.md#run-the-phone-build-locally) against the preview. |
 | `npm run build` | Produce the local renderer and refresh icons and notices. |
 | `npm run ui` | Run ten Electron suites against a built renderer with disposable profiles. |

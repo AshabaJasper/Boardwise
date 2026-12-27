@@ -10,13 +10,14 @@ import {
   Zap,
   RotateCcw,
 } from 'lucide-react'
+import { HelpButton } from './guide/Help'
 import { useDesk } from './desk'
 import { recommendation, startPatch } from './journey'
 import { Burst, Owl, TutorAudio, useDigits } from './Feedback'
 import { Woodland } from './Woodland'
 import { cue } from './sound'
 import './onboarding.css'
-import {phone, PhoneInstall} from './PhoneInstall'
+import { phone, PhoneInstall } from './PhoneInstall'
 import { LinkDevice } from './SyncCard'
 
 const squares = Array.from('4321', (r) => Array.from('abcd', (f) => f + r)).flat()
@@ -114,6 +115,7 @@ export function Onboarding() {
           ))}
         </div>
         <div>
+          <HelpButton />
           <TutorAudio compact />
           <button className="link" onClick={replay ? () => visit('settings') : home}>
             {replay ? 'Back to settings' : 'Skip intro'} <ArrowRight size={17} />
@@ -226,9 +228,13 @@ export function Onboarding() {
       </div>
       <div className="intro-foot">
         {phone && !replay && <LinkDevice compact />}
-        {phone ? <PhoneInstall compact /> : finish
-          ? 'Today keeps track of your practice. Settings lets you replay this intro.'
-          : 'Try as often as you like. This won’t affect your score.'}
+        {phone ? (
+          <PhoneInstall compact />
+        ) : finish ? (
+          'Today keeps track of your practice. Settings lets you replay this intro.'
+        ) : (
+          'Try as often as you like. This won’t affect your score.'
+        )}
       </div>
     </div>
   )

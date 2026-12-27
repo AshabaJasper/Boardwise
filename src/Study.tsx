@@ -4,6 +4,7 @@ import { Pause, Play, RotateCcw } from 'lucide-react'
 import study from '../content/kh7.json'
 import { LineProgress } from './LineProgress'
 import { Stage } from './Stage'
+import { useGuideOpen } from './guide/Help'
 import { PracticeGuide, delayedReply, practiceTrail, lastFact } from './PracticeGuide'
 import { cue } from './sound'
 import { useDesk } from './desk'
@@ -49,6 +50,7 @@ export function escape(finish: string[], square: Square) {
 }
 
 export default function Study() {
+  const guideOpen = useGuideOpen()
   const { p, set, review, play, go } = useDesk()
   const t = p.train.study || {},
     branch: number = t.branch ?? 2,
@@ -107,9 +109,9 @@ export default function Study() {
     })
   }
   useEffect(() => {
-    if (!running || mate || free) return
+    if (guideOpen || !running || mate || free) return
     return delayedReply(() => step(next, true), 1900)
-  }, [running, next, mode, branch, i, cursor, mate, t])
+  }, [guideOpen, running, next, mode, branch, i, cursor, mate, t])
   const h =
     !free && !auto && live && !mate && next
       ? aid(pos, next, t.hint || 0, 'Which open line points at the king? Check every possible escape.')

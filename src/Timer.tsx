@@ -1,3 +1,4 @@
+import { useGuideOpen } from './guide/Help'
 import { useEffect } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { useDesk, locked } from './desk'
@@ -12,7 +13,8 @@ export function phase(p: any) {
 export function Timer({ mini = false }: { mini?: boolean }) {
   const { p, set } = useDesk()
   const { name, text, min, sec, left } = phase(p)
-  const running = p.timer?.running && !locked(p)
+  const guideOpen = useGuideOpen()
+  const running = p.timer?.running && !locked(p) && !guideOpen
   useEffect(() => {
     if (!mini || !running) return
     let last = performance.now()

@@ -1,0 +1,285 @@
+{
+  "learn": [
+    {
+      "image": "learn-path",
+      "title": "Pick a lesson",
+      "text": "Open All lessons. Choose a chapter, then tap a lesson. Start with Meet the rook.",
+      "rect": [
+        7.42,
+        38.84,
+        39.14,
+        40.46
+      ]
+    },
+    {
+      "image": "learn-spot",
+      "title": "Spot the square",
+      "text": "Read the owl’s question. Tap a numbered square or its matching answer. Your piece stays put.",
+      "rect": [
+        37.69,
+        24.94,
+        14.73,
+        26.21
+      ]
+    },
+    {
+      "image": "learn-hint",
+      "title": "Get a clue",
+      "text": "Tap Hint → Which piece? → Show arrow. A move you solve with help counts as practice.",
+      "rect": [
+        1.54,
+        30.68,
+        47.74,
+        15.69
+      ]
+    },
+    {
+      "image": "learn-play",
+      "title": "Make your move",
+      "text": "Tap the rook, then the gold square. Rd7 means move the rook to column d, row 7.",
+      "rect": [
+        40.77,
+        21.75,
+        10.37,
+        18.46
+      ]
+    },
+    {
+      "image": "learn-check",
+      "title": "Check your understanding",
+      "text": "Answer the short question. Tap Show me why to replay the move and see what changed.",
+      "rect": [
+        71.51,
+        59.54,
+        22.94,
+        9.05
+      ]
+    },
+    {
+      "image": "learn-practise",
+      "title": "Try a different idea",
+      "text": "Open Practise this position. Rehearse the lesson or try both sides with Free play.",
+      "rect": [
+        50.67,
+        38.16,
+        44.8,
+        13.91
+      ]
+    },
+    {
+      "image": "learn-next",
+      "title": "Keep going",
+      "text": "Next lesson opens your next unfinished lesson. Choose Replay to try this one again.",
+      "rect": [
+        6.08,
+        56.06,
+        87.71,
+        20.77
+      ]
+    }
+  ],
+  "puzzles": [
+    {
+      "image": "puzzles-skill",
+      "title": "Pick a skill",
+      "text": "Try Quick wins for one or two moves. Pick Mixed to work out the idea on your own.",
+      "rect": [
+        35.28,
+        23.11,
+        29.57,
+        21.56
+      ]
+    },
+    {
+      "image": "puzzles-filters",
+      "title": "Set a goal",
+      "text": "Open Filters. Choose Mate in one for a one-move win, then tap Start practice.",
+      "rect": [
+        7.42,
+        54.8,
+        85.11,
+        12.54
+      ]
+    },
+    {
+      "image": "puzzles-clue",
+      "title": "Look for a strong move",
+      "text": "Play the colour shown. Tap Hint for a clue, or Reveal move to see the solution.",
+      "rect": [
+        4.36,
+        49.14,
+        39.44,
+        13.68
+      ]
+    },
+    {
+      "image": "puzzles-mate",
+      "title": "Found a different win?",
+      "text": "A different checkmate counts. Here the rook captures on e1 and traps the king on d1.",
+      "rect": [
+        38.78,
+        7.04,
+        12.41,
+        22.06
+      ]
+    },
+    {
+      "image": "puzzles-explain",
+      "title": "See why it worked",
+      "text": "Tap Why this move worked for a diagram. Review line lets you explore other moves.",
+      "rect": [
+        7.86,
+        71.91,
+        84.39,
+        11.04
+      ]
+    }
+  ],
+  "lab": [
+    {
+      "image": "lab-route",
+      "title": "Think one reply ahead",
+      "text": "Picture your move, their reply, then your next move. In the example, tap a numbered answer.",
+      "rect": [
+        37.3,
+        42.27,
+        25.35,
+        30.16
+      ]
+    },
+    {
+      "image": "lab-reply",
+      "title": "Take their side",
+      "text": "The knight attacks both king and queen. Tap where the king can escape, then take the queen.",
+      "rect": [
+        58.7,
+        10.19,
+        14.43,
+        25.61
+      ]
+    },
+    {
+      "image": "lab-settings",
+      "title": "Start a drill",
+      "text": "Start with two decisions in Guided. Frozen board keeps the pieces still as you play both sides.",
+      "rect": [
+        51.04,
+        14.36,
+        43.81,
+        13.13
+      ]
+    },
+    {
+      "image": "lab-predict",
+      "title": "Guess before you look",
+      "text": "Play a move. Think of the best reply before tapping Show reply, then play your next move.",
+      "rect": [
+        6.69,
+        48.93,
+        86.58,
+        11.35
+      ]
+    },
+    {
+      "image": "lab-evaluate",
+      "title": "Who is ahead?",
+      "text": "Choose the stronger side or Level for a tie. Tap Submit prediction to see your result.",
+      "rect": [
+        31.08,
+        51.62,
+        11.66,
+        11.97
+      ]
+    },
+    {
+      "image": "lab-compare",
+      "title": "Compare the moves",
+      "text": "Pick a move in Yours or Training. The board and the owl follow the line you choose.",
+      "rect": [
+        8.85,
+        62.79,
+        41.05,
+        9.85
+      ]
+    },
+    {
+      "image": "lab-plans",
+      "title": "Compare two ideas",
+      "text": "In Quiet plans, play a move and reply. Note a benefit and a risk. Save and try another idea.",
+      "rect": [
+        6.09,
+        66.25,
+        87.94,
+        11.53
+      ]
+    }
+  ],
+  "arena": [
+    {
+      "image": "arena-trap",
+      "title": "Train one skill at a time",
+      "text": "Open Challenge room in Puzzles. Start with Beat the trap or tap Shuffle skills for a mix.",
+      "rect": [
+        5.76,
+        34.49,
+        68.4,
+        62.22
+      ]
+    },
+    {
+      "image": "arena-danger",
+      "title": "Spot the danger",
+      "text": "Tap the square White threatens. Here the queen on h5 and bishop on c4 both target f7.",
+      "rect": [
+        26.9,
+        59.23,
+        11.03,
+        19.63
+      ]
+    },
+    {
+      "image": "arena-reply",
+      "title": "What if you miss it?",
+      "text": "Here the knight failed to stop the attack. Tap Show reply to see how White wins.",
+      "rect": [
+        6.69,
+        60.34,
+        86.58,
+        11.35
+      ]
+    },
+    {
+      "image": "arena-try",
+      "title": "Read the counterattack",
+      "text": "White took the pawn and won. Tap Try again and block the queen with your pawn instead.",
+      "rect": [
+        26.9,
+        59.23,
+        11.03,
+        19.63
+      ]
+    },
+    {
+      "image": "arena-next",
+      "title": "Make it stick",
+      "text": "Retry without help or move on with Next challenge. All challenges takes you back to the list.",
+      "rect": [
+        3.41,
+        67.64,
+        73.01,
+        14.56
+      ]
+    },
+    {
+      "image": "arena-exits",
+      "title": "Why can’t the king escape?",
+      "text": "In Close every exit, deliver checkmate. Tap a square beside the king to see why it’s blocked.",
+      "rect": [
+        7.45,
+        56.91,
+        7.96,
+        14.15
+      ]
+    }
+  ]
+}

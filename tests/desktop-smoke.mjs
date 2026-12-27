@@ -63,6 +63,20 @@ let win = await open()
 try {
   await win.button('Skip intro')
   await win.button('Start lesson')
+  await win.click('nav .bw-help')
+  await win.check(
+    () =>
+      document.querySelector('.vg-title h2')?.textContent === 'Learn' &&
+      document.querySelector('.vg-shot img')?.naturalWidth > 0,
+  )
+  await win.click('.vg-spot')
+  await win.check(
+    () =>
+      document.querySelector('.vg-shot img')?.src.endsWith('/guide/learn-spot.webp') &&
+      document.querySelector('.vg-shot img').naturalWidth > 0,
+  )
+  await win.click('.vg-top .vg-dismiss')
+  await win.check(() => !document.querySelector('dialog.vg'))
   await win.square('d4')
   await win.square('d7')
   await win.check(async () => (await window.bw.load())?.done?.['c01-l01'])

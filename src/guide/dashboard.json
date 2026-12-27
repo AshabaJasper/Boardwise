@@ -1,0 +1,263 @@
+{
+  "home": [
+    {
+      "image": "home-start",
+      "title": "Start with one lesson",
+      "text": "Start lesson opens the next board. Pick All lessons to choose a different topic.",
+      "rect": [
+        4.52,
+        57.24,
+        20.57,
+        10.93
+      ]
+    },
+    {
+      "image": "home-warmup",
+      "title": "Try a quick warm-up",
+      "text": "Tap the number where the piece can go. Here the rook can slide straight up to 2.",
+      "rect": [
+        15.81,
+        24.31,
+        9.41,
+        16.73
+      ]
+    },
+    {
+      "image": "home-next",
+      "title": "Follow the winning move",
+      "text": "Follow the green line, then tap Next piece. Solve all three to collect three stars.",
+      "rect": [
+        48.32,
+        69.41,
+        19.72,
+        10.22
+      ]
+    },
+    {
+      "image": "home-tools",
+      "title": "Find another activity",
+      "text": "All tools lists every activity. To return, tap Boardwise. On phones, open More first.",
+      "rect": [
+        73.92,
+        9.82,
+        14.03,
+        9.46
+      ]
+    }
+  ],
+  "today": [
+    {
+      "image": "today-continue",
+      "title": "Pick up your lesson",
+      "text": "Tap Continue learning to pick up your lesson. The strip tracks your chapter.",
+      "rect": [
+        7.09,
+        72.62,
+        27.84,
+        10.82
+      ]
+    },
+    {
+      "image": "today-plan",
+      "title": "Set your practice time",
+      "text": "Pick 10, 25 or 45 minutes. The plan splits your time between recall, a lesson and puzzles.",
+      "rect": [
+        73.43,
+        8.97,
+        9.49,
+        8.82
+      ]
+    },
+    {
+      "image": "today-recall",
+      "title": "Bring back an old move",
+      "text": "Tap Recall to retry an earlier move. Here, two positions are due for review.",
+      "rect": [
+        4.63,
+        24.85,
+        28.63,
+        31.69
+      ]
+    },
+    {
+      "image": "today-timer",
+      "title": "Keep time as you practise",
+      "text": "Tap Start routine for a countdown, then pick a tile. Tap Pause routine for a break.",
+      "rect": [
+        4.19,
+        60.21,
+        22.89,
+        10.61
+      ]
+    },
+    {
+      "image": "today-week",
+      "title": "Plan your first week",
+      "text": "Tap a day for its activities. On day 7, play a game and review one move that surprised you.",
+      "rect": [
+        82.37,
+        26.9,
+        7.95,
+        14.13
+      ]
+    }
+  ],
+  "progress": [
+    {
+      "image": "progress-badges",
+      "title": "Earn a chapter badge",
+      "text": "Finish every lesson in a chapter to earn its badge. Tap Up next to keep going.",
+      "rect": [
+        4.62,
+        54.02,
+        18.64,
+        9.8
+      ]
+    },
+    {
+      "image": "progress-solo",
+      "title": "Read your puzzle score",
+      "text": "Here, 7 of 10 tries were solo solves. Hints, reveals, skips and misses count as tries too.",
+      "rect": [
+        82.63,
+        38.21,
+        12.39,
+        6.86
+      ]
+    },
+    {
+      "image": "progress-tactics",
+      "title": "Spot a tricky tactic",
+      "text": "In Tactics by theme, 3/5 means you solved three fork puzzles on your own in five tries.",
+      "rect": [
+        83.05,
+        75.43,
+        11.78,
+        6.9
+      ]
+    },
+    {
+      "image": "progress-predict",
+      "title": "See how far you predicted",
+      "text": "Calculation counts your correct decisions before a hint or miss. Here, that’s 3 out of 4.",
+      "rect": [
+        83.7,
+        73.54,
+        11.16,
+        6.86
+      ]
+    },
+    {
+      "image": "progress-focus",
+      "title": "Choose a skill to practise",
+      "text": "Tap Practise Fork to try a puzzle where one piece attacks two targets at once.",
+      "rect": [
+        8.57,
+        78.8,
+        83.04,
+        13.7
+      ]
+    },
+    {
+      "image": "progress-game",
+      "title": "Replay a finished game",
+      "text": "Tap a game under Game record. In Review, try a different move where things went wrong.",
+      "rect": [
+        6.9,
+        64.14,
+        86.37,
+        12.5
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "image": "settings-pace",
+      "title": "Jump into a move",
+      "text": "Try Move first to skip the opening question on your turns. You can still predict replies.",
+      "rect": [
+        89.26,
+        21.19,
+        6.97,
+        7.21
+      ]
+    },
+    {
+      "image": "settings-board",
+      "title": "Make the board your own",
+      "text": "Choose your square colours and try Move rook. Appearance switches between light and dark.",
+      "rect": [
+        72.62,
+        66.72,
+        22.43,
+        11.53
+      ]
+    },
+    {
+      "image": "settings-motion",
+      "title": "Keep the highlights",
+      "text": "Adjust Text size. Turn on Reduce motion to skip animations and keep highlights.",
+      "rect": [
+        88.35,
+        65.37,
+        6.85,
+        7.09
+      ]
+    },
+    {
+      "image": "settings-sound",
+      "title": "Set your sound level",
+      "text": "Turn on lesson or move sounds, raise Volume and tap Test sound to hear the result.",
+      "rect": [
+        76.61,
+        15.8,
+        18.67,
+        9.73
+      ]
+    },
+    {
+      "image": "settings-link",
+      "title": "Continue on your phone",
+      "text": "On your laptop, choose Enable sync, then Pair a phone. On your phone, tap Link this device.",
+      "rect": [
+        5.69,
+        60.38,
+        24.6,
+        11.92
+      ]
+    },
+    {
+      "image": "settings-backup",
+      "title": "Keep a safe copy",
+      "text": "Save backup includes games and notes. Preview a backup before replacing your current record.",
+      "rect": [
+        6.02,
+        34.03,
+        42.05,
+        9.97
+      ]
+    },
+    {
+      "image": "settings-replay",
+      "title": "Replay the introduction",
+      "text": "Play the first tutorial again and keep your progress. Quick start takes you to the warm-up.",
+      "rect": [
+        24.99,
+        9.6,
+        27.31,
+        9.41
+      ]
+    },
+    {
+      "image": "settings-reset",
+      "title": "Reset your profile safely",
+      "text": "Clear learning data asks first. Save a copy before you erase this profile and unlink it.",
+      "rect": [
+        10.19,
+        81.24,
+        24.74,
+        9.74
+      ]
+    }
+  ]
+}

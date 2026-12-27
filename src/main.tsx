@@ -34,6 +34,8 @@ import './first-move.css'
 import './feedback.css'
 import './teaching.css'
 import './journey.css'
+import { GuideHost } from './guide/VisualGuide'
+import { HelpButton } from './guide/Help'
 const links = [
   ['today', 'Today', CalendarDays],
   ['learn', 'Learn', BookOpen],
@@ -228,6 +230,18 @@ function App({ data, info }: { data: any; info: Info }) {
     window.addEventListener('unhandledrejection', handle)
     return () => window.removeEventListener('unhandledrejection', handle)
   }, [])
+  function visit(id: string) {
+    menu.current?.close()
+    if (id === 'home') go('learn', { guideOpen: true })
+    else if (id === 'arena') go('puzzles', { arenaOpen: true })
+    else if (id === 'coach') {
+      if (welcome) {
+        const l = lessons.find((l) => l.id === p.train.learn?.id) || lessons[0]
+        ask({ fen: l.fen, moves: p.train.learn?.moves || [], title: l.title })
+      } else ask(current.current)
+    } else if (id === 'learn' && welcome) go('learn', startPatch(p, recommendation(p).lesson))
+    else go(id)
+  }
   function tab([id, label, Icon]: (typeof links)[number]) {
     return (
       <button
@@ -239,16 +253,7 @@ function App({ data, info }: { data: any; info: Info }) {
           !welcome && id === p.page && !(phone && p.arenaOpen && id === 'puzzles') ? 'page' : undefined
         }
         disabled={locked(p) && id !== 'play'}
-        onClick={() => {
-          menu.current?.close()
-          if (id === 'coach') {
-            if (welcome) {
-              const l = lessons.find((l) => l.id === p.train.learn?.id) || lessons[0]
-              ask({ fen: l.fen, moves: p.train.learn?.moves || [], title: l.title })
-            } else ask(current.current)
-          } else if (id === 'learn' && welcome) go('learn', startPatch(p, recommendation(p).lesson))
-          else go(id)
-        }}
+        onClick={() => visit(id)}
       >
         <Icon />
         <span>{label}</span>
@@ -276,87 +281,96 @@ function App({ data, info }: { data: any; info: Info }) {
   return (
     <SyncContext.Provider value={sync}>
       <Desk.Provider value={{ p, set, go, play, review, current, ask, notify, replace, info }}>
-        <PairingLink />
-        {!intro &&
-          (phone ? (
-            <>
-              <nav aria-label="Workspaces" className="phone-tabs">
-                {links.filter(([id]) => primaryTabs.has(id)).map(tab)}
-                <button
-                  disabled={locked(p)}
-                  aria-haspopup="dialog"
-                  aria-controls="phone-menu"
-                  aria-label="More"
-                  aria-current={welcome || !primaryTabs.has(p.page) || p.arenaOpen ? 'page' : undefined}
-                  onClick={() => menu.current?.showModal()}
+        <GuideHost
+          phone={phone}
+          visit={visit}
+          intro={!!intro}
+          current={intro || welcome ? 'home' : p.page === 'puzzles' && p.arenaOpen ? 'arena' : p.page}
+        >
+          <PairingLink />
+          {!intro &&
+            (phone ? (
+              <>
+                <nav aria-label="Workspaces" className="phone-tabs">
+                  {links.filter(([id]) => primaryTabs.has(id)).map(tab)}
+                  <HelpButton label />
+                  <button
+                    disabled={locked(p)}
+                    aria-haspopup="dialog"
+                    aria-controls="phone-menu"
+                    aria-label="More"
+                    aria-current={welcome || !primaryTabs.has(p.page) || p.arenaOpen ? 'page' : undefined}
+                    onClick={() => menu.current?.showModal()}
+                  >
+                    <LayoutGrid />
+                    <span>More</span>
+                  </button>
+                </nav>
+                <dialog
+                  ref={menu}
+                  className="phone-sheet"
+                  id="phone-menu"
+                  aria-label="More workspaces"
+                  onClick={(e) => {
+                    if (e.target === e.currentTarget) menu.current?.close()
+                  }}
                 >
-                  <LayoutGrid />
-                  <span>More</span>
-                </button>
-              </nav>
-              <dialog
-                ref={menu}
-                className="phone-sheet"
-                id="phone-menu"
-                aria-label="More workspaces"
-                onClick={(e) => {
-                  if (e.target === e.currentTarget) menu.current?.close()
-                }}
-              >
-                <div>
-                  <div className="phone-heading">
-                    {home}
-                    <button aria-label="Close menu" onClick={() => menu.current?.close()}>
-                      <X />
-                    </button>
+                  <div>
+                    <div className="phone-heading">
+                      {home}
+                      <button aria-label="Close menu" onClick={() => menu.current?.close()}>
+                        <X />
+                      </button>
+                    </div>
+                    <Timer mini />
+                    <div className="phone-choices">
+                      <button
+                        className="nav-arena"
+                        aria-current={p.arenaOpen ? 'page' : undefined}
+                        onClick={() => {
+                          menu.current?.close()
+                          go('puzzles', { arenaOpen: true })
+                        }}
+                      >
+                        <Trophy />
+                        <span>Challenge room</span>
+                      </button>
+                      {links.filter(([id]) => !primaryTabs.has(id)).map(tab)}
+                    </div>
                   </div>
-                  <Timer mini />
-                  <div className="phone-choices">
-                    <button
-                      className="nav-arena"
-                      aria-current={p.arenaOpen ? 'page' : undefined}
-                      onClick={() => {
-                        menu.current?.close()
-                        go('puzzles', { arenaOpen: true })
-                      }}
-                    >
-                      <Trophy />
-                      <span>Challenge room</span>
-                    </button>
-                    {links.filter(([id]) => !primaryTabs.has(id)).map(tab)}
-                  </div>
-                </div>
-              </dialog>
-            </>
-          ) : (
-            <nav aria-label="Workspaces">
-              {home}
-              <Timer mini />
-              {links.map(tab)}
-            </nav>
-          ))}
-        <main className={intro ? 'first-run' : undefined}>
-          <Boundary key={intro ? 'intro' : welcome ? 'guide' : p.page}>
-            {intro ? (
-              <Onboarding />
-            ) : welcome ? (
-              <QuickStart />
-            ) : ['play', 'review'].includes(p.page) ? (
-              <Games />
-            ) : p.page === 'coach' ? (
-              <Coach />
-            ) : ['today', 'progress', 'settings'].includes(p.page) ? (
-              <Journal />
+                </dialog>
+              </>
             ) : (
-              <Training />
-            )}
-          </Boundary>
-        </main>
-        {(saveError || message) && (
-          <button role="status" onClick={() => note('')} className="toast">
-            {saveError || message}
-          </button>
-        )}
+              <nav aria-label="Workspaces">
+                {home}
+                <Timer mini />
+                {links.map(tab)}
+                <HelpButton />
+              </nav>
+            ))}
+          <main className={intro ? 'first-run' : undefined}>
+            <Boundary key={intro ? 'intro' : welcome ? 'guide' : p.page}>
+              {intro ? (
+                <Onboarding />
+              ) : welcome ? (
+                <QuickStart />
+              ) : ['play', 'review'].includes(p.page) ? (
+                <Games />
+              ) : p.page === 'coach' ? (
+                <Coach />
+              ) : ['today', 'progress', 'settings'].includes(p.page) ? (
+                <Journal />
+              ) : (
+                <Training />
+              )}
+            </Boundary>
+          </main>
+          {(saveError || message) && (
+            <button role="status" onClick={() => note('')} className="toast">
+              {saveError || message}
+            </button>
+          )}
+        </GuideHost>
       </Desk.Provider>
     </SyncContext.Provider>
   )

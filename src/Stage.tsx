@@ -7,6 +7,7 @@ import { useInlineOwl } from './InlineOwl'
 import { cue } from './sound'
 import { traceLine } from './trails'
 import { illegal } from '../tutor.js'
+import { useGuideOpen } from './guide/Help'
 import { useDesk, locked } from './desk'
 import { pieceNames, obstacle, replay } from './academy'
 import { BoardArrows } from './BoardArrows'
@@ -203,7 +204,8 @@ export function Stage(props: Props) {
   )
   const answering = !!qa.overlay
   const symbol = guidedHistory && !answering ? reading : undefined
-  const inspecting = !!(qa.inspecting || watching || symbol)
+  const guideOpen = useGuideOpen()
+  const inspecting = !!(guideOpen || qa.inspecting || watching || symbol)
   useLayoutEffect(() => props.onInspect?.(inspecting), [inspecting, props.onInspect])
   useLayoutEffect(() => {
     read(undefined)

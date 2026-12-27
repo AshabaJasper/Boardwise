@@ -9,7 +9,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  CircleHelp,
   Clock3,
   Compass,
   Crown,
@@ -29,6 +28,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { chapters, lessons, replay, type Lesson } from './academy'
+import { HelpButton } from './guide/Help'
 import { useDesk } from './desk'
 import { Owl } from './Feedback'
 import { goals } from './lessonGoals'
@@ -306,14 +306,7 @@ export function LessonPath({ active, open, close, back }: Props) {
             </button>
           )}
         </div>
-        <button
-          onClick={() => go('learn', { guideOpen: true })}
-          aria-label="Guide"
-          title="Quick start · How Boardwise works"
-        >
-          <CircleHelp />
-          <span>Guide</span>
-        </button>
+        <HelpButton label />
       </div>
       <div className="lp-body">
         <div className="lp-chart">
