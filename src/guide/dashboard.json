@@ -52,7 +52,7 @@
       "text": "Tap Continue learning to pick up your lesson. The strip tracks your chapter.",
       "rect": [
         7.09,
-        72.62,
+        72.63,
         27.84,
         10.82
       ]
@@ -63,7 +63,7 @@
       "text": "Pick 10, 25 or 45 minutes. The plan splits your time between recall, a lesson and puzzles.",
       "rect": [
         73.43,
-        8.97,
+        8.99,
         9.49,
         8.82
       ]
@@ -74,7 +74,7 @@
       "text": "Tap Recall to retry an earlier move. Here, two positions are due for review.",
       "rect": [
         4.63,
-        24.85,
+        24.86,
         28.63,
         31.69
       ]
@@ -85,7 +85,7 @@
       "text": "Tap Start routine for a countdown, then pick a tile. Tap Pause routine for a break.",
       "rect": [
         4.19,
-        60.21,
+        60.22,
         22.89,
         10.61
       ]
@@ -96,9 +96,31 @@
       "text": "Tap a day for its activities. On day 7, play a game and review one move that surprised you.",
       "rect": [
         82.37,
-        26.9,
+        26.93,
         7.95,
         14.13
+      ]
+    },
+    {
+      "image": "today-focus",
+      "title": "Practise a recurring mistake",
+      "text": "The gold marks show games with this pattern. Retry my move brings back your turn. Two solo solves complete the focus.",
+      "rect": [
+        1.57,
+        43.94,
+        30.8,
+        18.57
+      ]
+    },
+    {
+      "image": "today-lesson",
+      "title": "Train the same skill",
+      "text": "Start lesson teaches that idea. Tap Fresh puzzle to test it in another position.",
+      "rect": [
+        67.62,
+        43.94,
+        30.8,
+        18.57
       ]
     }
   ],

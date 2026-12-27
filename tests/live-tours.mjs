@@ -32,6 +32,8 @@ async function verify(browserType, phone) {
           'review',
           'page',
           'retries',
+          'owlMemory',
+          'owlCache',
           'routine',
         ].map((k) => [k, p[k]]),
       )

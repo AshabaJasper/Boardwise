@@ -31,6 +31,7 @@ import { BadgeShelf } from './LessonTrack'
 import { goalFor, recommendation, startPatch } from './journey'
 import { chapters, lessons, dueNow, readable, replay, type Attempt, puzzles } from './academy'
 import { sideAt, names, winner, type Game } from './match'
+import { useDailyFocus } from './DailyFocus'
 import { Timer, phase } from './Timer'
 import type { Square } from 'chess.js'
 import { DailyGoal, Morning, RematchArt } from './DailyArt'
@@ -127,6 +128,7 @@ function Daily() {
     const t = setInterval(() => time(Date.now()), 15000)
     return () => clearInterval(t)
   }, [])
+  const focus = useDailyFocus()
   const { tries, weakness } = summary(p)
   const due = dueNow(tries, now)
   const today = tries.filter((a) => dateKey(a.at) === dateKey(now))
@@ -135,6 +137,8 @@ function Daily() {
     if (p.done[id]?.at && dateKey(p.done[id].at) === dateKey(now)) completed.add(id)
   for (const [id, at] of Object.entries<number>(p.arena?.solvedAt || {}))
     if (dateKey(at) === dateKey(now)) completed.add('arena:' + id)
+  for (const rep of p.owlMemory?.reps ?? [])
+    if (rep.solo && dateKey(rep.at) === dateKey(now)) completed.add('retry:' + rep.id)
   const count = completed.size
   const [recall, teach, practice] =
     p.routine === 10 ? [2, 4, 4] : p.routine === 45 ? [10, 15, 20] : [5, 10, 10]
@@ -207,6 +211,7 @@ function Daily() {
       </div>
     </div>
   )
+  if (focus.drill) return focus.drill
   return (
     <div className="room today">
       <header>
@@ -226,6 +231,7 @@ function Daily() {
         </button>
       </header>
       <div className="today-grid">
+        {focus.card}
         <article className="today-lesson">
           <Morning />
           <div className="today-lesson-info">
@@ -379,6 +385,7 @@ function Daily() {
             </>
           )}
         </section>
+        {focus.empty}
       </div>
     </div>
   )

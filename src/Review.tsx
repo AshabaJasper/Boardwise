@@ -209,6 +209,7 @@ function StudyRoom({ t, archive, open }: { t: Study; archive: Study[]; open: (t:
     const recorded = t.line === 0 ? (p.games as Game[]).find((g) => g.id === t.id) : undefined
     return (
       <OwlReview
+        game={sample ? undefined : recorded}
         fen={sample ? DEFAULT_POSITION : (recorded?.fen ?? t.fen)}
         moves={sample ? sampleMoves : (recorded?.moves ?? line)}
         side={sample ? 'w' : (recorded?.side ?? playing ?? new Chess(t.fen).turn())}

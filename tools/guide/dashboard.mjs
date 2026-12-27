@@ -132,6 +132,24 @@ export default async function dashboard({ page, open, click, shot, button }) {
     { width: 503, x: 0.864, y: 0.341 },
   )
 
+  await page.setViewportSize({ width: 940, height: 900 })
+  await open('today', { games: sampleProgress().games.filter((game) => game.side === 'w') })
+  await at('.owl-focus[data-hits="2"]').waitFor()
+  await shot(
+    'today-focus',
+    'Practise a recurring mistake',
+    'The gold marks show games with this pattern. Retry my move brings back your turn. Two solo solves complete the focus.',
+    button('Retry my move'),
+    { width: 898, x: 0.17, y: 0.65 },
+  )
+  await shot(
+    'today-lesson',
+    'Train the same skill',
+    'Start lesson teaches that idea. Tap Fresh puzzle to test it in another position.',
+    button('Start lesson'),
+    { width: 898, x: 0.83, y: 0.65 },
+  )
+
   await page.setViewportSize({ width: 1320, height: 1100 })
   await open('progress', sampleProgress())
   await shot(

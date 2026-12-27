@@ -15,6 +15,24 @@ Open **?** on desktop or **Guide → All topics** on your phone. Pick any sectio
 - **×** or **Esc** returns to your place in the pictures. **Done** takes you back to the app. Your results and settings stay separate from the examples.
 - During competitive and two-player games, the pictures remain available. Finish the game to start a live tour.
 
+## Your focus
+
+Finish a game in **Play**, then open **Today**. The owl checks your side of recent games in the background. You can leave at any time. Unfinished checks resume when you return. Try **? → Today → Live tour** if you’d like a guided example.
+
+| 1 · Find a pattern | 2 · Retry the turn | 3 · Compare moves |
+| --- | --- | --- |
+| ![Three of five games have a king safety warning.](screenshots/focus-phone.png) | ![The owl asks White to find a better move before Black can deliver checkmate.](screenshots/focus-phone-retry.png) | ![The pawn now stops on g3 and blocks the diagonal to the king.](screenshots/focus-phone-solved.png) |
+
+A gold mark means the owl spotted that mistake in one game. Even three missed chances in the same game earn just one mark. **Why this?** shows how it works and lets you pick another turn when different positions are available.
+
+**Retry my move** restores your position. Try a safer move, then switch between **Original** and **Your retry**. Here moving the g-pawn one square stops the queen’s attack. A different safe move can work too.
+
+**Fresh puzzle** gives you a different example. **Start lesson** opens the next matching lesson. The owl checks for exposed kings, missed mates, loose pieces, captures, trades, promotions, checks and quiet moves.
+
+Two different solo solves complete that focus. With hints, you can practise first and come back for a solo solve later. Another topic moves up after six games without that mistake. If the pattern comes back, the goal starts afresh.
+
+Paired devices share the skill and your results. Retry the exact move on the device where you played. The quick engine check can miss deeper tactics.
+
 ## Read your progress
 
 ![Sample activity, focus, chapter badge and puzzle score.](screenshots/progress.png)

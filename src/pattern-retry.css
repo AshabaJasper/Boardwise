@@ -1,0 +1,49 @@
+.pattern-retry .or-coach small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pattern-retry .or-coach small svg {
+  width: 1em;
+  height: 1em;
+  stroke-width: 3;
+}
+.pr-explanation {
+  display: grid;
+  gap: 10px;
+}
+.pattern-retry .or-move {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 8px;
+  padding: 12px 16px;
+}
+.pattern-retry .or-move strong {
+  white-space: nowrap;
+  letter-spacing: -0.03em;
+}
+.pattern-retry .or-coach h2 {
+  text-wrap: balance;
+}
+.pattern-retry .or-actions button {
+  flex-basis: auto;
+}
+@media (orientation: portrait) and (max-width: 940px), (max-width: 620px) {
+  .pattern-retry .or-coach {
+    gap: 8px;
+  }
+  .pattern-retry .or-move {
+    border-radius: 11px;
+    padding: 7px 10px;
+  }
+  .pattern-retry .or-compare {
+    order: 0;
+  }
+  .pattern-retry .or-compare button {
+    font-size: 0.9rem;
+    padding-inline: 4px;
+  }
+  .pattern-retry .or-actions {
+    gap: 6px;
+  }
+}

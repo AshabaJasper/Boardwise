@@ -87,6 +87,18 @@ Need a clue? **Which piece?** marks the starting square. **Show arrow** points t
 
 There are **103 lessons across 12 chapters**. Use **Practise this position** to try both sides without losing your place. [Watch a passing capture with sound](https://github.com/AshabaJasper/Boardwise/releases/download/v1.6.0/Boardwise-practice.webm) · [See the chapter map](docs/tour.md#catch-a-passing-pawn)
 
+## Learn from your own games
+
+Open **Today** after a few games. A gold mark means the owl spotted that pattern in one game. In this example, White left the king exposed in three of the last five games.
+
+![Today shows Guard your king with three practice choices, the games that prompted it and progress toward two solo solves.](docs/screenshots/today-focus.png)
+
+- **Retry my move** rewinds to your turn. Try your own solution and compare it with your original move.
+- **Fresh puzzle** gives you a different position that tests the same skill.
+- **Start lesson** opens a matching lesson. Boardwise keeps your place in your previous lesson.
+
+The owl checks your side of up to 12 recent finished games. Two different solo solves complete a focus. A new mistake can bring it back. Tap **Why this?** to see how the count works. [Follow the example on a phone](docs/tour.md#your-focus)
+
 ## Review with the owl
 
 After a game, choose **Review game**. Pick your side and the owl will look for up to three moves worth another try. For a two-minute example, open **? → Review → Live tour**.
@@ -196,7 +208,7 @@ Answer a question on your laptop, then open **Learn** on your phone. You can fin
 
 ### Saves and privacy
 
-Sync is optional. This repository contains the service code. The private pairing key belongs to its owner. Public downloads work offline without pairing, and you can [host your own service](docs/sync.md). Games, notes and preferences stay on each device.
+Sync is optional. This repository contains the service code. The private pairing key belongs to its owner. Public downloads work offline without pairing, and you can [host your own service](docs/sync.md). Paired devices share the owl’s skill topics and retry results. Games, automatic retry boards, notes and preferences stay on each device.
 
 On desktop, games, lessons and notes live in a local `boardwise.sqlite` file. **Settings → Where are my games saved?** shows the exact path. Use **Settings → Save backup** before moving computers. Use **Preview backup** to check a copy before restoring it. **Clear learning data** asks for confirmation and resets the profile. It leaves separately exported files in place.
 
@@ -224,8 +236,9 @@ Development uses a separate profile. The first build downloads tools and depende
 | `npm run test:puzzles` | Check the rendered board, owl, move arrows and highlights for every puzzle in Puzzles and Calculation, including alternate checkmates. Uses the same Chromium install. |
 | `npm run phone:build` | Build the installable app with its offline cache list in `phone-dist/`. |
 | `npm run phone:preview` | Preview it locally at `http://127.0.0.1:4178/Boardwise/?offline=1`. |
+| `npm run test:today` | Check automatic coaching across two games, assisted and solo retries, lesson selection and a defensive puzzle in offline WebKit with the phone preview running. |
 | `npm run test:review` | Check offline game review, arrows, alternate solutions and puzzle saving in Chromium and WebKit with the phone preview running. |
-| `npm run test:tours` | Follow all 86 owl prompts offline in Chromium and WebKit with the phone preview running. Check the target, resulting action and saved profile. |
+| `npm run test:tours` | Follow all 90 owl prompts offline in Chromium and WebKit with the phone preview running. Check the target, resulting action and saved profile. |
 | `npm run test:guide` | Check every visual guide picture and arrow in Chromium and WebKit with the phone preview running. |
 | `npm run phone:test` | Run [mobile browser checks](docs/phone.md#run-the-phone-build-locally) against the preview. |
 | `npm run build` | Produce the local renderer and refresh icons and notices. |

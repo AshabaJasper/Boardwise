@@ -54,6 +54,7 @@ import { tree, type Tree } from './notation'
 import { GameReaction, MoveDiagram, PlayChallenges, RematchLesson } from './GameReaction'
 import { cousinTally, friendlyNotes, reactionTrail } from './gameReactions'
 import Review from './Review'
+import { useGameMemory } from './useGameMemory'
 import './games.css'
 
 export default function Games() {
@@ -67,6 +68,7 @@ function PlayRoom() {
   const g: Game | null = p.game
   const [launch, setLaunch] = useState('')
   const [setup, setSetup] = useState(!g || !!p.playStart)
+  useGameMemory(!!g?.result && !setup && p.games.at(-1)?.id === g.id, true)
   function begin(next: Game, study?: Tree) {
     setLaunch(next.id)
     setSetup(false)

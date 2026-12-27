@@ -86,6 +86,7 @@ test('Each guide step has one 16:9 screenshot and a highlight fully inside it', 
 test('Guide searches land on the matching screenshot, including notation and settings', () => {
   const matches = (query: string) => findTopics(query).map(({ id, index }) => chapters[id][index].image)
   assert(matches('  rD7 ').includes('coach-read'))
+  assert.equal(matches('recurring mistake')[0], 'today-focus')
   assert.equal(matches('clock')[0], 'play-clock')
   assert.equal(matches('reset')[0], 'settings-reset')
   assert.equal(matches('pair  a phone')[0], 'settings-link')

@@ -76,6 +76,7 @@
 }
 .today-grid {
   display: grid;
+  grid-auto-rows: max-content;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: var(--today-space);
   align-content: start;

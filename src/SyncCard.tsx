@@ -155,8 +155,8 @@ function Connect({ onClose }: { onClose: () => void }) {
         </>
       )}
       <p>
-        Both devices will share your learning progress through an encrypted cloud save. Games, notes and
-        settings stay here.
+        Both devices share learning progress and the owl’s practice topics through an encrypted cloud save.
+        Games, notes and settings stay here.
       </p>
       {sync.error && <p role="alert">{sync.error}</p>}
       <button className="primary" disabled={busy || code.length !== 32}>
@@ -307,6 +307,7 @@ export function SyncCard({ onClose, pair = false }: Partial<DialogProps>) {
       <details>
         <summary>What syncs?</summary>
         <p>Lessons, bookmarks and attempts sync along with your puzzle, Calculation and challenge results.</p>
+        <p>The owl shares mistake topics and practice results so Today can adapt on both devices.</p>
         <p>
           Saved retries share only the board and suggested moves. Games, notes and settings stay on each
           device.

@@ -40,8 +40,43 @@ export const dashboard = {
     win: 'Three stars! You moved a rook, a bishop and a knight. Try this warm-up anytime in Quick start.',
   },
   today: {
-    seed: () => ({ page: 'today', routine: 25, started: Date.now() }),
+    seed: () => ({
+      page: 'today',
+      routine: 25,
+      started: Date.now(),
+      // These two completed practice games live only in the tour's temporary Desk.
+      games: [1, 0].map((days) => ({
+        ...defaults,
+        id: 'tour-game-' + days,
+        at: Date.now() - days * 86400000,
+        fen: DEFAULT_POSITION,
+        moves: ['f2f3', 'e7e5', 'g2g4', 'd8h4'],
+        times: [1100, 1200, 1300, 1400],
+        result: '0-1',
+        reason: 'Checkmate',
+      })),
+    }),
     steps: [
+      {
+        target: css('.owl-focus[data-hits="2"] button[aria-label="Retry my move"]'),
+        say: 'Two games, the same open diagonal. Tap Retry my move to practise defending your king.',
+        done: (root) => !!css('.pattern-retry[data-phase="retry"]')(root),
+      },
+      {
+        target: square('g2'),
+        say: 'You pushed this pawn too far last time. Tap the pawn on g2.',
+        done: selected('g2'),
+      },
+      {
+        target: square('g3'),
+        say: 'Tap g3. From there the pawn blocks the queen’s path to your king.',
+        done: (root) => !!css('.pattern-retry[data-phase="solved"]')(root),
+      },
+      {
+        target: button('Back to Today'),
+        say: 'Tap Back to Today. You can also try a fresh puzzle or a lesson on this skill.',
+        done: (root) => !!css('.owl-focus')(root),
+      },
       {
         target: button('10 min'),
         say: 'Only a few minutes? Tap 10 min to split your time across three activities.',

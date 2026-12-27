@@ -1,11 +1,13 @@
 import { accepted, chapters, lessons, puzzleById, replay, type Attempt, type Puzzle } from './academy'
 import { deck } from './arenaBank'
+import { memoryGames, memoryReps, mergeMemory, type OwlMemory } from './owlMemory'
+import { patterns, type PatternKey } from './patternFacts'
 import { puzzleSets } from './puzzleMix'
 import { recall } from './recall'
 import escape from '../content/kh7.json'
 
 // Deliberately separate from a backup. The wire format has no settings, game,
-// review, name, coach, free-text plan, navigation, timer or device credentials.
+// review, name, coach conversations, free-text plan, navigation, timer or device credentials.
 type Row = Record<string, any>
 type Edit<T> = { at: number; value: T }
 type Board = Edit<Row>
@@ -20,6 +22,7 @@ export interface Progress {
   retries: Puzzle[]
   marks: Record<string, Mark>
   solvedAt: Record<string, number>
+  owlMemory?: OwlMemory
   active: Edit<string> | null
   lessons: Record<string, Board>
   puzzles: Board | null
@@ -301,6 +304,42 @@ function retriesById(entries: Puzzle[]) {
   return [...set.values()].sort((a, b) => (a.id < b.id ? -1 : 1))
 }
 
+// Only anonymous observations travel. Never copy a game, position, move,
+// opponent, or free text from the local review into this part of the save.
+const topicKeys = Object.keys(patterns) as PatternKey[]
+function readMemory(value: unknown): OwlMemory | undefined {
+  if (value === undefined) return
+  const memory = object(value)
+  function event(entry: unknown) {
+    const { id, at } = object(entry)
+    check(typeof id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(id) && !(id in Object.prototype))
+    return { id, at: integer(at) }
+  }
+  const games = list(
+    memory.games,
+    (v) => {
+      const base = event(v)
+      const topics = list(v.topics, (topic) => oneOf(topic, topicKeys), 3)
+      check(new Set(topics).size === topics.length)
+      return { ...base, topics }
+    },
+    memoryGames,
+  )
+  const reps = list(
+    memory.reps,
+    (v) => ({ ...event(v), topic: oneOf(v.topic, topicKeys), solo: bool(v.solo) }),
+    memoryReps,
+  )
+  return { games, reps }
+}
+
+// Omit this optional v1 field entirely until the player has observations.
+function memoryPatch(a?: OwlMemory, b?: OwlMemory) {
+  if (!a && !b) return {}
+  const owlMemory = mergeMemory(a, b)
+  return owlMemory.games.length || owlMemory.reps.length ? { owlMemory } : {}
+}
+
 let cardIds: Set<string> | undefined
 function stats(raw: Row, previous?: Progress) {
   const prior = new Map(previous?.retries.map((r) => [r.id, r]))
@@ -327,7 +366,17 @@ function stats(raw: Row, previous?: Progress) {
   })
   const attempts = history(list(raw.attempts, (v) => attempt(v, retries)))
   const lab = history(list(raw.lab, drill))
-  return { version: 1 as const, started: integer(raw.started), done, attempts, lab, retries, marks, solvedAt }
+  return {
+    version: 1 as const,
+    started: integer(raw.started),
+    done,
+    attempts,
+    lab,
+    retries,
+    marks,
+    solvedAt,
+    ...memoryPatch(readMemory(raw.owlMemory)),
+  }
 }
 
 function readEdit<T>(v: any, read: (value: any) => T): Edit<T> {
@@ -414,6 +463,7 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     retries: retriesById([...a.retries, ...b.retries]),
     marks: union(a.marks, b.marks, (x, y) => (ranks.indexOf(x) > ranks.indexOf(y) ? x : y)),
     solvedAt: union(a.solvedAt, b.solvedAt, Math.max),
+    ...memoryPatch(a.owlMemory, b.owlMemory),
     active: latest(a.active, b.active),
     lessons: union(a.lessons, b.lessons, (x, y) => latest(x, y)),
     puzzles: latest(a.puzzles, b.puzzles),
@@ -464,7 +514,14 @@ export function applyProgress(profile: any, merged: Progress): any {
     ...(Object.keys(merged.solvedAt).length ? { solvedAt: merged.solvedAt } : {}),
   })
   const { started, done, attempts, lab, retries } = merged
-  const parent = patch(profile, { started, done, attempts, lab, retries })
+  const parent = patch(profile, {
+    started,
+    done,
+    attempts,
+    lab,
+    retries,
+    ...(merged.owlMemory ? memoryPatch(readMemory(profile.owlMemory), merged.owlMemory) : {}),
+  })
   return next === train && ((!arena && !Object.keys(room).length) || room === arena)
     ? parent
     : { ...parent, train: next, ...(arena || Object.keys(room).length ? { arena: room } : {}) }

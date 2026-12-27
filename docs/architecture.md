@@ -142,6 +142,14 @@ The bridge reuses a healthy worker between searches. It requests one thread and 
 
 The principal variation is the sequence the engine expects after its preferred move. If a lower skill setting selects a different move, the bridge drops the unrelated score and continuation. [Review analysis](../src/analysis.ts) can restrict a second search to the played move. It tries to equalize depth before comparing scores and suppresses the numerical comparison if depths still differ. A bounded search can miss a stronger reply.
 
+## Personal practice on Today
+
+[Game scanning](../src/useGameMemory.ts) runs on the result screen and on Today. It yields the engine when the learner leaves, opens a guide or starts practice. A completed [Review](../src/OwlReview.tsx) can supply the same analysis for the recorded game and the player’s own colour. Imported studies, explored variations and unfinished games do not enter the history.
+
+[Pattern checks](../src/patternFacts.ts) inspect the legal moves in the two engine lines. [Personal practice](../src/personalPlan.ts) counts a topic once per game, ranks recent topics and matches an unseen puzzle and a lesson. The local cache keeps up to three annotated turns for each of the last 12 games. [Retry](../src/PatternRetry.tsx) uses the full move history to check alternative solutions.
+
+Optional progress sync includes up to 40 game observations and 120 retry results with identifiers and timestamps. These let both devices deduplicate evidence. The ranking window uses the latest 12 observations. The automatic local position cache and full games are excluded. Puzzles deliberately saved from Review still use the existing saved-puzzle sync.
+
 ## Saving and sharing
 
 The main process keeps `boardwise.sqlite` in the Boardwise application data directory. A transaction saves the current JSON profile in slot 0 and normally moves the previous save to slot 1. On startup, checksum and format checks let Boardwise recover a valid previous save. A reset clears both profile slots before writing a fresh profile.

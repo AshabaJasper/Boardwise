@@ -275,7 +275,7 @@ export function Stage(props: Props) {
   useLayoutEffect(() => props.onSelection?.(selected), [selected])
   const before = useRef(cursor)
   const audioPrefs =
-    studyRoom || p.page === 'coach' || p.page === 'review'
+    studyRoom || props.isLesson || p.page === 'coach' || p.page === 'review'
       ? p.prefs
       : { ...p.prefs, lessonSound: p.prefs.sound }
   useEffect(() => {

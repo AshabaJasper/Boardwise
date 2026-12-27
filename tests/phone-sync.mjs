@@ -80,6 +80,22 @@ try {
   await button(laptop, 'Skip intro').click()
   await button(laptop, 'Start lesson').click()
   await square(laptop, 'd5').waitFor()
+  // The laptop has noticed a repeated mistake. Only the topics and practice
+  // history should be needed to personalise the paired phone's Today page.
+  const now = Date.now()
+  const owlMemory = {
+    games: [
+      { id: 'local-a', at: now - 3000, topics: ['kingSafety'] },
+      { id: 'local-b', at: now - 2000, topics: ['kingSafety'] },
+    ],
+    reps: [{ id: 'repeat-a', at: now - 1000, topic: 'kingSafety', solo: false }],
+  }
+  await laptop.waitForFunction(async () => (await window.bw.load())?.train.learn?.id === 'c01-l01')
+  await laptop.evaluate(async (owlMemory) => {
+    await window.bw.save({ ...(await window.bw.load()), owlMemory })
+  }, owlMemory)
+  await laptop.reload()
+  await square(laptop, 'd5').waitFor()
   await button(laptop, 'Settings').click()
   await laptop.locator('#appearance').selectOption('dark')
   await button(laptop, 'Link this device').click()
@@ -108,6 +124,8 @@ try {
   const saved = await phone.evaluate(() => window.bw.load())
   assert.equal(saved.train.learn.spot, 'd5')
   assert.equal(saved.prefs.dark, false)
+  assert.deepEqual(saved.owlMemory, owlMemory)
+  assert.deepEqual(saved.games, [])
   assert(!JSON.stringify(saved).includes(code), 'A backup must never include the pairing secret')
 
   // Play while disconnected, then retry a stale write on reconnect without user action.
@@ -137,6 +155,7 @@ try {
   assert.deepEqual(resumed.train.learn.moves, ['d4d7'])
   assert.equal(resumed.train.puzzles.filter.pack, 'quick')
   assert.equal(resumed.prefs.dark, true)
+  assert.deepEqual(resumed.owlMemory, owlMemory)
   assert(resumed.done['c01-l01'])
 
   await button(phone, 'More').tap()
@@ -150,7 +169,7 @@ try {
   assert.equal(b.calls, calls)
   assert((await phone.evaluate(() => window.bw.load())).done['c01-l01'])
   assert.deepEqual(errors, [])
-  console.log('PASS Chromium ↔ iPhone pairing, exact lesson handoff, offline retry, conflict and disconnect')
+  console.log('PASS Chromium ↔ iPhone pairing, owl memory, lesson handoff, offline retry, conflict and disconnect')
 } finally {
   await mobile?.close()
   await desktop.close()

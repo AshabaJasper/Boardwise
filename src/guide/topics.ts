@@ -39,7 +39,7 @@ export const topics: Record<Topic, { name: string; icon: typeof House; why: stri
     name: 'Today',
     icon: CalendarDays,
     why: 'Pick a practice plan that fits the time you have.',
-    tags: 'daily timer schedule',
+    tags: 'daily timer schedule personal puzzle mistakes retry your focus',
   },
   learn: {
     name: 'Learn',

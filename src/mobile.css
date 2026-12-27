@@ -392,11 +392,12 @@ html[data-mobile] .modal {
     padding-block: 12px;
   }
   html[data-mobile] .today-grid {
-    grid-template-rows: minmax(var(--today-top), auto);
+    grid-template-rows: max-content;
+    grid-auto-rows: max-content;
     padding-right: 0;
   }
   html[data-mobile] .today-lesson {
-    min-height: max-content;
+    min-height: var(--today-top);
     padding-inline: 14px;
     gap: 8px;
   }

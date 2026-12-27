@@ -27,7 +27,9 @@ import { story, moveLabel, describeMove } from './reviewStory'
 import { reviewFrame, type Phase, type Trial } from './reviewFrame'
 import './owl-review.css'
 
-type Source = { fen: string; moves: string[]; side: Color; exit: () => void }
+import type { Game } from './match'
+import { rememberGame } from './personalPlan'
+type Source = { game?: Game; fen: string; moves: string[]; side: Color; exit: () => void }
 type Result = { uci: string; helped: boolean }
 type Snapshot = { report: Finding[]; results: Record<number, Result>; at: number }
 
@@ -65,6 +67,7 @@ export function OwlReview(source: Source) {
 // Keep the scan, attempts and temporary arrows outside the saved study. Every
 // explanation and retry starts on the exact position from the recorded line.
 function Session({
+  game,
   fen,
   moves,
   side,
@@ -107,13 +110,21 @@ function Session({
     const scan = new AbortController()
     scanGame(search, fen, moves, side, scan.signal, (n, max) => update([n, max]))
       .then((rows) => {
-        if (!scan.signal.aborted) finish(rows)
+        if (scan.signal.aborted) return
+        finish(rows)
+        if (
+          game?.result &&
+          game.side === side &&
+          !p.owlCache?.some((c: { id: string }) => c.id === game.id)
+        ) {
+          set((prev: any) => rememberGame(prev, game, rows))
+        }
       })
       .catch(() => {
         if (!scan.signal.aborted) fail(true)
       })
     return () => scan.abort()
-  }, [fen, moves, side, run, guideOpen, report])
+  }, [game, fen, moves, side, run, guideOpen, report, set])
   useEffect(() => () => request.current?.abort(), [])
 
   function visit(i: number, next: Phase = 'played') {
