@@ -26,7 +26,7 @@ function sampleProgress() {
     themes: [theme],
     id,
     outcome,
-    at: now - day + 300_000 * i,
+    at: now - [6, 5, 5, 3, 2, 2, 2, 1, 1, 0][i] * day - 300_000 * (9 - i),
     due: now + day,
     level: 0,
   }))
@@ -52,7 +52,7 @@ function sampleProgress() {
 export default async function dashboard({ page, open, click, shot, button }) {
   await page.clock.setFixedTime(sampleTime)
   const at = (selector) => page.locator(selector)
-  const row = (label) => at('.stat').filter({ hasText: label })
+  const row = (label) => at('.pr-meter').filter({ hasText: label })
   await page.setViewportSize({ width: 743, height: 900 })
   await open('learn', { guideOpen: true })
   await shot(
@@ -132,50 +132,59 @@ export default async function dashboard({ page, open, click, shot, button }) {
     { width: 503, x: 0.864, y: 0.341 },
   )
 
-  await page.setViewportSize({ width: 1140, height: 900 })
+  await page.setViewportSize({ width: 1320, height: 1100 })
   await open('progress', sampleProgress())
+  await shot(
+    'progress-activity',
+    'See your practice days',
+    'Green shows solo solves. Gold shows other tries. Tap 28 days to look further back.',
+    button('28 days'),
+    { width: 680, x: 0.902, y: 0.19 },
+  )
   await shot(
     'progress-badges',
     'Earn a chapter badge',
     'Finish every lesson in a chapter to earn its badge. Tap Up next to keep going.',
     at('.badge-shelf span').first(),
-    { width: 612, x: 0.14, y: 0.59 },
+    { width: 680, x: 0.14, y: 0.696 },
   )
   await shot(
     'progress-solo',
     'Read your puzzle score',
     'Here, 7 of 10 tries were solo solves. Hints, reveals, skips and misses count as tries too.',
-    row('Independent puzzle accuracy').locator('strong'),
-    { width: 622, x: 0.889, y: 0.415 },
+    at('.progress-tactics .pr-ring'),
+    { width: 576, x: 0.129, y: 0.291 },
   )
   await shot(
     'progress-tactics',
     'Spot a tricky tactic',
     'In Tactics by theme, 3/5 means you solved three fork puzzles on your own in five tries.',
     row(/^Fork/).locator('b'),
-    { width: 618, x: 0.89, y: 0.48 },
+    { width: 576, x: 0.838, y: 0.671 },
   )
   await shot(
     'progress-predict',
     'See how far you predicted',
     'Calculation counts your correct decisions before a hint or miss. Here, that’s 3 out of 4.',
     row('2 decisions').locator('b'),
-    { width: 622, x: 0.892, y: 0.77 },
+    { width: 680, x: 0.86, y: 0.49 },
   )
   await shot(
     'progress-focus',
     'Choose a skill to practise',
     'Tap Practise Fork to try a puzzle where one piece attacks two targets at once.',
-    at('.journal article').nth(1).locator('button.primary'),
-    { width: 480, x: 0.5, y: 0.855 },
+    at('.pr-focus button.primary'),
+    { width: 576, x: 0.5, y: 0.62 },
   )
-  await page.setViewportSize({ width: 1300, height: 900 })
+  await at('.progress-scroll').evaluate((el) => {
+    el.scrollTop = el.scrollHeight
+  })
   await shot(
     'progress-game',
     'Replay a finished game',
     'Tap a game under Game record. In Review, try a different move where things went wrong.',
-    at('.journal button.task').first(),
-    { width: 527, x: 0.5, y: 0.704 },
+    at('.progress-games button.task').first(),
+    { width: 576, x: 0.5, y: 0.742 },
   )
 
   await page.setViewportSize({ width: 1366, height: 900 })

@@ -113,9 +113,9 @@ export default async function training({ page, open, click, move, shot, button }
   await shot(
     'lab-route',
     'Think one reply ahead',
-    'Picture your move, their reply, then your next move. In the example, tap a numbered answer.',
+    'Green is your move. Blue is their reply. The solid box shows whose turn it is. Tap a number.',
     page.locator('.calc-line li').nth(1),
-    { width: 602, y: 0.572 },
+    { width: 625, y: 0.423 },
   )
   await tap('f7')
   await shot(
@@ -129,17 +129,17 @@ export default async function training({ page, open, click, move, shot, button }
   await shot(
     'lab-settings',
     'Start a drill',
-    'Start with two decisions in Guided. Frozen board keeps the pieces still as you play both sides.',
+    'Choose Guided to reveal each reply. Frozen board keeps the pieces still while you play both sides.',
     page.getByLabel('Mode', { exact: true }),
-    { width: 564, x: 0.73, y: 0.21 },
+    { width: 564, x: 0.73, y: 0.714 },
   )
   await move('g7g2')
   await shot(
     'lab-predict',
     'Guess before you look',
-    'Play a move. Think of the best reply before tapping Show reply, then play your next move.',
+    'Imagine their best move. Tap Show reply, then play your next move. Open Read the board for details.',
     button('Show reply'),
-    { width: 580, y: 0.547 },
+    { width: 580, y: 0.74 },
   )
   await click('Show reply')
   await move('g2g1')
@@ -149,15 +149,15 @@ export default async function training({ page, open, click, move, shot, button }
     'Who is ahead?',
     'Choose the stronger side or Level for a tie. Tap Submit prediction to see your result.',
     button('Black'),
-    { ...pane, x: 0.37, y: 0.576 },
+    { width: 580, x: 0.61, y: 0.69 },
   )
   await click('Submit prediction')
   await shot(
     'lab-compare',
     'Compare the moves',
-    'Pick a move in Yours or Training. The board and the owl follow the line you choose.',
+    'Tap a move under Yours or Training. The board and owl switch to that move. The outlined move is selected.',
     page.locator('.bw-line').nth(1).locator('button').first(),
-    { width: 608, x: 0.294, y: 0.676 },
+    { width: 585, x: 0.288, y: 0.745 },
   )
 
   await click('Quiet plans')
@@ -170,7 +170,7 @@ export default async function training({ page, open, click, move, shot, button }
     'Compare two ideas',
     'In Quiet plans, play a move and reply. Note a benefit and a risk. Save and try another idea.',
     button('Save candidate'),
-    { width: 571, y: 0.72 },
+    { width: 628, y: 0.907 },
   )
 
   await open('puzzles', { arenaOpen: true })

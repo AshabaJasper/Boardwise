@@ -67,6 +67,28 @@
       ]
     },
     {
+      "image": "play-restart",
+      "title": "Stuck in a friendly game?",
+      "text": "Tap Restart on Easy, then Start on Easy. Choose Keep game to return without restarting.",
+      "rect": [
+        50.93,
+        63.64,
+        30.19,
+        14.47
+      ]
+    },
+    {
+      "image": "play-rematch",
+      "title": "Play the computer again",
+      "text": "Rematch on Easy keeps your starting position, colour and clock. Your last result stays saved.",
+      "rect": [
+        6.98,
+        36.81,
+        85.98,
+        14.59
+      ]
+    },
+    {
       "image": "play-result",
       "title": "Learn from the result",
       "text": "Review game replays your moves. Rematch starts again. Swap colours lets you take the other side.",

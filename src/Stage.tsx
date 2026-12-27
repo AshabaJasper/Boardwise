@@ -86,7 +86,7 @@ export function Diagram({ fen }: { fen: string }) {
   )
 }
 export function Stage(props: Props) {
-  const { p, ask, current } = useDesk()
+  const { p, ask, current, info } = useDesk()
   const {
     fen,
     moves = [],
@@ -437,7 +437,7 @@ export function Stage(props: Props) {
                   })
                 }
               }}
-              onPointerCancel={(e) => (e.pointerType !== 'touch' || e.isPrimary) && clear()}
+              onPointerCancel={(e) => !info?.tour && (e.pointerType !== 'touch' || e.isPrimary) && clear()}
               onPointerUp={(e) => {
                 if (e.pointerType === 'touch' && !e.isPrimary) return
                 const start = dragStart.current
@@ -562,6 +562,8 @@ export function Stage(props: Props) {
                           : '',
                       ].join(' ')}
                       onPointerDown={(e) => {
+                        // In a tour each tap is checked separately. Don't capture a drag on the board.
+                        if (info?.tour) return
                         if (e.pointerType === 'touch' && !e.isPrimary) return
                         if (e.button !== 0 && e.button !== 2) return
                         // Digit shortcuts should not re-outline a previously clicked square.
@@ -585,7 +587,7 @@ export function Stage(props: Props) {
                         if (pin && !answering) props.onHoverSquare?.('')
                       }}
                       onClick={(e) => {
-                        if (e.detail === 0) choose(sq)
+                        if (e.detail === 0 || info?.tour) choose(sq)
                       }}
                       onKeyDown={(e) => {
                         if (!/^[1-9]$/.test(e.key)) delete e.currentTarget.dataset.pointerFocus

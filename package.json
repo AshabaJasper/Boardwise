@@ -1,7 +1,7 @@
 {
   "name": "boardwise",
   "productName": "Boardwise",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "description": "Offline chess training, local games and review for Windows, macOS and Linux",
   "author": "Boardwise contributors",
   "private": true,
@@ -17,6 +17,7 @@
     "test": "node tools/check.mjs && node tools/content.mjs && node tools/engine.mjs && tsx --test tests/*.test.*",
     "release": "node node_modules/electron/install.js && npm run typecheck && npm run build && electron-builder --publish never && node tools/native.mjs archive",
     "ui": "node tests/ui.mjs && node tests/journal.mjs && node tests/flows.mjs && node tests/practice.mjs && node tests/teaching.mjs && node tests/journey.mjs && node tests/sprint.mjs && node tests/visual.mjs && node tests/calculation.mjs && node tests/puzzleSets.mjs",
+    "test:tours": "node tests/live-tours.mjs",
     "test:guide": "node tests/visual-guide.mjs",
     "test:puzzles": "node tests/lesson-boards.mjs --puzzles",
     "test:lessons": "node tests/lesson-boards.mjs",

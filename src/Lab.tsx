@@ -1,8 +1,9 @@
+import type { Chess, Move } from 'chess.js'
 import { LineProgress } from './LineProgress'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Plans from './Plans'
-import { ArrowRight, CircleHelp, Undo2 } from 'lucide-react'
-import { CalculationGuide } from './CalculationGuide'
+import { ArrowRight, CircleHelp, Undo2, Equal, HelpCircle, RotateCcw, Eye, Check, Split } from 'lucide-react'
+import { CalculationGuide, CalculationSteps } from './CalculationGuide'
 import { nextDrill } from './calculationExamples'
 import { checkMove, checkPrediction, type Solution } from './solutions'
 import {
@@ -23,6 +24,41 @@ import { puzzles, puzzleById, importedIds, replay, sideName } from './academy'
 const choices = [1, 2, 3, 5, 7, 10]
 const kinds = { guided: 'Guided', fading: 'Fading hints', frozen: 'Frozen board' }
 type Mode = keyof typeof kinds
+
+function nextQuestion(board: Chess, reply: boolean) {
+  const side = sideName(board.fen())
+  if (board.isCheck()) return 'How can ' + side + ' get out of check?'
+  if (reply) return 'What would you play as ' + side + '?'
+  return 'Find a check, capture or threat for ' + side + '.'
+}
+
+// Read the position at the chosen cursor. A check may come from a
+// different piece than the one that just moved, or from two at once.
+function resultNote(board: Chess, full: string) {
+  if (!board.isCheck()) return full
+  const side = board.turn()
+  const king = board.findPiece({ type: 'k', color: side })[0]
+  const attacks = board.attackers(king, side === 'w' ? 'b' : 'w')
+  const double = attacks.length > 1
+  if (board.isCheckmate())
+    return (double ? 'Mate by double check. ' : 'Checkmate. ') + 'The king on ' + king + ' has no escape.'
+  return (double ? 'A double check' : 'Check') + ' on ' + king + ' from ' + attacks.join(' and ') + '.'
+}
+
+function PlayedMove({ move }: { move?: Move }) {
+  if (!move) return <>—</>
+  return (
+    <>
+      <img alt="" src={'./' + move.color + move.piece + '.svg'} />
+      {move.san}
+      <span className="calc-travel" aria-hidden="true">
+        {move.from}
+        <ArrowRight />
+        {move.to}
+      </span>
+    </>
+  )
+}
 
 function score(r: SearchResult) {
   return (
@@ -64,14 +100,14 @@ function Compare({
   if (!result) return <small role="status">{message}</small>
   const pv = result.pv[0] === result.best ? result.pv.slice(0, 5) : [result.best]
   return (
-    <div className="stack note">
+    <div className="calc-engine">
       <details>
         <summary>Engine details</summary>
         <small>Stockfish · {score(result)}</small>
       </details>
       <strong>Best reply found · {replay(current.fen(), pv).history().join(' ')}</strong>
       <button aria-pressed={previewing} onClick={() => preview(previewing ? undefined : result.best)}>
-        {previewing ? 'Hide reply arrow' : 'Show reply arrow'}
+        <Eye /> {previewing ? 'Hide reply arrow' : 'Show reply arrow'}
       </button>
       <button onClick={() => onBranch([...line, ...pv])}>Play through the reply</button>
     </div>
@@ -231,8 +267,8 @@ function Drills() {
   }, [tour, inspect, mode, auto, x.id, i, t])
   const compare = done || end || (!frozen && grade.first >= 0)
   const hints = !compare && !frozen && !auto && (mode === 'guided' || i === 0)
-  const predict = useMemo(() => current.history(), [current])
-  const lesson = useMemo(() => (done ? replay(x.fen, x.moves).history() : []), [x, done])
+  const predict = useMemo(() => current.history({ verbose: true }), [current])
+  const lesson = useMemo(() => (done ? replay(x.fen, x.moves).history({ verbose: true }) : []), [x, done])
   const position = shown.fen()
   const suggestion = done && preview?.key === key ? preview.move : undefined
   const diagram = useMemo(() => {
@@ -247,13 +283,11 @@ function Drills() {
     cue('retry', p.prefs)
     save({
       attempt: frozen ? '' : u,
-      error: frozen
-        ? 'That move is illegal in the imagined position. Check the order, or undo your last move.'
-        : reason,
+      error: frozen ? 'That move doesn’t fit. Check the order or undo a move.' : reason,
     })
   }
   const controls = (
-    <div className="bw-2">
+    <div className="bw-2 calc-controls">
       <label>
         My decisions
         <select aria-label="My decisions" value={length} onChange={(e) => reset(+e.target.value)}>
@@ -274,6 +308,14 @@ function Drills() {
       </label>
     </div>
   )
+  const lastNote = done && !suggestion && (cursor || shown.isCheck()) ? resultNote(shown, diagram!.text) : ''
+  const details =
+    diagram &&
+    !pending &&
+    !suggestion &&
+    !t.error &&
+    !t.hint &&
+    (done ? lastNote && lastNote !== diagram.text : i || current.isCheck())
   if (tour)
     return (
       <CalculationGuide
@@ -316,23 +358,16 @@ function Drills() {
         </>
       }
     >
-      <div className="stack bw-practice">
-        {controls}
-        {length === 10 && (
-          <label>
-            Ten-decision drill
-            <select value={x.id} onChange={(e) => reset(length, mode, e.target.value)}>
-              {options.map((d, k) => (
-                <option value={d.id} key={d.id}>
-                  {k + 1} · {d.id}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+      <div className="stack bw-practice calc-panel" data-turn={!compare && i % 2 === 1 ? 'reply' : 'you'}>
         {!done ? (
           <>
             <LineProgress value={i} length={target.length} label="Prediction progress" />
+            <CalculationSteps
+              first={predict[0]?.color ?? current.turn()}
+              played={i}
+              length={compare ? i : target.length}
+              moves={frozen ? undefined : predict}
+            />
             {pending ? (
               <PracticeGuide
                 title="Checking your line"
@@ -342,32 +377,32 @@ function Drills() {
               <>
                 <PracticeGuide
                   title={!frozen && grade.first >= 0 ? 'A different candidate' : 'Evaluate the result'}
-                  text={(diagram ? diagram.text + ' ' : '') + 'Who stands better? Pick Level if it’s even.'}
+                  text="Who’s ahead? Pick Level for a tie."
                 />
-                <div className="row">
+                <div className="calc-evaluate">
                   {['White', 'Level', 'Black', 'Unsure'].map((s) => (
-                    <button
-                      key={s}
-                      className={t.evaluation === s ? 'primary' : ''}
-                      onClick={() => save({ evaluation: s })}
-                    >
+                    <button key={s} aria-pressed={t.evaluation === s} onClick={() => save({ evaluation: s })}>
+                      {s === 'White' || s === 'Black' ? (
+                        <i className={s.toLowerCase()} />
+                      ) : s === 'Level' ? (
+                        <Equal />
+                      ) : (
+                        <HelpCircle />
+                      )}
                       {s}
                     </button>
                   ))}
                 </div>
                 <button className="primary" disabled={!t.evaluation} onClick={submit}>
-                  Submit prediction
+                  <Check /> Submit prediction
                 </button>
               </>
             ) : auto ? (
               <>
-                <PracticeGuide
-                  title="Predict the reply"
-                  text={diagram!.text + ' What would you play as ' + sideName(current.fen()) + '?'}
-                />
+                <PracticeGuide title="Predict the reply" text={nextQuestion(current, true)} />
                 {(t.paused || mode === 'guided') && (
                   <button className="primary" onClick={() => advance(target[i])}>
-                    Show reply
+                    <Eye /> Show reply
                   </button>
                 )}
               </>
@@ -383,16 +418,12 @@ function Drills() {
                 ) : frozen ? (
                   <PracticeGuide
                     title={'Imagine ' + sideName(current.fen()) + '’s move'}
-                    text={
-                      i
-                        ? 'Picture the board before moving.'
-                        : 'The board stays still. Enter both sides from memory.'
-                    }
+                    text={i ? 'Play from memory.' : 'Play both sides from memory. Pieces stay still.'}
                   />
                 ) : (
                   <PracticeGuide
                     title={i ? 'What changed?' : 'You play ' + sideName(current.fen())}
-                    text={diagram!.text}
+                    text={!i && !current.isCheck() ? diagram!.text : nextQuestion(current, false)}
                   />
                 )}
                 {hints && (
@@ -422,6 +453,7 @@ function Drills() {
                   </details>
                 )}
                 <button
+                  className="link calc-undo"
                   onClick={() =>
                     save({
                       ...undoPrediction(x.moves, moves, target, frozen),
@@ -437,24 +469,9 @@ function Drills() {
                 </button>
               </>
             )}
-            <div className="drill-help">
-              <button onClick={() => showExample(true)}>
-                <CircleHelp size={16} /> How to calculate
-              </button>
-              <small>
-                {mode === 'guided'
-                  ? 'Reveal each reply'
-                  : frozen
-                    ? 'Both sides from memory'
-                    : 'Automatic replies'}
-              </small>
-            </div>
           </>
         ) : (
           <>
-            <button className="link" onClick={() => showExample(true)}>
-              <CircleHelp size={16} /> How to calculate
-            </button>
             <PracticeGuide
               title={
                 suggestion
@@ -469,12 +486,13 @@ function Drills() {
                   ? diagram!.text
                   : comparisonText(grade, shown, !!t.example) +
                     ' · ' +
-                    (cursor || shown.isCheck()
-                      ? diagram!.text
-                      : 'Starting position. Pick a move to replay it.')
+                    (lastNote || 'Starting position. Pick a move to replay it.')
               }
             />
-            <small>Your assessment · {t.evaluation}</small>
+            <div className="calc-summary">
+              <b>Tap a move to replay</b>
+              <small>You picked {t.evaluation}</small>
+            </div>
             <div className="bw-compare">
               <strong>Yours</strong>
               <strong>Training</strong>
@@ -484,26 +502,29 @@ function Drills() {
                   key={j}
                 >
                   <button
-                    className={!t.example && cursor === j + 1 ? 'primary' : ''}
+                    aria-pressed={!t.example && cursor === j + 1}
                     disabled={!predict[j]}
                     onClick={() => seek(j + 1, false)}
                   >
-                    {predict[j] || '—'}
+                    <PlayedMove move={predict[j]} />
                   </button>
-                  <button
-                    className={t.example && cursor === j + 1 ? 'primary' : ''}
-                    onClick={() => seek(j + 1, true)}
-                  >
-                    {s}
+                  <button aria-pressed={!!t.example && cursor === j + 1} onClick={() => seek(j + 1, true)}>
+                    <PlayedMove move={s} />
                   </button>
                 </div>
               ))}
             </div>
-            <button onClick={() => review(x.fen, boardLine, cursor)}>
-              {shown.isGameOver()
-                ? 'Review this position'
-                : 'Branch from here · ' + sideName(position) + ' to move'}
-            </button>
+            <div className="calc-extra">
+              <button onClick={() => review(x.fen, boardLine, cursor)}>
+                <Split />
+                {shown.isGameOver()
+                  ? 'Review this position'
+                  : 'Branch from here · ' + sideName(position) + ' to move'}
+              </button>
+              <button onClick={() => reset(length, mode, x.id)}>
+                <RotateCcw /> Replay as practice
+              </button>
+            </div>
             <Compare
               key={key}
               fen={x.fen}
@@ -512,13 +533,46 @@ function Drills() {
               preview={(move) => suggest(move ? { key, move } : undefined)}
               onBranch={(line) => review(x.fen, line, cursor)}
             />
-            <button onClick={() => reset(length, mode, x.id)}>Replay as practice</button>
-            <small>
-              {importedIds.has(x.id) ? 'Imported puzzle' : 'Based on Lichess puzzle'} {x.id}. This measures
-              your prediction streak, separate from engine search depth.
-            </small>
           </>
         )}
+        {details && (
+          <details className="calc-detail" key={key}>
+            <summary>Read the board</summary>
+            <p>{diagram!.text}</p>
+          </details>
+        )}
+        <div className="calc-settings">
+          {controls}
+          {length === 10 && (
+            <label>
+              Ten-decision drill
+              <select value={x.id} onChange={(e) => reset(length, mode, e.target.value)}>
+                {options.map((d, k) => (
+                  <option value={d.id} key={d.id}>
+                    {k + 1} · {d.id}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <div className="drill-help">
+            <button className="link" onClick={() => showExample(true)}>
+              <CircleHelp /> How to calculate
+            </button>
+            <small>
+              {mode === 'guided'
+                ? 'Reveal each reply'
+                : frozen
+                  ? 'Both sides from memory'
+                  : 'Automatic replies'}
+            </small>
+          </div>
+          {done && (
+            <small>
+              {importedIds.has(x.id) ? 'Imported puzzle' : 'Lichess puzzle'} {x.id}
+            </small>
+          )}
+        </div>
       </div>
     </Stage>
   )

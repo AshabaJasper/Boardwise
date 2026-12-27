@@ -15,6 +15,7 @@ name: Boardwise on phones
       - 'tests/mobile*'
       - 'tests/phone*.mjs'
       - 'tests/visual-guide.mjs'
+      - 'tests/live-tours.mjs'
       - 'tests/guide.test.ts'
       - 'tests/lesson-boards.*'
       - 'tests/puzzle-boards.tsx'
@@ -60,6 +61,7 @@ jobs:
           curl -sSf --retry 10 --retry-connrefused http://127.0.0.1:4178/Boardwise/ > /dev/null
           npm run phone:test
           npm run test:guide
+          npm run test:tours
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: phone-dist

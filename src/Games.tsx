@@ -50,6 +50,7 @@ import {
   type Opponent,
 } from './match'
 import { coachFact } from './coachFacts'
+import { tree, type Tree } from './notation'
 import { GameReaction, MoveDiagram, PlayChallenges, RematchLesson } from './GameReaction'
 import { cousinTally, friendlyNotes, reactionTrail } from './gameReactions'
 import Review from './Review'
@@ -66,10 +67,14 @@ function PlayRoom() {
   const g: Game | null = p.game
   const [launch, setLaunch] = useState('')
   const [setup, setSetup] = useState(!g || !!p.playStart)
-  function begin(next: Game) {
+  function begin(next: Game, study?: Tree) {
     setLaunch(next.id)
     setSetup(false)
-    set({ game: next, playStart: null })
+    set({
+      game: next,
+      playStart: null,
+      ...(study && { reviews: [study, ...(p.reviews || [])] }),
+    })
   }
   if (!g || setup || p.playStart) {
     return (
@@ -317,6 +322,16 @@ function Score() {
   )
 }
 
+function EasyButton({ restart, onClick }: { restart?: boolean; onClick: () => void }) {
+  return (
+    <button className="match-easy" aria-haspopup={restart ? 'dialog' : undefined} onClick={onClick}>
+      <img alt="" src="./wp.svg" />
+      {restart ? 'Restart on Easy' : 'Rematch on Easy'}
+      <ArrowRight />
+    </button>
+  )
+}
+
 function Match({
   game,
   started,
@@ -326,7 +341,7 @@ function Match({
   game: Game
   started: boolean
   setup: () => void
-  begin: (g: Game) => void
+  begin: (g: Game, study?: Tree) => void
 }) {
   const { p, set, review } = useDesk()
   const [running, run] = useState(started && !game.result)
@@ -341,6 +356,8 @@ function Match({
   const [shown, illustrate] = useState(false)
   const [offer, offerDraw] = useState<Color | null>(null)
   const [claimNext, claiming] = useState(false)
+  const restartBox = useRef<HTMLDialogElement>(null)
+  const wasRunning = useRef(false)
   const n = game.moves.length
   const { board, count, counts } = useMemo(() => replay(game.fen, game.moves), [game.id, n])
   const turn = board.turn(),
@@ -494,6 +511,28 @@ function Match({
     const ms = elapsed()
     if (!timeout(ms)) store({ ...g, pending: ms }, !running)
   }
+  function askRestart() {
+    wasRunning.current = running
+    if (running) pause()
+    restartBox.current?.showModal()
+  }
+  function cancelRestart() {
+    restartBox.current?.close()
+    if (wasRunning.current) pause()
+  }
+  function playEasy() {
+    // Save an unfinished friendly line as a study, never as a win or loss.
+    try {
+      const study =
+        !done && n
+          ? tree(g.fen, g.moves, n, 'Practice · ' + g.level + ' · ' + new Date(g.at).toLocaleDateString())
+          : undefined
+      begin(startGame(g.fen, { ...g, level: 'Easy' }), study)
+    } catch (e) {
+      restartBox.current?.close()
+      warn('Your game is safe. Could not restart. ' + String(e))
+    }
+  }
   function end(reason: 'draw' | 'resign') {
     const ms = elapsed()
     if (timeout(ms)) return
@@ -571,19 +610,21 @@ function Match({
               </div>
               <strong>{result === '1/2-1/2' ? '½–½' : result}</strong>
             </div>
-            {cousin && <Score />}
+            {cousin ? <Score /> : <EasyButton onClick={playEasy} />}
             <RematchLesson game={game} />
             <div className="match-repeat">
-              <button onClick={() => begin(startGame(g.fen, g))}>
-                <RotateCcw /> Rematch
-              </button>
+              {(cousin || g.level !== 'Easy') && (
+                <button onClick={() => begin(startGame(g.fen, g))}>
+                  <RotateCcw /> {cousin ? 'Rematch' : 'Rematch · ' + g.level}
+                </button>
+              )}
               <button onClick={() => review(g.fen, g.moves, 0)}>
                 <History /> Review game
               </button>
               <button onClick={() => begin(startGame(g.fen, { ...g, side: other(g.side) }))}>
                 <ArrowLeftRight size={15} /> Swap colours
               </button>
-              <button onClick={setup}>
+              <button className="match-new" onClick={setup}>
                 <Plus /> New game
               </button>
             </div>
@@ -685,6 +726,39 @@ function Match({
                   </button>
                 )}
               </div>
+            )}
+            {friendly && (g.level !== 'Easy' || n > 0) && confirm !== 'resign' && (
+              <>
+                <EasyButton restart onClick={askRestart} />
+                <dialog
+                  ref={restartBox}
+                  className="match-restart"
+                  aria-labelledby="match-restart-title"
+                  aria-describedby="match-restart-detail"
+                  onCancel={(e) => {
+                    e.preventDefault()
+                    cancelRestart()
+                  }}
+                >
+                  <h2 id="match-restart-title">Restart on Easy?</h2>
+                  <p id="match-restart-detail">
+                    Return to the starting board as {names[g.side]}
+                    {g.base ? ' with a fresh clock' : ''}.
+                    {n > 0 && (
+                      <>
+                        {' '}
+                        I’ll save these moves in <strong>Review → Files → Other studies</strong>.
+                      </>
+                    )}
+                  </p>
+                  <div className="match-pair">
+                    <button onClick={cancelRestart}>Keep game</button>
+                    <button className="primary" onClick={playEasy}>
+                      Start on Easy
+                    </button>
+                  </div>
+                </dialog>
+              </>
             )}
             {!bot && running && canClaim && (
               <button

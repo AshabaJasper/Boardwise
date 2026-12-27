@@ -4,25 +4,14 @@ import { useDesk, search, type SearchResult } from './desk'
 import { replay } from './academy'
 import { Stage } from './Stage'
 import { PracticeGuide } from './PracticeGuide'
+import { CalculationSteps } from './CalculationGuide'
 import { positionCue, retryCue, type PracticeCue } from './practiceCues'
 import { references } from './lessonCues'
 import { cue } from './sound'
 const plans = [
-  [
-    'Italian Game',
-    'e4 e5 Nf3 Nc6 Bc4 Bc5',
-    'Compare getting your king safe with building a pawn centre. What if Black attacks e4?',
-  ],
-  [
-    'Queen’s Gambit',
-    'd4 d5 c4 e6 Nc3 Nf6',
-    'Compare pinning the knight with developing your own. Which pieces still need a square?',
-  ],
-  [
-    'Caro-Kann',
-    'e4 c6 d4 d5 e5 Bf5 Nf3',
-    'Play Black. Plan a pawn break against d4 or build a base for your bishop. What would White gain by pushing a pawn?',
-  ],
+  ['Italian Game', 'e4 e5 Nf3 Nc6 Bc4 Bc5', 'Castle or build a pawn centre? Watch e4.'],
+  ['Queen’s Gambit', 'd4 d5 c4 e6 Nc3 Nf6', 'Pin the knight or bring out your own?'],
+  ['Caro-Kann', 'e4 c6 d4 d5 e5 Bf5 Nf3', 'Play Black. Attack d4 or support your bishop?'],
 ]
 type Pick = { move: string; reply: string; idea: string; check?: SearchResult }
 function engineLine(pick: Pick) {
@@ -102,9 +91,9 @@ export default function Plans({ exit }: { exit: () => void }) {
             : selected >= 0
               ? 'Your first idea'
               : line.length === 2
-                ? 'What changed?'
+                ? 'Note one benefit and one risk'
                 : line.length === 1
-                  ? 'Play the strongest reply you expect.'
+                  ? 'Play their reply'
                   : 'Play candidate ' + (choices.length ? 'B' : 'A') + '.'
   const task = busy
     ? 'Stockfish is looking for a reply to each of your moves.'
@@ -116,13 +105,11 @@ export default function Plans({ exit }: { exit: () => void }) {
           ? 'Select Latest to return to the end of your prediction.'
           : selected >= 0
             ? 'You’ve saved this line. Choose Try again to test a different first move.'
-            : line.length === 2
-              ? 'Write down one advantage and one risk.'
-              : line.length === 1
-                ? 'Now move for the other side.'
-                : choices.length
-                  ? 'Try a different idea from the same position.'
-                  : goal
+            : line.length
+              ? ''
+              : choices.length
+                ? 'Try a different idea from the same position.'
+                : goal
   const diagram =
     warning ||
     (cursor
@@ -131,7 +118,7 @@ export default function Plans({ exit }: { exit: () => void }) {
           ...positionCue(shown, false, task),
           highlights: references(task),
         })
-  const prompt = warning || !cursor || tested ? diagram.text : diagram.text + ' ' + task
+  const prompt = warning || !cursor || tested || !task ? diagram.text : diagram.text + ' ' + task
   return (
     <Stage
       title="Compare two plans"
@@ -158,24 +145,15 @@ export default function Plans({ exit }: { exit: () => void }) {
       flip={a.turn() === 'b'}
       actions={<button onClick={exit}>Return to drills</button>}
     >
-      <div className="stack">
-        <label>
-          Starting position
-          <select
-            disabled={busy}
-            value={num}
-            onChange={(e) => {
-              warn(undefined)
-              set({ plans: { num: +e.target.value } })
-            }}
-          >
-            {plans.map(([title], i) => (
-              <option key={i} value={i}>
-                {title}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="stack calc-panel" data-turn={cursor === 1 ? 'reply' : 'you'}>
+        {choices.length < 2 && (
+          <CalculationSteps
+            first={a.turn()}
+            length={2}
+            played={cursor}
+            moves={shown.history({ verbose: true })}
+          />
+        )}
         <PracticeGuide title={heading} text={prompt} mood={warning ? 'again' : tested ? 'right' : 'ready'} />
         {choices.length < 2 ? (
           <>
@@ -183,7 +161,7 @@ export default function Plans({ exit }: { exit: () => void }) {
               <>
                 <textarea
                   aria-label="Plan"
-                  placeholder="My least active piece is… The risk is…"
+                  placeholder="I gain… The risk is…"
                   value={t.idea || ''}
                   onChange={(e) => update({ idea: e.target.value })}
                 />
@@ -285,6 +263,25 @@ export default function Plans({ exit }: { exit: () => void }) {
             New comparison
           </button>
         )}
+        <div className="calc-settings">
+          <label>
+            Starting position
+            <select
+              disabled={busy}
+              value={num}
+              onChange={(e) => {
+                warn(undefined)
+                set({ plans: { num: +e.target.value } })
+              }}
+            >
+              {plans.map(([title], i) => (
+                <option key={i} value={i}>
+                  {title}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </div>
     </Stage>
   )

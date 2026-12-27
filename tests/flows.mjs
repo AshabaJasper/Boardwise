@@ -120,6 +120,8 @@ async function locks() {
     assert.equal(await control(label).isDisabled(), true, label + ' should be locked')
   for (const label of [
     'Take back',
+    'Restart on Easy',
+    'Rematch on Easy',
     'Ask about this position',
     'Show opponent attacks',
     'Check threats',
@@ -239,6 +241,16 @@ async function play() {
   await shot('strong-black')
   await resign()
   assert.equal((await saved()).game.result, '1-0')
+  const competition = (await saved()).games
+  await click('Rematch on Easy')
+  await waitFor(async () => (await saved()).game.moves.length === 1, 'No Easy rematch opening')
+  const rematch = (await saved()).game
+  assert.notEqual(rematch.id, g.id)
+  assert.equal(rematch.level, 'Easy')
+  for (const key of ['mode', 'fen', 'side', 'inc', 'base']) assert.equal(rematch[key], g[key])
+  assert.deepEqual((await saved()).games, competition)
+  await locks()
+  await resign()
   await click('New game')
   await click('Casual')
   await click('Start game')
@@ -282,6 +294,31 @@ async function play() {
   await waitFor(async () => (await saved()).game.moves.length === 2, 'No Hard reply', 15000)
   g = (await saved()).game
   assert.equal(g.level, 'Hard')
+  await boardMatches(replay(g.fen, g.moves))
+  const record = (await saved()).games
+  await click('Restart on Easy')
+  await page.getByRole('dialog', { name: 'Restart on Easy?' }).waitFor()
+  await page.keyboard.press('Escape')
+  await control('Pause').waitFor()
+  assert.equal((await saved()).game.id, g.id)
+  await click('Pause')
+  await click('Restart on Easy')
+  await click('Keep game')
+  await control('Resume game').waitFor()
+  assert.deepEqual((await saved()).game.moves, g.moves)
+  await click('Restart on Easy')
+  await click('Start on Easy')
+  await waitFor(async () => (await saved()).game.id !== g.id, 'Still in original game')
+  const restarted = await saved()
+  assert.equal(restarted.game.level, 'Easy')
+  assert.equal(restarted.game.fen, g.fen)
+  assert.deepEqual(restarted.game.moves, [])
+  assert.deepEqual(restarted.games, record)
+  assert.deepEqual(restarted.reviews[0].lines, [g.moves])
+  assert.equal(restarted.reviews[0].fen, g.fen)
+  await click('Review')
+  await click('Files')
+  await select('Other studies', restarted.reviews[0].id)
   await boardMatches(replay(g.fen, g.moves))
   console.log(
     'PASS Play · drag, friendly reactions and arrows, SAN, Easy, undo, resume, Stockfish White/Black, Hard, Expert, Grandmaster, shuffle, openings, endgames, 15+10, competitive lock, PGN',
@@ -338,6 +375,7 @@ async function cousin() {
   await see('0 won · 1 lost')
   assert.equal(await control('Review').isDisabled(), false)
   await shot('cousin-result')
+  assert.equal(await control('Rematch on Easy').count(), 0)
   await page.locator('.rematch-reason summary').click()
   await page.locator('.rematch-lesson').getByText(/h4/).waitFor()
   await click('Try that turn')

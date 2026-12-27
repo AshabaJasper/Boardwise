@@ -66,8 +66,26 @@ export default async function games({ page, open, click, move, shot, button }) {
     button('Take back'),
     { width: 584, y: 0.312 },
   )
+  await click('Restart on Easy')
+  await shot(
+    'play-restart',
+    'Stuck in a friendly game?',
+    'Tap Restart on Easy, then Start on Easy. Choose Keep game to return without restarting.',
+    button('Start on Easy'),
+    { width: 540, x: 0.66, y: 0.71 },
+  )
+  await click('Keep game')
   await click('Take back')
   await square('e2').locator('img').waitFor()
+  await click('Resign')
+  await click('Confirm resignation')
+  await panel(
+    'play-rematch',
+    'Play the computer again',
+    'Rematch on Easy keeps your starting position, colour and clock. Your last result stays saved.',
+    button('Rematch on Easy'),
+    { width: 584, y: 0.44 },
+  )
 
   // Match the four half-moves used in the Review walkthrough.
   await open('play')

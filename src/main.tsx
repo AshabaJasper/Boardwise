@@ -74,6 +74,27 @@ function PairingLink() {
   const sync = useSync()
   return sync.incoming ? <SyncDialog onClose={sync.dismiss} /> : null
 }
+function Workspace({ p, intro = false }: { p: any; intro?: boolean }) {
+  const welcome = showWelcome(p)
+  return (
+    <Boundary key={intro ? 'intro' : welcome ? 'guide' : p.page}>
+      {intro ? (
+        <Onboarding />
+      ) : welcome ? (
+        <QuickStart />
+      ) : ['play', 'review'].includes(p.page) ? (
+        <Games />
+      ) : p.page === 'coach' ? (
+        <Coach />
+      ) : ['today', 'progress', 'settings'].includes(p.page) ? (
+        <Journal />
+      ) : (
+        <Training />
+      )}
+    </Boundary>
+  )
+}
+
 function App({ data, info }: { data: any; info: Info }) {
   const menu = useRef<HTMLDialogElement>(null)
   const [phone, setPhone] = useState(!!compact?.matches)
@@ -282,6 +303,7 @@ function App({ data, info }: { data: any; info: Info }) {
     <SyncContext.Provider value={sync}>
       <Desk.Provider value={{ p, set, go, play, review, current, ask, notify, replace, info }}>
         <GuideHost
+          workspace={Workspace}
           phone={phone}
           visit={visit}
           intro={!!intro}
@@ -349,21 +371,7 @@ function App({ data, info }: { data: any; info: Info }) {
               </nav>
             ))}
           <main className={intro ? 'first-run' : undefined}>
-            <Boundary key={intro ? 'intro' : welcome ? 'guide' : p.page}>
-              {intro ? (
-                <Onboarding />
-              ) : welcome ? (
-                <QuickStart />
-              ) : ['play', 'review'].includes(p.page) ? (
-                <Games />
-              ) : p.page === 'coach' ? (
-                <Coach />
-              ) : ['today', 'progress', 'settings'].includes(p.page) ? (
-                <Journal />
-              ) : (
-                <Training />
-              )}
-            </Boundary>
+            <Workspace p={p} intro={!!intro} />
           </main>
           {(saveError || message) && (
             <button role="status" onClick={() => note('')} className="toast">

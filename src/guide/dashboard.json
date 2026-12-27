@@ -104,14 +104,25 @@
   ],
   "progress": [
     {
+      "image": "progress-activity",
+      "title": "See your practice days",
+      "text": "Green shows solo solves. Gold shows other tries. Tap 28 days to look further back.",
+      "rect": [
+        84.69,
+        14.67,
+        10.98,
+        8.51
+      ]
+    },
+    {
       "image": "progress-badges",
       "title": "Earn a chapter badge",
       "text": "Finish every lesson in a chapter to earn its badge. Tap Up next to keep going.",
       "rect": [
-        4.62,
-        54.02,
-        18.64,
-        9.8
+        5.55,
+        65.33,
+        16.77,
+        8.8
       ]
     },
     {
@@ -119,10 +130,10 @@
       "title": "Read your puzzle score",
       "text": "Here, 7 of 10 tries were solo solves. Hints, reveals, skips and misses count as tries too.",
       "rect": [
-        82.63,
-        38.21,
-        12.39,
-        6.86
+        5.87,
+        16.63,
+        13.89,
+        24.69
       ]
     },
     {
@@ -130,10 +141,10 @@
       "title": "Spot a tricky tactic",
       "text": "In Tactics by theme, 3/5 means you solved three fork puzzles on your own in five tries.",
       "rect": [
-        83.05,
-        75.43,
-        11.78,
-        6.9
+        79.49,
+        63.73,
+        8.59,
+        6.74
       ]
     },
     {
@@ -141,10 +152,10 @@
       "title": "See how far you predicted",
       "text": "Calculation counts your correct decisions before a hint or miss. Here, that’s 3 out of 4.",
       "rect": [
-        83.7,
-        73.54,
-        11.16,
-        6.86
+        82.38,
+        46.18,
+        7.28,
+        5.7
       ]
     },
     {
@@ -152,10 +163,10 @@
       "title": "Choose a skill to practise",
       "text": "Tap Practise Fork to try a puzzle where one piece attacks two targets at once.",
       "rect": [
-        8.57,
-        78.8,
-        83.04,
-        13.7
+        5.35,
+        55.14,
+        89.14,
+        13.58
       ]
     },
     {
@@ -163,10 +174,10 @@
       "title": "Replay a finished game",
       "text": "Tap a game under Game record. In Review, try a different move where things went wrong.",
       "rect": [
-        6.9,
-        64.14,
-        86.37,
-        12.5
+        5.35,
+        64.95,
+        89.14,
+        18.81
       ]
     }
   ],

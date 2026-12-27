@@ -1,4 +1,12 @@
-import { useState, useLayoutEffect, useEffect, useRef, useCallback, type ReactNode } from 'react'
+import {
+  useState,
+  useLayoutEffect,
+  useEffect,
+  useRef,
+  useCallback,
+  type ComponentType,
+  type ReactNode,
+} from 'react'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -8,6 +16,7 @@ import {
   List,
   Maximize2,
   Minimize2,
+  MousePointerClick,
   Search,
   Sparkle,
   X,
@@ -19,10 +28,18 @@ import { VisualHelp } from './Help'
 import { chapters, findTopics, locate, topics, type Topic } from './topics'
 import { Diagram } from './Diagram'
 import './guide.css'
+import { LiveTour } from '../tours/LiveTour'
 
-type Options = { current: Topic; phone: boolean; visit: (id: Topic) => void; intro: boolean }
+type Options = {
+  workspace: ComponentType<{ p: any }>
+  current: Topic
+  phone: boolean
+  visit: (id: Topic) => void
+  intro: boolean
+}
 
 export function GuideHost({ children, ...options }: Options & { children: ReactNode }) {
+  const [live, start] = useState<Topic | null>(null)
   const [open, display] = useState(false)
   const show = useCallback(() => display(true), [])
   useEffect(() => {
@@ -47,12 +64,31 @@ export function GuideHost({ children, ...options }: Options & { children: ReactN
   return (
     <VisualHelp.Provider value={{ open, show }}>
       {children}
-      {open && <Guide {...options} close={() => display(false)} />}
+      {open && <Guide {...options} start={start} close={() => display(false)} />}
+      {live && (
+        <VisualHelp.Provider value={{ open: false, show: () => {} }}>
+          <LiveTour
+            topic={live}
+            workspace={options.workspace}
+            exit={(finish) => {
+              start(null)
+              if (finish) display(false)
+            }}
+          />
+        </VisualHelp.Provider>
+      )}
     </VisualHelp.Provider>
   )
 }
 
-function Guide({ current, phone, visit, intro, close }: Options & { close: () => void }) {
+function Guide({
+  current,
+  phone,
+  visit,
+  intro,
+  close,
+  start,
+}: Options & { start: (t: Topic) => void; close: () => void }) {
   const { p } = useDesk()
   const [topic, choose] = useState<Topic>(current)
   const [index, select] = useState(0)
@@ -230,6 +266,17 @@ function Guide({ current, phone, visit, intro, close }: Options & { close: () =>
             <button className="vg-all" onClick={() => list(true)}>
               <List /> All topics
             </button>
+            {!locked(p) && (
+              <button
+                className="vg-live"
+                onClick={() => start(topic)}
+                aria-label="Live tour"
+                title="Practise with the owl. Your scores won’t change."
+              >
+                <MousePointerClick aria-hidden="true" />
+                Live tour
+              </button>
+            )}
             {canVisit && (
               <button
                 className="vg-visit"
@@ -240,7 +287,7 @@ function Guide({ current, phone, visit, intro, close }: Options & { close: () =>
                   visit(link)
                 }}
               >
-                Open <span>{target}</span>
+                <span>Open</span>
                 <ArrowUpRight />
               </button>
             )}

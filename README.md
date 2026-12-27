@@ -48,6 +48,8 @@ I’ll keep track of my progress here in this repository until I become a grandm
 
 **Play → Computer → Easy → Start game**. Make a move. The two diagrams show where your piece went and how your opponent replied. Choose **Why?** for the idea or **Show on board** for an arrow. Open **History** when you want to replay a turn.
 
+Stuck in a friendly computer game? **Restart on Easy** keeps your moves in Review. Choose **Keep game** to cancel. After a finished computer game, **Rematch on Easy** starts again from the same position.
+
 ![A friendly game with a piece, starting square and destination for each side.](docs/screenshots/owl-friendly.png)
 
 | Learn a move | See a fork | Play a game |
@@ -89,11 +91,20 @@ There are **103 lessons across 12 chapters**. Use **Practise this position** to 
 
 Open **?** in the top bar or press **?** on your keyboard. On a phone, tap **Guide** in the navigation bar, then **All topics** to switch sections. You can also open the guide from the introduction.
 
-- Tap the gold outline or **Next** to follow a walkthrough. Tap the picture outside the outline to enlarge it.
+- Choose **Live tour** to try it yourself. Follow the owl’s gold arrow and tap the real control or square. The owl waits for you. These practice moves stay out of your scores and saved games.
+- Prefer pictures? Tap the gold outline or **Next** to follow a walkthrough. Tap outside the outline to enlarge the picture.
 - Search for a control or a chess term like **clock**, **Rd7** or **arrow**. Try **Board basics** for the icons under the board.
 - Close with **×** or **Esc**. You keep your place and your unaided score. A live game pauses until you choose **Resume game**.
 
-All 13 topics work offline. [How to refresh the guide screenshots](docs/tour.md#refresh-the-in-app-guide)
+![In a Learn tour, the owl points at d7 and waits for you to move the rook.](docs/screenshots/live-tour.png)
+
+All 13 topics work offline. During competitive or two-player games you can browse the pictures, then try the live tour when the game ends. [How to refresh the guide screenshots](docs/tour.md#refresh-the-in-app-guide)
+
+## Find your next exercise
+
+Open **Progress** and switch between **7 days** and **28 days**. Green marks independent solves. Gold marks other tries. Tap the owl’s suggested exercise to practise a theme or open a game to replay it.
+
+![A sample week of practice with a suggested fork exercise, chapter progress and puzzle results.](docs/screenshots/progress.png)
 
 ## Learn to see the reply
 
@@ -103,7 +114,7 @@ Imagine your move, their reply and your next move. That’s **Calculation**. Wha
 | --- | --- |
 | ![A knight forks the king and queen.](docs/screenshots/calculation-reply.png) | ![In the Challenge room, tap the king’s neighbours to see what covers them.](docs/screenshots/why-mate-a8b8.png) |
 
-On a phone, open **More → Calculation**. Start with two decisions and try **Guided**. Wait to tap **Show reply** until you have a guess.
+On a phone, open **More → Calculation**. Start with two decisions and try **Guided**. Green is your move and blue is their reply. The solid tile shows whose turn it is. Wait to tap **Show reply** until you have a guess.
 
 **Found a different move?** Boardwise checks your idea locally. If it works, play on from your position. In Puzzles, tap **Why this move worked** to see what changed. In Calculation, tap a move under **Yours** or **Training** to compare the two positions. [How alternatives are checked](CONTENT.md#other-solutions)
 
@@ -201,6 +212,7 @@ Development uses a separate profile. The first build downloads tools and depende
 | `npm run test:puzzles` | Check the rendered board, owl, move arrows and highlights for every puzzle in Puzzles and Calculation, including alternate checkmates. Uses the same Chromium install. |
 | `npm run phone:build` | Build the installable app with its offline cache list in `phone-dist/`. |
 | `npm run phone:preview` | Preview it locally at `http://127.0.0.1:4178/Boardwise/?offline=1`. |
+| `npm run test:tours` | Follow all 81 owl prompts offline in Chromium and WebKit with the phone preview running. Check the target, resulting action and saved profile. |
 | `npm run test:guide` | Check every visual guide picture and arrow in Chromium and WebKit with the phone preview running. |
 | `npm run phone:test` | Run [mobile browser checks](docs/phone.md#run-the-phone-build-locally) against the preview. |
 | `npm run build` | Produce the local renderer and refresh icons and notices. |

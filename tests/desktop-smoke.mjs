@@ -75,6 +75,18 @@ try {
       document.querySelector('.vg-shot img')?.src.endsWith('/guide/learn-spot.webp') &&
       document.querySelector('.vg-shot img').naturalWidth > 0,
   )
+  await win.click('.vg-live')
+  await win.check(() =>
+    document.querySelector('.live-tour [data-tour-target]')?.textContent.includes('Meet the rook'),
+  )
+  await win.click('.live-tour [data-tour-target]')
+  await win.check(() => document.querySelector('.live-tour [data-tour-target]')?.dataset.square === 'd5')
+  await win.click('.live-tour [aria-label="Exit tour"]')
+  await win.check(
+    () =>
+      !document.querySelector('.live-tour') &&
+      document.querySelector('.vg-shot img')?.src.endsWith('/guide/learn-spot.webp'),
+  )
   await win.click('.vg-top .vg-dismiss')
   await win.check(() => !document.querySelector('dialog.vg'))
   await win.square('d4')

@@ -2,7 +2,26 @@
 
 Can you stop a queen with a single pawn? You’ll do it twice in this tour. First you’ll spot the danger as Black. Then you’ll try to save White in a game that ended in just four turns.
 
-[First move](#meet-your-rook) · [En passant](#catch-a-passing-pawn) · [Daily practice](#choose-a-short-session) · [Puzzles](#choose-a-puzzle) · [Beat the trap](#beat-the-trap) · [Calculation](#think-one-reply-ahead) · [Play](#play-a-game) · [Review](#retry-the-turn) · [Settings](#set-your-pace)
+[Live tour](#follow-the-owl) · [Progress](#read-your-progress) · [First move](#meet-your-rook) · [En passant](#catch-a-passing-pawn) · [Daily practice](#choose-a-short-session) · [Puzzles](#choose-a-puzzle) · [Beat the trap](#beat-the-trap) · [Calculation](#think-one-reply-ahead) · [Play](#play-a-game) · [Review](#retry-the-turn) · [Settings](#set-your-pace)
+
+## Follow the owl
+
+Open **?** on desktop or **Guide → All topics** on your phone. Pick any section, then **Live tour**. Try **Learn** to play your first rook move.
+
+![The owl points to d7 on the playable lesson board.](screenshots/live-tour.png)
+
+- Tap the gold target. The owl waits for the move or button to work. You can also use **Tab** and **Enter** or **Space**.
+- Tap the crosshair to find the target again. The circular arrow restarts the example.
+- **×** or **Esc** returns to your place in the pictures. **Done** takes you back to the app. Your results and settings stay separate from the examples.
+- During competitive and two-player games, the pictures remain available. Finish the game to start a live tour.
+
+## Read your progress
+
+![Sample activity, focus, chapter badge and puzzle score.](screenshots/progress.png)
+
+Switch the chart between **7 days** and **28 days**. Each bar counts one day of lessons and puzzles. Open **How your score adds up** for a breakdown of puzzle attempts. The rings show your overall results.
+
+Try the suggested exercise, continue your next lesson or tap a past game to open it in Review. The **Progress** live tour lets you turn a sample loss into a chance to try a safer move.
 
 ## Meet your rook
 
@@ -133,6 +152,8 @@ Calculation is a way to test a plan in your head. Try three questions before tou
 
 ![A fork on f7. The owl asks you to play Black’s escape before taking the queen.](screenshots/calculation-reply.png)
 
+Follow the solid tile. Green marks your turn and blue marks the reply. The piece and squares appear after the move. **Frozen board** keeps the line hidden until you submit.
+
 Use **How to calculate** to replay the examples. Choose **Start a drill** and set **My decisions** to two. In **Guided** mode, guess their move before pressing **Show reply**. Try **Frozen board** when you’re ready to keep track of the moves in your head. On the results screen, select moves in **Yours** and **Training** to replay the first place the two lines differ.
 
 ![A completed ten-decision calculation drill shows Black’s promotion to a queen and two replayable move lists.](screenshots/ten-decisions.png)
@@ -159,7 +180,9 @@ Choose **Starting position → Italian Game** to practise after both players bri
 
 Choose a **Friendly** game against the computer. The **You** and **Opponent** diagrams show the piece, the square it left and where it landed. Tap **Why?** for the idea or **Show on board** for the arrow.
 
-![The two move diagrams and the opponent’s arrow during friendly play.](screenshots/owl-friendly.png)
+Choose **Restart on Easy → Start on Easy** to practise a friendly position again from the beginning. Find the unfinished line in **Review → Files → Other studies**. Choose **Keep game** to cancel. After a computer game, **Rematch on Easy** keeps the starting position, your colour and the clock settings.
+
+![Two move diagrams and the Restart on Easy button during friendly play.](screenshots/owl-friendly.png)
 
 Use **History** to reveal the full list. Pick a move to see that position. The outer arrows jump to the starting position or the latest move. The inner arrows step one move at a time.
 
@@ -216,4 +239,4 @@ node tools/guide/capture.mjs training
 node tools/guide/capture.mjs games
 ```
 
-Inspect the contact sheets, then rebuild and run the [phone tests](phone.md#run-the-phone-build-locally) and `npm run test:guide`. Commit the changed guide scripts, [WebP files](../public/guide) and [step data](../src/guide) together. Use fictional positions, names and results. Keep pairing codes and personal data out of every screenshot.
+Inspect the contact sheets, then rebuild and run the [phone tests](phone.md#run-the-phone-build-locally) and both `npm run test:guide` and `npm run test:tours`. To change the owl’s live instructions, update [the practice steps](../src/tours) with the real target and the result that confirms each action. Commit the changed guide scripts, [WebP files](../public/guide) and [step data](../src/guide) together. Use fictional positions, names and results. Keep pairing codes and personal data out of every screenshot.

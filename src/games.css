@@ -123,6 +123,52 @@
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+.match-repeat .match-new:nth-child(3) {
+  grid-column: 1 / -1;
+}
+.match-panel .match-easy {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.7em;
+  text-align: start;
+  min-height: 48px;
+  padding: 0.43em 0.9em 0.43em 0.55em;
+  background: var(--soft);
+  border-color: color-mix(in srgb, var(--green) 26%, var(--line));
+  border-radius: 12px;
+  font-weight: 740;
+}
+.match-easy img {
+  width: 2.15em;
+  height: 2.15em;
+  padding: 0.13em;
+  border-radius: 9px;
+  background: var(--btn);
+}
+.match-restart {
+  background: var(--paper);
+  color: var(--ink);
+  width: min(24rem, calc(100% - 2rem));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: clamp(16px, 4vw, 24px);
+  box-shadow: 0 12px 60px #0003;
+}
+.match-restart::backdrop {
+  background: #0a1915a6;
+}
+.match-restart p {
+  font-size: 0.95em;
+  color: var(--muted);
+  margin: 0.65em 0 1.4em;
+}
+.match-restart strong {
+  color: var(--ink);
+}
+.match-restart button {
+  min-height: 44px;
+  padding-inline: 0.3em;
+}
 @container (max-width: 345px) {
   .match-actions > button,
   .match-repeat button,

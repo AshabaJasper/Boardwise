@@ -3,6 +3,9 @@ import {
   ArrowRight,
   BookOpen,
   CalendarCheck,
+  ChartColumn,
+  Puzzle,
+  Swords,
   Check,
   ChevronRight,
   Clock,
@@ -33,7 +36,9 @@ import type { Square } from 'chess.js'
 import { DailyGoal, Morning, RematchArt } from './DailyArt'
 import { Owl } from './Feedback'
 import { cue } from './sound'
+import { decisionScores, trainingDays } from './progress'
 import './journal.css'
+import './progress.css'
 import './daily.css'
 import './settings.css'
 
@@ -87,8 +92,6 @@ const week = [
     'Play 15 + 10 or untimed. Explain your first surprise, review it, then try a rematch. Aim to check for threats before your first ten moves.',
   ],
 ]
-const ratio = (a: number, b: number) =>
-  b ? Math.round((a * 100) / b) + '% · ' + a + '/' + b : 'No attempts yet'
 function summary(p: any) {
   const tries = p.attempts as Attempt[]
   const drill = tries.filter((a) => a.kind === 'puzzle'),
@@ -381,172 +384,404 @@ function Daily() {
   )
 }
 
-function Progress() {
-  const { p, go, review } = useDesk()
-  const { tries, drill, reviews, table, weakness, repeats } = summary(p)
-  const games = p.games as Game[],
-    lab = (p.lab as { correct: number; length: number; actualLength?: number; unverified?: boolean }[]).filter(
-      (v) => !v.unverified,
-    )
-  const metric = (a: Attempt[]) => ratio(a.filter((x) => x.outcome === 'independent').length, a.length)
-  const target = weakness ? readable(weakness[0]) : 'mixed tactics'
-  const times = games.flatMap((g) => g.times.filter((v, i) => sideAt(g, i) === g.side))
-  const total = times.reduce((a, b) => a + b, 0)
-  const exercise = () =>
-    go('puzzles', { train: { ...p.train, puzzles: weakness ? { theme: weakness[0] } : {} } })
+const percent = (hits: number, total: number) => (total ? Math.round((100 * hits) / total) + '%' : '—')
+const countOf = (n: number, unit: string) => n + ' ' + unit + (n === 1 ? '' : 's')
+const solo = (tries: Attempt[]) => tries.filter((a) => a.outcome === 'independent').length
+
+function Activity({ tries }: { tries: Attempt[] }) {
+  const [period, choose] = useState<7 | 28>(7)
+  const days = trainingDays(tries, period, new Date())
+  const peak = Math.max(1, ...days.map((d) => d.total))
+  const total = days.reduce((n, d) => n + d.total, 0)
+  const active = days.filter((d) => d.total).length
   return (
-    <div className="room">
+    <section className="pr-card progress-activity" aria-label="Lesson and puzzle activity">
+      <div className="pr-top">
+        <h2>
+          <ChartColumn /> Lessons &amp; puzzles
+        </h2>
+        <div className="pr-period" role="group" aria-label="Practice history">
+          {([7, 28] as const).map((n) => (
+            <button key={n} aria-pressed={period === n} onClick={() => choose(n)}>
+              {n} days
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="pr-caption" aria-live="polite">
+        <strong>{total}</strong> {total === 1 ? 'attempt' : 'attempts'} <span>·</span>{' '}
+        {countOf(active, 'active day')}
+      </div>
+      <div className="pr-bars" data-period={period} key={period}>
+        {days.map(({ date: d, total: n, solo: h }, i) => {
+          const stamp = date(d.getTime())
+          const label = stamp + ', ' + countOf(n, 'attempt') + ', ' + h + ' solo'
+          return (
+            <div className="pr-day" key={i} role="img" title={label} aria-label={label}>
+              <div className="pr-height">
+                <div style={{ height: (100 * n) / peak + '%' }} className="pr-bar">
+                  <div style={{ height: n ? (100 * h) / n + '%' : '0%' }} />
+                </div>
+                {period === 7 && n > 0 && <b>{n}</b>}
+              </div>
+              <small>
+                {period === 7 ? d.toLocaleDateString('en', { weekday: 'short' }) : i % 7 === 0 ? stamp : ''}
+              </small>
+            </div>
+          )
+        })}
+        {!total && (
+          <span className="pr-start">
+            {tries.length ? 'No attempts in this period' : 'Your first lesson or puzzle starts this chart'}
+          </span>
+        )}
+      </div>
+      <div className="pr-key">
+        <span>
+          <i className="pr-mint" /> Solo solves
+        </span>
+        <span>
+          <i className="pr-honey" /> Other tries
+        </span>
+      </div>
+    </section>
+  )
+}
+
+function Score({ hits, total, label }: { hits: number; total: number; label: string }) {
+  return (
+    <div className="pr-score">
+      <span className="pr-ring">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="28" pathLength="100" />
+          <circle
+            cx="32"
+            cy="32"
+            r="28"
+            pathLength="100"
+            strokeDasharray={(total ? (100 * hits) / total : 0) + ' 100'}
+          />
+        </svg>
+        <b>{percent(hits, total)}</b>
+      </span>
+      <div>
+        <strong>
+          {hits} <small>of {total}</small>
+        </strong>
+        <span>{label}</span>
+      </div>
+    </div>
+  )
+}
+
+function ScoreBar({ label, hits, total }: { label: string; hits: number; total: number }) {
+  return (
+    <div className="pr-meter">
+      <span>{label}</span>
+      <div aria-hidden="true">
+        <i style={{ width: percent(hits, total) }} />
+      </div>
+      <b>
+        {hits}/{total}
+      </b>
+      <small>{percent(hits, total)}</small>
+    </div>
+  )
+}
+
+const outcomes = [
+  ['independent', 'Solo', 'mint'],
+  ['hinted', 'Hint', 'honey'],
+  ['revealed', 'Reveal', 'violet'],
+  ['incorrect', 'Miss', 'coral'],
+  ['skipped', 'Skip', 'grey'],
+] as const
+function PuzzleReport({ drill, table }: { drill: Attempt[]; table: ReturnType<typeof summary>['table'] }) {
+  const { go, p } = useDesk()
+  const rows = table.map(([key, stat]) => (
+    <ScoreBar key={key} label={readable(key)} hits={stat.hits} total={stat.n} />
+  ))
+  return (
+    <section className="pr-card progress-tactics">
+      <h2>
+        <Puzzle /> Puzzles
+      </h2>
+      {drill.length ? (
+        <>
+          <Score hits={solo(drill)} total={drill.length} label="puzzles solved on your own" />
+          <details className="progress-score">
+            <summary>How your score adds up</summary>
+            <div className="pr-counts">
+              {outcomes.map(([outcome, label, tint]) => (
+                <span key={outcome}>
+                  <i className={'pr-' + tint} />
+                  {label} <b>{drill.filter((t) => t.outcome === outcome).length}</b>
+                </span>
+              ))}
+            </div>
+            <small>Every try counts. Only solves without help count towards your solo score.</small>
+          </details>
+          <h3>Tactics by theme</h3>
+          {rows.slice(0, 4)}
+          {rows.length > 4 && (
+            <details className="pr-more">
+              <summary>
+                {rows.length - 4} more {rows.length === 5 ? 'theme' : 'themes'}
+              </summary>
+              {rows.slice(4)}
+            </details>
+          )}
+        </>
+      ) : (
+        <>
+          <p>Solve a puzzle to see your solo score and which tactics need practice.</p>
+          <button onClick={() => go('puzzles', { arenaOpen: false, train: { ...p.train, puzzles: {} } })}>
+            Try a puzzle <ArrowRight />
+          </button>
+        </>
+      )}
+    </section>
+  )
+}
+
+function GameRecord({ games, repeats }: { games: Game[]; repeats: ReturnType<typeof summary>['repeats'] }) {
+  const { p, go } = useDesk()
+  const times = games.flatMap((g) => g.times.filter((_, i) => sideAt(g, i) === g.side))
+  const total = times.reduce((a, b) => a + b, 0)
+  const wins = games.filter((g) => g.result === winner(g.side)).length
+  const draws = games.filter((g) => g.result === '1/2-1/2').length
+  const losses = games.length - wins - draws
+  return (
+    <section className="pr-card progress-games">
+      <div className="pr-top">
+        <h2>
+          <Swords /> Game record
+        </h2>
+        <small>{countOf(games.length, 'game')}</small>
+      </div>
+      {games.length ? (
+        <>
+          <div className="pr-results" aria-hidden="true">
+            <i className="pr-mint" style={{ flex: wins }} />
+            <i className="pr-grey" style={{ flex: draws }} />
+            <i className="pr-coral" style={{ flex: losses }} />
+          </div>
+          <div className="pr-key">
+            <span>
+              <i className="pr-mint" />
+              {countOf(wins, 'win')}
+            </span>
+            <span>
+              <i className="pr-grey" />
+              {countOf(draws, 'draw')}
+            </span>
+            <span>
+              <i className="pr-coral" />
+              {losses} {losses === 1 ? 'loss' : 'losses'}
+            </span>
+          </div>
+          {!!times.length && (
+            <small className="pr-clock">
+              <Clock size={16} />{' '}
+              {total < 60000 ? (total / 1000).toFixed(1) + ' s' : Math.round(total / 60000) + ' min'} on your
+              moves · {(total / 1000 / times.length).toFixed(1)} s average across{' '}
+              {countOf(times.length, 'move')}
+            </small>
+          )}
+          <h3>Replay a game</h3>
+          <div className="pr-games">
+            {games
+              .slice(-10)
+              .reverse()
+              .map((g) => {
+                const won = g.result === winner(g.side),
+                  draw = g.result === '1/2-1/2'
+                return (
+                  <button
+                    className="task"
+                    key={g.id}
+                    onClick={() =>
+                      go('review', { reviewStart: { gameId: g.id, fen: g.fen, moves: g.moves, cursor: 0 } })
+                    }
+                  >
+                    <img src={'./' + g.side + 'k.svg'} alt="" />
+                    <span>
+                      {g.mode === 'cousin' ? 'Cousin' : g.level}
+                      <small>
+                        {date(g.at)} · {names[g.side]}
+                      </small>
+                    </span>
+                    <b className={won ? 'pr-won' : draw ? '' : 'pr-lost'}>
+                      {won ? 'Win' : draw ? 'Draw' : 'Loss'}
+                    </b>
+                    <small>{g.result}</small>
+                    <ChevronRight />
+                  </button>
+                )
+              })}
+          </div>
+        </>
+      ) : (
+        <>
+          <p>Finish a game to see results, time per move and a replay you can practise from.</p>
+          <button onClick={() => go('play')}>
+            Go to Play <ArrowRight />
+          </button>
+        </>
+      )}
+      <details className="pr-errors" open={!!repeats.length}>
+        <summary>Recurring mistakes</summary>
+        {repeats.length ? (
+          repeats.map(([label, n]) => (
+            <p key={label}>
+              {label} · {n} positions
+            </p>
+          ))
+        ) : (
+          <p>Analyse your games in Review. A mistake appears here once it turns up twice.</p>
+        )}
+      </details>
+      {!!p.retries.length && (
+        <button
+          onClick={() =>
+            go('puzzles', {
+              arenaOpen: false,
+              train: { ...p.train, puzzles: { filter: { queue: 'Personal' } } },
+            })
+          }
+        >
+          Revisit {countOf(p.retries.length, 'saved position')} <ArrowRight />
+        </button>
+      )}
+    </section>
+  )
+}
+
+function Progress() {
+  const { p, go } = useDesk()
+  const { tries, drill, reviews, table, weakness, repeats } = summary(p)
+  const completed = lessons.filter((l) => p.done[l.id])
+  const target = weakness ? readable(weakness[0]) : 'mixed tactics'
+  const exercise = () =>
+    go('puzzles', {
+      arenaOpen: false,
+      train: { ...p.train, puzzles: weakness ? { theme: weakness[0] } : {} },
+    })
+  const scores = decisionScores(p.lab)
+  const hits = scores.reduce((n, s) => n + s.hits, 0)
+  const decisions = scores.reduce((n, s) => n + s.total, 0)
+  return (
+    <div className="room progress-room">
       <header>
         <div>
           <h1>Progress</h1>
-          <div className="sub">Your record on this device</div>
+          <div className="sub">
+            {countOf(tries.length, 'attempt')} since <span>{date(p.started)}</span>
+          </div>
         </div>
-        <button onClick={() => go('settings')}>Back up or restore</button>
+        <button onClick={() => go('settings')}>
+          <FolderHeart /> Back up or restore
+        </button>
       </header>
-      <div className="journal">
-        <article>
-          <h2>Learning</h2>
-          <div className="stat">
-            Lessons finished{' '}
-            <strong>
-              {Object.keys(p.done).length} / {lessons.length}
-            </strong>
-          </div>
-          <progress value={Object.keys(p.done).length} max={lessons.length} />
-          <BadgeShelf chapters={chapters} />
-          <div className="stat">
-            Completed without help{' '}
-            <strong>{Object.values(p.done).filter((v: any) => v.independent).length}</strong>
-          </div>
-          <div className="stat">
-            Due reviews recalled independently <strong>{metric(reviews)}</strong>
-          </div>
-          <div className="stat">
-            Independent puzzle accuracy <strong>{metric(drill)}</strong>
-          </div>
-          <small>
-            Each logged attempt counts. Hints, reveals, skips and misses stay in the denominator. A puzzle’s
-            difficulty describes the position.
-          </small>
-          {drill.length > 0 && (
-            <div className="row">
-              {['independent', 'hinted', 'revealed', 'incorrect', 'skipped'].map((k) => (
-                <small key={k}>
-                  {drill.filter((x) => x.outcome === k).length} {k}
-                </small>
-              ))}
-            </div>
-          )}
-          <h3>Tactics by theme</h3>
-          {table.length ? (
-            <div>
-              {table.map(([k, v]) => (
-                <div className="stat" key={k}>
-                  {readable(k)} <b>{ratio(v.hits, v.n)}</b>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p>After your first attempt you’ll see which themes you solve on your own.</p>
-          )}
-          <h3>Calculation</h3>
-          <small>
-            Correct decisions before your first miss or hint. Verified alternatives count, including shorter
-            mates. Unverified lines don’t affect your score.
-          </small>
-          {lab.length ? (
-            [1, 2, 3, 5, 7, 10].map((n) => {
-              const a = lab.filter((v) => v.length === n)
-              return a.length ? (
-                <div className="stat" key={n}>
-                  {n} {n === 1 ? 'decision' : 'decisions'} · {a.length} {a.length === 1 ? 'drill' : 'drills'}{' '}
-                  <b>
-                    {ratio(
-                      a.reduce((sum, x) => sum + x.correct, 0),
-                      a.reduce((sum, x) => sum + (x.actualLength ?? n), 0),
-                    )}
-                  </b>
-                </div>
-              ) : null
-            })
-          ) : (
-            <button onClick={() => go('lab')}>Try your first prediction</button>
-          )}
-        </article>
-        <article>
-          <h2>This week’s focus</h2>
-          <p>
-            {weakness
-              ? 'You needed help or missed ' +
-                (weakness[1].n - weakness[1].hits) +
-                ' of ' +
-                weakness[1].n +
-                ' attempts tagged ' +
-                target +
-                '.'
-              : 'Start with a few mixed puzzles to find a theme to revisit.'}
-          </p>
-          <p>
-            On days 1, 3 and 5, try three puzzles on {target}. On days 2 and 4, compare two candidate moves.
-            Use day 6 for due reviews and day 7 for a slow game and a review.
-          </p>
-          <button className="primary" onClick={exercise}>
-            Practise {target}
-          </button>
-          <h3>Recurring mistakes</h3>
-          {repeats.length ? (
-            repeats.map(([label, n]) => (
-              <p key={label}>
-                {label} · {n} positions
-              </p>
-            ))
-          ) : (
-            <p>Repeated turning points will appear after game analysis.</p>
-          )}
-          {!!p.retries.length && (
-            <button
-              onClick={() =>
-                go('puzzles', { train: { ...p.train, puzzles: { filter: { queue: 'Personal' } } } })
-              }
-            >
-              Revisit {p.retries.length} saved positions
-            </button>
-          )}
-          <h2>Game record</h2>
-          {games.length ? (
-            <>
-              <div className="stat">
-                Finished games <b>{games.length}</b>
+      <div className="progress-scroll">
+        <div className="pr-row">
+          <Activity tries={tries} />
+          <section className="pr-card pr-focus">
+            <div className="pr-top">
+              <div>
+                <div className="eyebrow">This week’s focus</div>
+                <h2>{weakness ? target : 'Mixed tactics'}</h2>
               </div>
-              <p>
-                {games.filter((g) => g.result === winner(g.side)).length} wins ·{' '}
-                {games.filter((g) => g.result === '1/2-1/2').length} draws ·{' '}
-                {games.filter((g) => g.result !== winner(g.side) && g.result !== '1/2-1/2').length} losses
-              </p>
-              {!!times.length && (
-                <p>
-                  <Clock size={15} /> {Math.round(total / 60000)} min on your moves ·{' '}
-                  {(total / 1000 / times.length).toFixed(1)} s average across {times.length} moves
-                </p>
-              )}
-              {games
-                .slice(-10)
-                .reverse()
-                .map((g) => (
-                  <button className="task" key={g.id} onClick={() => review(g.fen, g.moves, 0)}>
-                    {date(g.at)} · {g.mode === 'cousin' ? 'Cousin' : g.level} · {names[g.side]} · {g.result}
-                    <ArrowRight />
-                  </button>
+              <Owl mood="ready" />
+            </div>
+            <p>
+              {weakness
+                ? 'You solved ' + weakness[1].hits + ' of ' + weakness[1].n + ' on your own. Try three more.'
+                : 'Try three puzzles to find a tactic worth revisiting.'}
+            </p>
+            <button className="primary" onClick={exercise}>
+              <Crosshair /> Practise {target} <ArrowRight />
+            </button>
+            <details>
+              <summary>Your seven-day plan</summary>
+              <dl>
+                {[
+                  ['1 · 3 · 5', 'Try three puzzles on ' + target + '.'],
+                  ['2 · 4', 'Compare two moves in Calculation.'],
+                  ['6', 'Catch up on due reviews in Today.'],
+                  ['7', 'Play a slow game and review one move.'],
+                ].map(([days, action]) => (
+                  <div key={days}>
+                    <dt>{days}</dt>
+                    <dd>{action}</dd>
+                  </div>
                 ))}
-            </>
-          ) : (
-            <p>Finish a game to see results and time per move here.</p>
-          )}
-          <hr />
-          <small>
-            {tries.length} training attempts recorded since {date(p.started)}.
-          </small>
-        </article>
+              </dl>
+            </details>
+          </section>
+        </div>
+        <div className="pr-row">
+          <div className="pr-column">
+            <section className="pr-card progress-learning">
+              <h2>
+                <BookOpen /> Learning
+              </h2>
+              <Score hits={completed.length} total={lessons.length} label="lessons finished" />
+              <div className="pr-solo">
+                <div>
+                  <b>{completed.filter((l) => p.done[l.id].independent).length}</b> <span>without help</span>
+                </div>
+                <div>
+                  {reviews.length ? (
+                    <>
+                      <b>{percent(solo(reviews), reviews.length)}</b>{' '}
+                      <span>
+                        solo recall ({solo(reviews)}/{reviews.length})
+                      </span>
+                    </>
+                  ) : (
+                    <span>No reviews yet</span>
+                  )}
+                </div>
+              </div>
+              <BadgeShelf chapters={chapters} />
+            </section>
+            <section className="pr-card progress-calc">
+              <h2>
+                <Layers /> Calculation
+              </h2>
+              {scores.length ? (
+                <>
+                  <Score hits={hits} total={decisions} label="correct decisions" />
+                  {scores.map((s) => (
+                    <ScoreBar
+                      key={s.length}
+                      label={countOf(s.length, 'decision') + ' · ' + countOf(s.drills, 'drill')}
+                      hits={s.hits}
+                      total={s.total}
+                    />
+                  ))}
+                  <details>
+                    <summary>How decisions count</summary>
+                    <p>
+                      We count correct predictions up to your first miss or hint. Verified alternatives count,
+                      including shorter mates. Unverified lines stay out.
+                    </p>
+                  </details>
+                </>
+              ) : (
+                <p>Predict a sequence before moving. See how far you get without a hint.</p>
+              )}
+              <button onClick={() => go('lab')}>
+                {scores.length ? 'Practise calculation' : 'Try your first prediction'} <ArrowRight />
+              </button>
+            </section>
+          </div>
+          <div className="pr-column">
+            <PuzzleReport drill={drill} table={table} />
+            <GameRecord games={p.games} repeats={repeats} />
+          </div>
+        </div>
       </div>
     </div>
   )
@@ -584,7 +819,9 @@ function Preferences() {
       <header>
         <div>
           <h1>Settings</h1>
-          <div className="sub">Changes save automatically on this device.</div>
+          <div className="sub">
+            {info.tour ? 'Try these settings without saving.' : 'Changes save automatically on this device.'}
+          </div>
         </div>
         <div className="row">
           <button onClick={() => go('settings', { introOpen: true })}>
@@ -602,7 +839,7 @@ function Preferences() {
       </header>
       <div className="settings-grid">
         <div className="settings-column">
-          <SyncCard />
+          {!info.tour && <SyncCard />}
           {phone && (
             <section aria-label="Offline practice">
               <PhoneInstall />
@@ -825,9 +1062,7 @@ function Preferences() {
             <h2 id="backup-heading">
               <FolderHeart /> Backups &amp; data
             </h2>
-            <p>
-              Save a copy of your lessons, games, notes and settings.
-            </p>
+            <p>Save a copy of your lessons, games, notes and settings.</p>
             <div className="row backup-actions">
               <button onClick={saveBackup}>
                 <Download />
@@ -867,9 +1102,7 @@ function Preferences() {
             )}
             <details>
               <summary>Where are my games saved?</summary>
-              <p>
-                Games stay on this device. To export a game, open Review and choose Files.
-              </p>
+              <p>Games stay on this device. To export a game, open Review and choose Files.</p>
               {phone ? (
                 <small>
                   Clearing site data can erase your local games and unlink this device. Save a backup first.

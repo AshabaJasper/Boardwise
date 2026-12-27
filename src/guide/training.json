@@ -139,12 +139,12 @@
     {
       "image": "lab-route",
       "title": "Think one reply ahead",
-      "text": "Picture your move, their reply, then your next move. In the example, tap a numbered answer.",
+      "text": "Green is your move. Blue is their reply. The solid box shows whose turn it is. Tap a number.",
       "rect": [
-        37.3,
-        42.27,
-        25.35,
-        30.16
+        37.77,
+        30.84,
+        24.57,
+        23.08
       ]
     },
     {
@@ -161,10 +161,10 @@
     {
       "image": "lab-settings",
       "title": "Start a drill",
-      "text": "Start with two decisions in Guided. Frozen board keeps the pieces still as you play both sides.",
+      "text": "Choose Guided to reveal each reply. Frozen board keeps the pieces still while you play both sides.",
       "rect": [
         51.04,
-        14.36,
+        64.96,
         43.81,
         13.13
       ]
@@ -172,12 +172,12 @@
     {
       "image": "lab-predict",
       "title": "Guess before you look",
-      "text": "Play a move. Think of the best reply before tapping Show reply, then play your next move.",
+      "text": "Imagine their best move. Tap Show reply, then play your next move. Open Read the board for details.",
       "rect": [
         6.69,
-        48.93,
+        66.99,
         86.58,
-        11.35
+        14.11
       ]
     },
     {
@@ -185,21 +185,21 @@
       "title": "Who is ahead?",
       "text": "Choose the stronger side or Level for a tie. Tap Submit prediction to see your result.",
       "rect": [
-        31.08,
-        51.62,
-        11.66,
-        11.97
+        50.71,
+        62.08,
+        20.54,
+        13.7
       ]
     },
     {
       "image": "lab-compare",
       "title": "Compare the moves",
-      "text": "Pick a move in Yours or Training. The board and the owl follow the line you choose.",
+      "text": "Tap a move under Yours or Training. The board and owl switch to that move. The outlined move is selected.",
       "rect": [
-        8.85,
-        62.79,
-        41.05,
-        9.85
+        7.65,
+        68.18,
+        42.41,
+        12.77
       ]
     },
     {
@@ -207,10 +207,10 @@
       "title": "Compare two ideas",
       "text": "In Quiet plans, play a move and reply. Note a benefit and a risk. Save and try another idea.",
       "rect": [
-        6.09,
-        66.25,
-        87.94,
-        11.53
+        10,
+        84.25,
+        79.96,
+        13.03
       ]
     }
   ],
