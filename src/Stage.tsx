@@ -701,7 +701,7 @@ export function Stage(props: Props) {
               {assist &&
                 last &&
                 !answering &&
-                (p.page === 'coach' || (studyRoom && !props.inlineAsk) || p.page === 'review') && (
+                (p.page === 'coach' || ((studyRoom || p.page === 'review') && !props.inlineAsk)) && (
                   <button
                     onClick={() => {
                       clear()

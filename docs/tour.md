@@ -198,13 +198,29 @@ Here White moved the f-pawn to f3 and the g-pawn to g4. Look along **h4 → g3 �
 
 ## Retry the turn
 
+Choose **Review game** when the game ends, or open a saved game and choose **Review with owl**. Pick White or Black. A quick, local Stockfish search looks for up to three turning points for that side. If you haven't played a game yet, try **? → Review → Live tour**.
+
+| 1 · Spot the move | 2 · See the reply | 3 · Follow the attack | 4 · Try again |
+| --- | --- | --- | --- |
+| ![White plays g4.](screenshots/review-played.png) | ![The arrow shows Black’s queen heading for h4.](screenshots/review-reply.png) | ![The queen attacks e1 from h4.](screenshots/review-mate.png) | ![The retry puts White’s pawn on g3.](screenshots/review-solved.png) |
+
+**See the reply** shows what your opponent played, or what they could have played. Use **Watch reply** to see the danger. In this game, the queen gives checkmate.
+
+**Try again** rewinds to your turn. Move the pawn from **g2 to g3**. Compare **Original** and **Your retry** to see why stopping one square earlier helps. The owl checks other moves too.
+
+Choose **Save to Puzzles** to keep this exercise. Find it under **Puzzles → Filters → Selection → From Review**. The original game, notes and result stay intact.
+
+### Against your cousin
+
 Choose **Try that turn** when offered. This time move the pawn from **g2 to g3**. Now imagine Black’s queen on h4 again.
 
 ![Review shows the new line with a white pawn on g3 blocking the route from h4 to the king on e1.](screenshots/cousin-retry.png)
 
 The pawn blocks the diagonal and would attack a queen on h4. It’s the same idea you used as Black in [Beat the trap](#beat-the-trap). Choose **Play their reply** to keep going. The original game stays available alongside your new line.
 
-For a closer look at a finished game, open **Review**.
+### Study a longer line
+
+From the owl’s review, choose **Back to moves**.
 
 1. Pick a move just before a surprise. Write what you expected in **Notes**.
 2. In **Analysis**, record your idea and choose **Compare next move**. Use **Analyse full line** to look further.

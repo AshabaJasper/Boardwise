@@ -19,11 +19,11 @@ import {
   LockKeyhole,
   Plus,
   RotateCcw,
-  History,
   Handshake,
   Timer,
 } from 'lucide-react'
 import { Stage } from './Stage'
+import { ReviewButton } from './OwlReview'
 import { OpponentPicker, StartSelect } from './OpponentSetup'
 import { matchStarts, shuffleStart, startAt } from './opponents'
 import { PracticeGuide, practiceTrail } from './PracticeGuide'
@@ -343,7 +343,7 @@ function Match({
   setup: () => void
   begin: (g: Game, study?: Tree) => void
 }) {
-  const { p, set, review } = useDesk()
+  const { p, set, go } = useDesk()
   const [running, run] = useState(started && !game.result)
   const [t0, reset] = useState(() => performance.now() - (game.pending || 0))
   const [now, tick] = useState(() => performance.now())
@@ -610,6 +610,14 @@ function Match({
               </div>
               <strong>{result === '1/2-1/2' ? '½–½' : result}</strong>
             </div>
+            <ReviewButton
+              label="Review game"
+              onClick={() =>
+                go('review', {
+                  reviewStart: { gameId: g.id, fen: g.fen, moves: g.moves, cursor: 0, guided: true },
+                })
+              }
+            />
             {cousin ? <Score /> : <EasyButton onClick={playEasy} />}
             <RematchLesson game={game} />
             <div className="match-repeat">
@@ -618,9 +626,6 @@ function Match({
                   <RotateCcw /> {cousin ? 'Rematch' : 'Rematch · ' + g.level}
                 </button>
               )}
-              <button onClick={() => review(g.fen, g.moves, 0)}>
-                <History /> Review game
-              </button>
               <button onClick={() => begin(startGame(g.fen, { ...g, side: other(g.side) }))}>
                 <ArrowLeftRight size={15} /> Swap colours
               </button>

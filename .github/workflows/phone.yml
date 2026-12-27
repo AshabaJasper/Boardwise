@@ -16,6 +16,7 @@ name: Boardwise on phones
       - 'tests/phone*.mjs'
       - 'tests/visual-guide.mjs'
       - 'tests/live-tours.mjs'
+      - 'tests/review-coach.mjs'
       - 'tests/guide.test.ts'
       - 'tests/lesson-boards.*'
       - 'tests/puzzle-boards.tsx'
@@ -62,6 +63,7 @@ jobs:
           npm run phone:test
           npm run test:guide
           npm run test:tours
+          npm run test:review
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: phone-dist

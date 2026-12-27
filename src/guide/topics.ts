@@ -68,8 +68,8 @@ export const topics: Record<Topic, { name: string; icon: typeof House; why: stri
   review: {
     name: 'Review',
     icon: Layers,
-    why: 'Replay a game and see where a new move could help.',
-    tags: 'import analysis analyse engine export',
+    why: 'Spot the mistake, see the reply and try a better move.',
+    tags: 'import analysis analyse engine export review owl mistakes retry turning points',
   },
   progress: {
     name: 'Progress',

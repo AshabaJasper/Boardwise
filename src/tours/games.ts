@@ -69,27 +69,52 @@ export const games = {
     }),
     steps: [
       {
-        target: button('Previous move'),
-        say: 'Black’s queen trapped the white king. Tap the left arrow to rewind one move.',
-        done: (_, p) => p.review.cursor === 3,
+        target: button('Review with owl'),
+        say: 'Tap Review with owl. I’ll check White’s moves in this short game.',
+        done: (root) => !!css('.owl-review[data-phase="played"]')(root),
       },
       {
-        target: button('Previous move'),
-        say: 'Go back once more. Let’s change White’s last move.',
-        done: (_, p) => p.review.cursor === 2,
+        target: button('See the reply'),
+        say: 'The red arrow shows the pawn move that opened a diagonal. Tap See the reply.',
+        done: (root) => !!css('.owl-review[data-phase="reply"]')(root),
+      },
+      {
+        target: button('Watch reply'),
+        say: 'Watch reply moves the black queen. Tap it to see the attack on the king.',
+        done: (root) => !!css('.owl-review[data-phase="consequence"]')(root),
+      },
+      {
+        target: button('Try again'),
+        say: 'Checkmate! Tap Try again to rewind to the moment before the pawn moved.',
+        done: (root) => !!css('.owl-review[data-phase="retry"]')(root),
       },
       {
         target: square('g2'),
-        say: 'Tap the pawn on g2. Last time it went two squares and let the queen in.',
+        say: 'Tap the white pawn on g2. Which square blocks that diagonal?',
         done: selected('g2'),
       },
       {
         target: square('g3'),
-        say: 'Tap g3 to move just one square. Review saves this idea as a separate line.',
-        done: (_, p) => p.review.line === 1 && p.review.lines[1]?.[2] === 'g2g3',
+        say: 'Tap g3. One square is enough to keep the queen out.',
+        done: (root) => !!css('.owl-review[data-phase="solved"]')(root),
+      },
+      {
+        target: button('Original'),
+        say: 'Compare the two moves. Tap Original to see why pushing two squares was risky.',
+        done: (root) => button('Original')(root)?.getAttribute('aria-pressed') === 'true',
+      },
+      {
+        target: button('Your retry'),
+        say: 'Tap Your retry. The green arrow shows the move you found.',
+        done: (root) => button('Your retry')(root)?.getAttribute('aria-pressed') === 'true',
+      },
+      {
+        target: button('Finish review'),
+        say: 'Tap Finish review for a recap. Each move there lets you try it again.',
+        done: (root) => !!css('.owl-review[data-phase="summary"]')(root),
       },
     ],
-    win: 'Your pawn blocks the queen’s path from h4 to e1. Main line still holds the original game.',
+    win: 'The pawn on g3 protects your king. After a real game, use Review game to find your own turning points.',
   },
   board: {
     seed: () => ({ page: 'review', review: tree() }),

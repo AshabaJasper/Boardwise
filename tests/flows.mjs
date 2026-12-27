@@ -442,6 +442,7 @@ async function cousin() {
   assert.equal((await saved()).games.length, 5)
   assert.equal((await saved()).game.result, '1/2-1/2')
   await click('Review game')
+  await click('Back to moves')
   await control('Latest').waitFor()
   await click('Latest')
   assert.deepEqual((await saved()).review.lines[0], [...cycle, ...cycle])

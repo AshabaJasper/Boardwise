@@ -87,6 +87,18 @@ Need a clue? **Which piece?** marks the starting square. **Show arrow** points t
 
 There are **103 lessons across 12 chapters**. Use **Practise this position** to try both sides without losing your place. [Watch a passing capture with sound](https://github.com/AshabaJasper/Boardwise/releases/download/v1.6.0/Boardwise-practice.webm) · [See the chapter map](docs/tour.md#catch-a-passing-pawn)
 
+## Review with the owl
+
+After a game, choose **Review game**. Pick your side and the owl will look for up to three moves worth another try. For a two-minute example, open **? → Review → Live tour**.
+
+1. **See the reply** to follow the arrows. The owl tells you whether the opponent played that move or could have played it.
+2. **Try again** to rewind the board. Play your own idea. A different move can work too.
+3. Compare **Original** with **Your retry**. Choose **Save to Puzzles** to practise the position later.
+
+![The owl shows how White’s pawn on g3 closes the path to the king. Switch between the original move and your retry.](docs/screenshots/owl-game-review.png)
+
+Your game and result stay intact. Stockfish checks the position on your device. This quick pass can miss deeper tactics. [Walk through a checkmate on a phone](docs/tour.md#retry-the-turn)
+
 ## Find your way around
 
 Open **?** in the top bar or press **?** on your keyboard. On a phone, tap **Guide** in the navigation bar, then **All topics** to switch sections. You can also open the guide from the introduction.
@@ -127,7 +139,7 @@ On a phone, open **More → Calculation**. Start with two decisions and try **Gu
 | “I can see my move, but what comes next?” | **Calculation** | Predict both sides. Freeze the board to practise visualising up to ten of your own decisions. |
 | “How did my king get trapped?” | **King’s escape** | Compare three endings from the same position and test the king’s exits. |
 | “Can I play a whole game?” | **Play** | Face a local opponent or take turns on one device. Competitive games lock coaching until the result. |
-| “Where did it go wrong?” | **Review** | Import a PGN, compare a move with local Stockfish, try a new line and save a mistake for tomorrow. |
+| “Where did it go wrong?” | **Review** | Follow the owl’s arrows, retry a turn and save a puzzle. You can also import a PGN and analyse a line. |
 
 In **Puzzles**, switch between nine sets, from **Quick wins** to **Long lines**. Adaptive selection varies skills, colours and difficulty while keeping track of recent positions.
 
@@ -212,7 +224,8 @@ Development uses a separate profile. The first build downloads tools and depende
 | `npm run test:puzzles` | Check the rendered board, owl, move arrows and highlights for every puzzle in Puzzles and Calculation, including alternate checkmates. Uses the same Chromium install. |
 | `npm run phone:build` | Build the installable app with its offline cache list in `phone-dist/`. |
 | `npm run phone:preview` | Preview it locally at `http://127.0.0.1:4178/Boardwise/?offline=1`. |
-| `npm run test:tours` | Follow all 81 owl prompts offline in Chromium and WebKit with the phone preview running. Check the target, resulting action and saved profile. |
+| `npm run test:review` | Check offline game review, arrows, alternate solutions and puzzle saving in Chromium and WebKit with the phone preview running. |
+| `npm run test:tours` | Follow all 86 owl prompts offline in Chromium and WebKit with the phone preview running. Check the target, resulting action and saved profile. |
 | `npm run test:guide` | Check every visual guide picture and arrow in Chromium and WebKit with the phone preview running. |
 | `npm run phone:test` | Run [mobile browser checks](docs/phone.md#run-the-phone-build-locally) against the preview. |
 | `npm run build` | Produce the local renderer and refresh icons and notices. |

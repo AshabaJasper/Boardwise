@@ -95,11 +95,36 @@ export default async function games({ page, open, click, move, shot, button }) {
   await panel(
     'play-result',
     'Learn from the result',
-    'Review game replays your moves. Rematch starts again. Swap colours lets you take the other side.',
+    'Tap Review game to find your turning points. The owl checks the side you played.',
     button('Review game'),
     { width: 612, y: 0.617 },
   )
 
+  await click('Review game')
+  await panel(
+    'review-turn',
+    'See what you played',
+    'The arrow marks your original move. See the reply shows what it allowed.',
+    button('See the reply'),
+    { width: 588, y: 0.72 },
+  )
+  await click('See the reply')
+  await panel(
+    'review-rewind',
+    'Try that turn again',
+    'Watch reply shows the threat. Try again rewinds to the same board so you can defend.',
+    button('Try again'),
+    { width: 586, y: 0.7 },
+  )
+  await click('Try again')
+  await move('g2g3')
+  await panel(
+    'review-compare',
+    'Compare the moves',
+    'Switch between Original and Your retry. Save to Puzzles keeps this position for later.',
+    button('Your retry'),
+    { width: 587, y: 0.48 },
+  )
   await open('review')
   await shot(
     'review-open',

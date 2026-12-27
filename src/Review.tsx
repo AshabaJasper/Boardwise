@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess, DEFAULT_POSITION, type Color } from 'chess.js'
 import { ChevronLeft, ChevronRight, FolderOpen, Play, PencilRuler } from 'lucide-react'
 import { Stage } from './Stage'
+import { OwlReview, ReviewButton } from './OwlReview'
 import { practiceTrail } from './PracticeGuide'
 import { GameReaction, RematchDrill } from './GameReaction'
 import { reactToMove, reactionTrail, rematchDrill } from './gameReactions'
@@ -19,6 +20,7 @@ type Study = Tree & {
 }
 type Start = { fen: string; moves: string[]; cursor: number; gameId?: string; rematch?: boolean }
 type Tab = 'Moves' | 'Notes' | 'Analysis' | 'Files' | 'Editor'
+const sampleMoves = ['f2f3', 'e7e5', 'g2g4', 'd8h4']
 const same = (a: string[], b: string[]) => a.join(' ') === b.join(' ')
 const gameTitle = (g: Game) =>
   new Date(g.at).toLocaleDateString() + ' · ' + (g.mode === 'cousin' ? 'Cousin' : g.level) + ' · ' + g.result
@@ -58,6 +60,8 @@ export default function Review() {
 function StudyRoom({ t, archive, open }: { t: Study; archive: Study[]; open: (t: Study) => void }) {
   const { p, set, play } = useDesk()
   const [tab, mode] = useState<Tab>('Moves')
+  const [guided, guide] = useState(() => !!p.reviewStart?.guided)
+  const [sample, demo] = useState(false)
   const [error, fail] = useState('')
   const [illustration, illustrate] = useState('')
   const [placement, place] = useState('')
@@ -201,6 +205,20 @@ function StudyRoom({ t, archive, open }: { t: Study; archive: Study[]; open: (t:
       }),
     [t.fen, t.lines],
   )
+  if (sample || guided) {
+    const recorded = t.line === 0 ? (p.games as Game[]).find((g) => g.id === t.id) : undefined
+    return (
+      <OwlReview
+        fen={sample ? DEFAULT_POSITION : (recorded?.fen ?? t.fen)}
+        moves={sample ? sampleMoves : (recorded?.moves ?? line)}
+        side={sample ? 'w' : (recorded?.side ?? playing ?? new Chess(t.fen).turn())}
+        exit={() => {
+          guide(false)
+          demo(false)
+        }}
+      />
+    )
+  }
   return (
     <Stage
       title="Review"
@@ -372,18 +390,29 @@ function StudyRoom({ t, archive, open }: { t: Study; archive: Study[]; open: (t:
                     <button className="primary" onClick={() => show('Files')}>
                       Open game or position
                     </button>
-                    {!!p.games.length && (
-                      <button
-                        onClick={() =>
-                          load(archive.find((a) => a.id === p.games.at(-1).id) || fromGame(p.games.at(-1)))
-                        }
-                      >
-                        Review last game
-                      </button>
+                    {p.games.length ? (
+                      <ReviewButton
+                        label="Review last game"
+                        onClick={() => {
+                          const game = p.games.at(-1)
+                          set({
+                            reviewStart: {
+                              gameId: game.id,
+                              fen: game.fen,
+                              moves: game.moves,
+                              cursor: 0,
+                              guided: true,
+                            },
+                          })
+                        }}
+                      />
+                    ) : (
+                      <ReviewButton label="Try a sample game" onClick={() => demo(true)} />
                     )}
                   </>
                 ) : (
                   <>
+                    {!drill && <ReviewButton label="Review with owl" onClick={() => guide(true)} />}
                     {terminalHere && <h3>{terminalHere.reason}</h3>}
                     {drill ? (
                       <RematchDrill

@@ -83,7 +83,7 @@
       "text": "Rematch on Easy keeps your starting position, colour and clock. Your last result stays saved.",
       "rect": [
         6.98,
-        36.81,
+        36.84,
         85.98,
         14.59
       ]
@@ -91,16 +91,49 @@
     {
       "image": "play-result",
       "title": "Learn from the result",
-      "text": "Review game replays your moves. Rematch starts again. Swap colours lets you take the other side.",
+      "text": "Tap Review game to find your turning points. The owl checks the side you played.",
       "rect": [
-        50.63,
-        55.41,
-        40.37,
-        12.79
+        8.95,
+        51.19,
+        82.05,
+        20.72
       ]
     }
   ],
   "review": [
+    {
+      "image": "review-turn",
+      "title": "See what you played",
+      "text": "The arrow marks your original move. See the reply shows what it allowed.",
+      "rect": [
+        7.28,
+        64.57,
+        85.4,
+        14.8
+      ]
+    },
+    {
+      "image": "review-rewind",
+      "title": "Try that turn again",
+      "text": "Watch reply shows the threat. Try again rewinds to the same board so you can defend.",
+      "rect": [
+        7.13,
+        62.59,
+        39.95,
+        14.85
+      ]
+    },
+    {
+      "image": "review-compare",
+      "title": "Compare the moves",
+      "text": "Switch between Original and Your retry. Save to Puzzles keeps this position for later.",
+      "rect": [
+        50.65,
+        42.64,
+        41.5,
+        10.91
+      ]
+    },
     {
       "image": "review-open",
       "title": "Replay a game",
@@ -129,7 +162,7 @@
       "text": "Tap a move in History. Play a different move from there and the original game stays saved.",
       "rect": [
         50.23,
-        50.01,
+        50.04,
         41.34,
         11.98
       ]
