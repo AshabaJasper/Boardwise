@@ -1,7 +1,7 @@
 import type { PatternKey } from './patternFacts'
 
-// Only these small observations cross a paired connection. In particular, an
-// engine line, the side, game title and the position itself stay in the local cache.
+// Topic history can outlive an individual retry. Recent games and their
+// lines use a separate, bounded archive in gameHandoff.
 export const memoryGames = 40
 export const memoryReps = 120
 type Entry = { id: string; at: number }

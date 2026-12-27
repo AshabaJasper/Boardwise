@@ -139,7 +139,7 @@ export function useInlineOwl(
       : p.page === 'puzzles'
         ? 'Back to puzzle'
         : p.page === 'lab'
-          ? 'Back to calculation'
+          ? 'Back to Think Ahead'
           : p.page === 'study'
             ? 'Back to study'
             : 'Back to board'

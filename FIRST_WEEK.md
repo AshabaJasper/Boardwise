@@ -51,7 +51,7 @@ First ask what their last move changed. Check your king and loose pieces. Look f
 
 ## Day 6 · Make a plan
 
-Play the Italian setup and a defence to Scholar’s Mate. In **Calculation → Quiet plans**, enter a candidate and an opponent reply. Save your reason and try a different candidate. Compare both lines. Go back to one-decision drills if the board is hard to hold in your head.
+Play the Italian setup and a defence to Scholar’s Mate. In **Think Ahead → Quiet plans**, enter a candidate and an opponent reply. Save your reason and try a different candidate. Compare both lines. Go back to one-decision drills if the board is hard to hold in your head.
 
 ## Day 7 · Play, explain, rematch
 

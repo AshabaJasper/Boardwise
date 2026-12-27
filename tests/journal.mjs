@@ -143,7 +143,7 @@ try {
   assert((await saved()).timer.sec > 0)
   await click('Resume routine')
   await click('Clear timer')
-  await click('Calculation')
+  await click('Think Ahead')
   await click('Quiet plans')
   for (const [u, v] of [
     ['e1g1', 'g8f6'],

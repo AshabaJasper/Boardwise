@@ -571,6 +571,7 @@ function Match({
       cursor={cursor}
       flip={top === 'b'}
       competitive={competitive}
+      match={{ game: g, running }}
       trail={
         mark ? reactionTrail(mark, 'match' + n) : coaching ? practiceTrail(last?.lan, 'ready', n) : undefined
       }

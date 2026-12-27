@@ -826,7 +826,7 @@ drill(
   '6k1/5ppp/8/8/8/2Q5/5PPP/2r3K1 w - - 0 1',
   'Qxc1',
   'Before touching anything, identify the check and compare two replies. Can the king leave? Can an attacker be taken?',
-  'Calculation starts with legal candidates. When a simple move wins a rook, do not force a complicated line.',
+  'Start with moves you can legally play. When a simple move wins a rook, do not force a complicated line.',
   [
     [
       'Remove the source of check.',
@@ -943,7 +943,7 @@ drill(
   'Model game · Légal’s Trap',
   initial,
   'e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#',
-  'Play a model miniature based on Légal’s Trap. Your opponent can decline the queen. Treat the line as a test of calculation.',
+  'Play a model miniature based on Légal’s Trap. Your opponent can decline the queen. Treat the line as a chance to think ahead.',
   'Set up a slow game. Make a final blunder check before every move, then review one difficult decision and save a retry.',
   [
     ['Open with the king’s pawn.', 'Occupy e4.', 'The move takes space in the centre.'],

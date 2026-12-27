@@ -40,7 +40,7 @@ const links = [
   ['today', 'Today', CalendarDays],
   ['learn', 'Learn', BookOpen],
   ['puzzles', 'Puzzles', Puzzle],
-  ['lab', 'Calculation', Crosshair],
+  ['lab', 'Think Ahead', Crosshair],
   ['play', 'Play', Play],
   ['review', 'Review', Layers],
   ['progress', 'Progress', ChartNoAxesColumnIncreasing],

@@ -86,7 +86,7 @@ const packs = {
     title: 'Two moves ahead',
     icon: Swords,
     piece: 'bq',
-    label: 'Calculation',
+    label: 'Think Ahead',
     description: 'Predict their reply and finish with mate.',
   },
   personal: {

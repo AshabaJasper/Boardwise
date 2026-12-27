@@ -1,0 +1,160 @@
+/* Turn and tools occupy the same row, immediately above the playing surface.
+   Adapt to the board column, not the whole screen or the side panel. */
+.boardroom .board-controls {
+  container: board-controls / inline-size;
+  min-width: 0;
+  padding-inline-start: 20px;
+  flex: none;
+  gap: 6px;
+}
+.board-controls .turn-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 3px 14px 3px 7px;
+  min-width: 0;
+  min-height: max(42px, 2.15em + 9px);
+  font-size: 1.06rem;
+  font-weight: 825;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--green);
+  background: var(--soft);
+  border-radius: 13px;
+  border: 1px solid var(--line);
+}
+.board-controls .turn-display[data-turn='w'] {
+  background: #fffdf4;
+  color: #132821;
+  border-color: #8cae9c;
+  box-shadow: 0 2px 3px #12352612;
+}
+.board-controls .turn-display[data-turn='b'] {
+  background: #192328;
+  color: #fffdf5;
+  border-color: #718788;
+  box-shadow: 0 2px 4px #122c251a;
+}
+.board-controls .turn-display img,
+.board-controls .turn-display > svg {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 9px;
+}
+.board-controls .turn-display img {
+  background: #659b83;
+  animation: turn-arrival 290ms cubic-bezier(0.2, 0.74, 0.4, 1.3);
+}
+.board-controls .turn-display[data-turn='b'] img {
+  background: #a6debd;
+}
+.board-controls .turn-display > svg {
+  padding: 4px;
+}
+.board-controls .turn-display[data-state='finished'] {
+  background: #ffedbf;
+  color: #62390e;
+  border-color: #deb159;
+}
+.board-controls .turn-message {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1px 9px;
+  white-space: normal;
+  text-wrap: balance;
+  min-width: 0;
+}
+.board-controls .turn-detail {
+  font-size: 0.78em;
+  font-weight: 700;
+  color: #226449;
+  letter-spacing: 0;
+}
+[data-turn='b'] .turn-detail {
+  color: #a1e5c3;
+}
+.board-controls .turn-display[data-state='check'] {
+  border-color: #d24b37;
+  box-shadow: inset 0 0 0 1px #d24b37;
+}
+.board-controls [data-state='check'] .turn-detail {
+  color: #af3020;
+}
+.board-controls [data-turn='b'][data-state='check'] .turn-detail {
+  color: #ffb2a8;
+}
+.board-controls .row {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+@keyframes turn-arrival {
+  from {
+    transform: translateY(-2px) scale(0.8);
+  }
+  to {
+    transform: none;
+  }
+}
+@container board-controls (max-width: 38rem) {
+  .board-controls:has([aria-label='Watch last move']) button span {
+    display: none;
+  }
+  .turn-display .turn-message {
+    display: grid;
+  }
+}
+@container board-controls (max-width: 33rem) {
+  .board-controls button span {
+    display: none;
+  }
+  .board-controls .row button {
+    padding-inline: 6px;
+  }
+  .board-controls .turn-display {
+    font-size: 1rem;
+  }
+}
+@container board-controls (max-width: 410px) {
+  .board-controls .turn-display {
+    padding: 3px 10px 3px 5px;
+    gap: 6px;
+    font-size: clamp(15px, 1rem, 18px);
+  }
+  .board-controls .turn-display img,
+  .board-controls .turn-display > svg {
+    width: 27px;
+    height: 27px;
+  }
+}
+/* Keep all five Review controls tappable on compact boards. */
+@container board-controls (max-width: 398px) {
+  .board-controls:has(.row > :nth-child(5)) .turn-display {
+    font-size: 14px;
+    padding-inline: 4px 6px;
+    gap: 4px;
+  }
+}
+@container board-controls (max-width: 360px) {
+  .board-controls .turn-display {
+    padding-inline: 4px 6px;
+    gap: 4px;
+    font-size: 15px;
+  }
+  .board-controls:has(.row > :nth-child(5)) .turn-display > :is(img, svg) {
+    display: none;
+  }
+}
+@container board-controls (max-width: 335px) {
+  .board-controls:has(.row > :nth-child(4)) .turn-display > :is(img, svg) {
+    display: none;
+  }
+}
+@container board-controls (max-width: 300px) {
+  .board-controls .turn-display {
+    font-size: 14px;
+  }
+}

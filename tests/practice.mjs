@@ -130,7 +130,7 @@ try {
     'White mate, incorrect candidate, retry, Black underpromotion with automatic reply and scheduling passed.',
   )
 
-  await click('Calculation')
+  await click('Think Ahead')
   await page.getByLabel('My decisions').selectOption('10')
   await page.getByLabel('Mode', { exact: true }).selectOption('frozen')
   const drill = problems.find((p) => p.id === '0DIPb')

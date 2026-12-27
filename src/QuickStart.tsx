@@ -46,7 +46,7 @@ const rooms = [
   ['play', 'Play', Play],
   ['puzzles', 'Puzzles', Puzzle],
   ['learn', 'Learn', BookOpen],
-  ['lab', 'Calculation', Crosshair],
+  ['lab', 'Think Ahead', Crosshair],
   ['review', 'Review', Layers],
   ['progress', 'Progress', ChartNoAxesColumnIncreasing],
   ['study', 'King’s escape', Crown],

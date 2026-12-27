@@ -92,7 +92,7 @@ export const training = {
     steps: [
       {
         target: square('g7'),
-        say: 'Calculation means thinking ahead. Tap Black’s rook on g7. Can you give check?',
+        say: 'Predict the reply before you move. Tap Black’s rook on g7. Can you give check?',
         done: selected('g7'),
       },
       {

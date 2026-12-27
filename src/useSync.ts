@@ -186,9 +186,18 @@ class SyncController {
     this.profile = profile
     if (
       !this.local ||
-      ['train', 'done', 'attempts', 'retries', 'arena', 'lab', 'started', 'owlMemory'].every(
-        (k) => prev[k] === profile[k],
-      )
+      [
+        'train',
+        'done',
+        'attempts',
+        'retries',
+        'arena',
+        'lab',
+        'started',
+        'owlMemory',
+        'games',
+        'owlCache',
+      ].every((k) => prev[k] === profile[k])
     )
       return
     try {

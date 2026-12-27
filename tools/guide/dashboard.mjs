@@ -183,7 +183,7 @@ export default async function dashboard({ page, open, click, shot, button }) {
   await shot(
     'progress-predict',
     'See how far you predicted',
-    'Calculation counts your correct decisions before a hint or miss. Here, that’s 3 out of 4.',
+    'Think Ahead counts your correct decisions before a hint or miss. Here, that’s 3 out of 4.',
     row('2 decisions').locator('b'),
     { width: 680, x: 0.86, y: 0.49 },
   )

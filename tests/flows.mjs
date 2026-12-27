@@ -116,7 +116,7 @@ async function firstSquare(s) {
   assert.equal(await page.locator('[data-square]').first().getAttribute('data-square'), s)
 }
 async function locks() {
-  for (const label of ['Review', 'Learn', 'Coach', 'Calculation', 'Puzzles', 'Progress', 'Settings'])
+  for (const label of ['Review', 'Learn', 'Coach', 'Think Ahead', 'Puzzles', 'Progress', 'Settings'])
     assert.equal(await control(label).isDisabled(), true, label + ' should be locked')
   for (const label of [
     'Take back',

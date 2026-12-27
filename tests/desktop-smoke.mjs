@@ -120,7 +120,7 @@ try {
   for (const move of game.moves) b.move(move)
   assert.equal(b.turn(), 'w')
   assert.deepEqual(errors, [])
-  console.log('Packaged Calculation, Quick wins and Grandmaster engine reply passed', b.history())
+  console.log('Packaged Think Ahead, Quick wins and Grandmaster engine reply passed', b.history())
 } finally {
   await win.app.close()
 }

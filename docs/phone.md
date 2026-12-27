@@ -19,11 +19,11 @@ Launch the new icon while you still have a connection. Wait for **Ready offline*
 
 1. Tap the rook, then the black pawn. Watch the capture and choose **Learn the basics**.
 2. Move the rook from **d4** to **d7**. Tap the piece and its destination or drag it. Choose **Show me why** to see the path again.
-3. Tap **More → Calculation**. Your knight can attack two pieces at once. Choose a move for Black, then see which white move wins the queen.
+3. Tap **More → Think Ahead**. Your knight can attack two pieces at once. Choose a move for Black, then see which white move wins the queen.
 
 | First capture | Find a strong move | More tools |
 | --- | --- | --- |
-| ![Tap the rook on the small board.](screenshots/phone-intro.png) | ![A puzzle with Black at the bottom and a hint under the board.](screenshots/phone-puzzles.png) | ![Open More to visit Calculation, Review, Settings and the Challenge room.](screenshots/phone-menu.png) |
+| ![Tap the rook on the small board.](screenshots/phone-intro.png) | ![A puzzle with Black at the bottom and a hint under the board.](screenshots/phone-puzzles.png) | ![Open More to visit Think Ahead, Review, Settings and the Challenge room.](screenshots/phone-menu.png) |
 
 - **Puzzles** includes all 6,000 positions. **More → Challenge room** offers six skills and a shuffle option.
 - **Play** offers six levels and local two-player games. The engine runs on your device. To conserve battery, phone searches have a 1.2 second limit. Avoid switching apps during a timed game.
@@ -34,21 +34,43 @@ Launch the new icon while you still have a connection. Wait for **Ready offline*
 
 ## Continue a lesson on your phone
 
+Update both devices to **1.14.0 or later** for game sync. If you already paired them, skip to [Review a game on your phone](#review-a-game-on-your-phone).
+
 1. On your configured laptop, open **Settings → Sync progress** and choose **Enable sync** if needed. Wait for **Synced**, then choose **Pair a phone**.
 2. For a browser, scan the QR with your camera and tap **Connect**. For an installed app, open it from its icon. Choose **Link this device** on the welcome screen or in **More → Settings**, enter the private code and tap **Connect**. You can also scan the QR and use **Using the Home Screen app?** to copy the code.
 3. Open **Learn**. Your last board, moves and question follow you. Play a move, then return to the laptop and open **Learn** to see it there.
 
 A browser tab and a home screen installation can use separate storage. Pair the one you play in. If the sync controls are missing, open Boardwise online, close all its windows and reopen it to finish updating.
 
-**While offline**, keep playing. Reopen the app with an internet connection on the device you used so it can send pending moves. Wait for **Synced** before closing it. The other device checks when you return to it. **Sync now** checks immediately.
+**While offline**, keep playing. Reopen the app with an internet connection on the device you used so it can send your changes. Wait for **Synced** before closing it. The other device checks when you return to it. **Sync now** checks immediately.
 
-**What travels?** Lesson checkpoints, bookmarks, results, attempts, puzzle and Calculation progress, King’s escape, challenge results and saved retry positions. For the owl’s automatic recommendations, paired devices share skill tags by game, event IDs, dates and solo or assisted retry results. The exact automatic retry board stays on the device where you played. Choosing **Save to Puzzles** in Review explicitly shares the saved puzzle position and its solution through sync. Update both devices for consistent suggestions. Games, personal notes, coach files, clocks, sound and appearance stay local. Separate attempts combine. When both devices edit the same board offline, the most recently edited position wins, so keep your device clocks accurate.
+## Review a game on your phone
+
+1. Finish the game on your laptop. Look for **Synced** in **Settings → Sync progress**.
+2. On your phone, open **More → Review**. Tap **Review last game** if offered. To pick a game, open **Files → Finished games**, select it and tap **Review with owl**.
+3. Choose your colour. Tap **See the reply** to follow the threat, then **Try again** to play from the same position. Your original result stays intact.
+
+| Your move in Review | Their reply | A fresh try on Today |
+| --- | --- | --- |
+| ![White played g4 and opened the diagonal to the king.](screenshots/game-played.png) | ![Black’s queen can now give checkmate on h4.](screenshots/game-reply.png) | ![The same position on Today, solved by playing g3.](screenshots/game-solved.png) |
+
+When the owl picks a focus on **Today**, tap **Retry my move** to practise it. Solving the same position on another device keeps your credit. You can improve a guided result by solving it without help.
+
+The owl shares up to three analysed turns for each of the latest 12 games. If the analysis hasn’t arrived, the phone can check the moves locally. To keep a particular exercise, choose **Save to Puzzles** in Review. The saved position and solution sync separately.
+
+### What travels?
+
+- **Finished games** include the starting position, moves, side, mode, level, clock times and result. Sync carries the newest 100 games that fit within 500 KB. A large learning record can leave room for fewer. Games outside that window stay in local history.
+- **Practice** includes lesson checkpoints, bookmarks, results, attempts, Puzzles, Think Ahead, King’s escape and challenge progress. The owl also shares skill tags by game, event IDs, dates and solo or assisted retry results.
+- **Local only** includes live games, private notes, imported studies, coach files and preferences such as sound and appearance.
+
+Separate attempts combine. When both devices edit the same lesson board offline, the latest edit wins. Keep the time settings on both devices accurate.
 
 **Keep the code private.** Anyone with it can connect. The QR disappears after two minutes but the code remains valid. **Turn off sync → Turn off here** disconnects just this installation. Clearing learning data or restoring a backup also disconnects this installation. Other devices and the encrypted remote copy are unaffected. Reconnecting can bring the saved progress back. [Private service setup, limits and key rotation](sync.md)
 
 ## Move a whole profile manually
 
-Use a backup to move local games, notes or preferences. A backup replaces the destination profile when you confirm. It doesn’t combine two histories. Pairing is separate.
+Use a backup to move your full game history, notes or preferences. A backup replaces the destination profile when you confirm. It doesn’t combine two histories. Pairing is separate.
 
 1. On the device with the progress you want, open **Settings → Save backup**.
 2. Transfer that file privately. It contains your games and notes. Keep it out of public repositories.

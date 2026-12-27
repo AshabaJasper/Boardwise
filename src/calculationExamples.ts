@@ -33,7 +33,7 @@ export const demos: Demo[] = [
         ask: 'Where can you attack king and queen?',
         retryFocus: ['h8', 'd8'],
         retry: 'g6 checks the king. The queen on d8 is too far away.',
-        feedback: 'Picture the next few moves before you play.',
+        feedback: 'Pick your move. Predict their reply. Then find your next move.',
       },
       {
         move: 'h8g8',

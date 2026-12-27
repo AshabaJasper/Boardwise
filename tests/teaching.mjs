@@ -196,7 +196,7 @@ try {
   await click('Puzzles')
   await page.locator('.practice-guide').waitFor()
   await shot('owl-puzzles')
-  await click('Calculation')
+  await click('Think Ahead')
   await page.locator('.practice-guide').waitFor()
   await shot('owl-lab')
   await click('King’s escape')

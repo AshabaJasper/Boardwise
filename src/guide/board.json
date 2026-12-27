@@ -6,9 +6,20 @@
       "text": "Letters name columns. Numbers name rows. Follow column b to row 2 to find b2.",
       "rect": [
         24.26,
-        36.53,
+        36.46,
         15.33,
         27.27
+      ]
+    },
+    {
+      "image": "board-turn",
+      "title": "Whose move is it?",
+      "text": "Look above the board for White to move or Black to move. Flipping the board only changes your view.",
+      "rect": [
+        7.86,
+        13.7,
+        28.24,
+        12.69
       ]
     },
     {
@@ -17,7 +28,7 @@
       "text": "Tap the pawn on e2, then a dot such as e4. You can also drag the piece there.",
       "rect": [
         50.41,
-        12.27,
+        12.22,
         11.06,
         19.68
       ]
@@ -28,7 +39,7 @@
       "text": "Right-drag on a computer. On a phone, tap Draw and drag. Repeat to erase. Turn Draw off to move.",
       "rect": [
         68.5,
-        89.59,
+        11.74,
         10.91,
         8.75
       ]
@@ -50,7 +61,7 @@
       "text": "Watch replays the last move in Review. The turn label tells you who plays next.",
       "rect": [
         32.09,
-        87.64,
+        11.5,
         11.81,
         8.95
       ]
@@ -61,7 +72,7 @@
       "text": "Flip puts the other colour at the bottom. The squares keep their names. Flip again to switch back.",
       "rect": [
         45.41,
-        86.37,
+        11.45,
         9.05,
         9.11
       ]
@@ -72,7 +83,7 @@
       "text": "Attacks marks squares the other side controls. Try it before moving your king.",
       "rect": [
         55.69,
-        87.7,
+        11.71,
         12.71,
         8.72
       ]

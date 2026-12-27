@@ -22,6 +22,7 @@ test('The guide covers every workspace with named, searchable steps and both nav
     'settings',
   ])
     assert(Object.hasOwn(topics, id), 'Missing topic ' + id)
+  assert.equal(findTopics('calculation')[0]?.id, 'lab')
   assert.deepEqual(Object.keys(chapters).sort(), [...order].sort())
   for (const id of order) {
     const { name, icon, why } = topics[id]

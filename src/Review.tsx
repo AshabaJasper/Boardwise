@@ -23,7 +23,12 @@ type Tab = 'Moves' | 'Notes' | 'Analysis' | 'Files' | 'Editor'
 const sampleMoves = ['f2f3', 'e7e5', 'g2g4', 'd8h4']
 const same = (a: string[], b: string[]) => a.join(' ') === b.join(' ')
 const gameTitle = (g: Game) =>
-  new Date(g.at).toLocaleDateString() + ' · ' + (g.mode === 'cousin' ? 'Cousin' : g.level) + ' · ' + g.result
+  [
+    new Date(g.at).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }),
+    g.mode === 'cousin' ? 'Cousin' : g.level,
+    names[g.side],
+    g.result,
+  ].join(' · ')
 function fromGame(game: Game): Study {
   const t = parsePgn(gamePgn(game))
   return { ...t, id: game.id, title: gameTitle(game), side: game.side }
@@ -80,6 +85,12 @@ function StudyRoom({ t, archive, open }: { t: Study; archive: Study[]; open: (t:
   const arrows = t.arrows[path] || []
   const report = t.report?.line === t.line ? t.report : undefined
   const found = report?.findings.find((f) => f.i === report.focus)
+  const latest = (p.games as Game[]).at(-1)
+  function reviewLatest() {
+    if (!latest) return
+    if (t.id === latest.id) return guide(true)
+    set({ reviewStart: { gameId: latest.id, fen: latest.fen, moves: latest.moves, cursor: 0, guided: true } })
+  }
   const playing = t.side
   const terminalHere = useMemo(() => {
     const r = replay(t.fen, prefix(t))
@@ -391,22 +402,8 @@ function StudyRoom({ t, archive, open }: { t: Study; archive: Study[]; open: (t:
                     <button className="primary" onClick={() => show('Files')}>
                       Open game or position
                     </button>
-                    {p.games.length ? (
-                      <ReviewButton
-                        label="Review last game"
-                        onClick={() => {
-                          const game = p.games.at(-1)
-                          set({
-                            reviewStart: {
-                              gameId: game.id,
-                              fen: game.fen,
-                              moves: game.moves,
-                              cursor: 0,
-                              guided: true,
-                            },
-                          })
-                        }}
-                      />
+                    {latest ? (
+                      <ReviewButton label="Review last game" onClick={reviewLatest} />
                     ) : (
                       <ReviewButton label="Try a sample game" onClick={() => demo(true)} />
                     )}
@@ -443,6 +440,11 @@ function StudyRoom({ t, archive, open }: { t: Study; archive: Study[]; open: (t:
                     <button className="primary" onClick={() => show('Analysis')}>
                       Analyse game
                     </button>
+                    {!drill && latest && latest.id !== t.id && (
+                      <button className="link" onClick={reviewLatest}>
+                        Review last game
+                      </button>
+                    )}
                   </>
                 )}
                 {note && <p className="note review-note">{note}</p>}
@@ -475,7 +477,7 @@ function StudyRoom({ t, archive, open }: { t: Study; archive: Study[]; open: (t:
                     </label>
                     <p>
                       {document.documentElement.hasAttribute('data-mobile')
-                        ? 'Tap ↗ below the board and drag to draw. Tap ↗ again to play.'
+                        ? 'Tap ↗ above the board and drag to draw. Tap ↗ again to play.'
                         : 'Right-drag to mark a line.'}{' '}
                       Draw it again to remove it.
                     </p>

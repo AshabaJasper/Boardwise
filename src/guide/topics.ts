@@ -32,7 +32,7 @@ export const topics: Record<Topic, { name: string; icon: typeof House; why: stri
   board: {
     name: 'Board basics',
     icon: Grid2X2,
-    why: 'Match the icons below the board. Small screens hide their labels.',
+    why: 'See whose turn it is and use the controls above the board.',
     tags: 'coordinates rank file legal moves arrow dots drag',
   },
   today: {
@@ -54,10 +54,10 @@ export const topics: Record<Topic, { name: string; icon: typeof House; why: stri
     tags: 'tactics rating filters solution',
   },
   lab: {
-    name: 'Calculation',
+    name: 'Think Ahead',
     icon: Crosshair,
     why: 'Picture your move, their reply and your next move.',
-    tags: 'think ahead prediction',
+    tags: 'calculation prediction predict reply visualise plan',
   },
   play: {
     name: 'Play',

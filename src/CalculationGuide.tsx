@@ -123,7 +123,7 @@ export function CalculationGuide({
   return (
     <Stage
       key={at}
-      title="Calculation lab"
+      title="Think Ahead"
       subtitle={'Look ahead · ' + demo.title}
       actions={<button onClick={plans}>Quiet plans</button>}
       fen={demo.fen}
@@ -159,7 +159,7 @@ export function CalculationGuide({
               : !q
                 ? 'You looked two moves ahead!'
                 : step === 0
-                  ? 'What is calculation?'
+                  ? 'What will they play next?'
                   : step === 1
                     ? 'Think like your opponent'
                     : 'Your turn again'

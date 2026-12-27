@@ -1196,7 +1196,7 @@
     ]
   },
   {
-    "name": "Calculation",
+    "name": "Think Ahead",
     "lessons": [
       {
         "id": "bw-opera",
@@ -1444,7 +1444,7 @@
         "title": "Find a simple answer",
         "fen": "6k1/5ppp/8/8/8/2Q5/5PPP/2r3K1 w - - 0 1",
         "intro": "Before touching anything, identify the check and compare two replies. Can the king leave? Can an attacker be taken?",
-        "takeaway": "Calculation starts with legal candidates. When a simple move wins a rook, do not force a complicated line.",
+        "takeaway": "Start with moves you can legally play. When a simple move wins a rook, do not force a complicated line.",
         "steps": [
           {
             "move": "c3c1",
@@ -1620,7 +1620,7 @@
         "id": "bw-club-test",
         "title": "Model game · Légal’s Trap",
         "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-        "intro": "Play a model miniature based on Légal’s Trap. Your opponent can decline the queen. Treat the line as a test of calculation.",
+        "intro": "Play a model miniature based on Légal’s Trap. Your opponent can decline the queen. Treat the line as a chance to think ahead.",
         "takeaway": "Set up a slow game. Make a final blunder check before every move, then review one difficult decision and save a retry.",
         "steps": [
           {

@@ -18,7 +18,7 @@ import { Stage } from './Stage'
 import { Burst, Owl, TutorAudio } from './Feedback'
 import { search, useDesk } from './desk'
 import { useGuideOpen } from './guide/Help'
-import { apply, names } from './match'
+import { apply, names, replay } from './match'
 import { cue } from './sound'
 import { traceLine } from './trails'
 import { alternative, type Finding } from './analysis'
@@ -28,7 +28,7 @@ import { reviewFrame, type Phase, type Trial } from './reviewFrame'
 import './owl-review.css'
 
 import type { Game } from './match'
-import { rememberGame } from './personalPlan'
+import { rememberGame, type GameCache } from './personalPlan'
 type Source = { game?: Game; fen: string; moves: string[]; side: Color; exit: () => void }
 type Result = { uci: string; helped: boolean }
 type Snapshot = { report: Finding[]; results: Record<number, Result>; at: number }
@@ -77,8 +77,32 @@ function Session({
 }: Source & { choose: (c: Color, state?: Snapshot) => void; saved?: Snapshot }) {
   const { p, set } = useDesk()
   const guideOpen = useGuideOpen()
-  const [report, finish] = useState<Finding[] | undefined>(saved?.report)
-  const [progress, update] = useState([0, saved?.report.length ?? 0])
+  const [report, finish] = useState<Finding[] | undefined>(() => {
+    if (saved) return saved.report
+    if (!game?.result || side !== game.side) return
+    const entry = (p.owlCache as GameCache | undefined)?.find((c) => c.id === game.id)
+    // A transferred turn carries the original search. Keep its exact move
+    // and reply even if this device could search to a different depth.
+    try {
+      if (
+        entry?.moments?.length &&
+        entry.moments.every(
+          (f) =>
+            f.side === side &&
+            game.moves[f.i] === f.move &&
+            comparable(f) &&
+            replay(game.fen, game.moves, f.i).board.fen() === f.fen,
+        )
+      )
+        return entry.moments
+    } catch {
+      // An edited backup may have a stale entry. Scan the game again.
+    }
+  })
+  const [progress, update] = useState([
+    0,
+    report ? Math.floor((moves.length + (fen.split(' ')[1] === side ? 1 : 0)) / 2) : 0,
+  ])
   const [error, fail] = useState(false)
   const [run, rescan] = useState(0)
   const [at, pick] = useState(saved?.at ?? 0)

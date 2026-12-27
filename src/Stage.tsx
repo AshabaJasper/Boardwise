@@ -1,6 +1,17 @@
 import { useState, useRef, useMemo, useEffect, useLayoutEffect, type ReactNode } from 'react'
 import { Chess, SQUARES, type Square, type Move } from 'chess.js'
-import { ArrowLeftRight, MoveUpRight, Crosshair, Keyboard, MessageCircle, PlayCircle, X } from 'lucide-react'
+import {
+  ArrowLeftRight,
+  MoveUpRight,
+  Crosshair,
+  Keyboard,
+  MessageCircle,
+  PlayCircle,
+  X,
+  Flag,
+  SlidersHorizontal,
+  EyeOff,
+} from 'lucide-react'
 import { MoveHistory } from './MoveHistory'
 import { boardLine, type BoardLine } from './boardLine'
 import { useInlineOwl } from './InlineOwl'
@@ -12,7 +23,9 @@ import { useDesk, locked } from './desk'
 import { pieceNames, obstacle, replay } from './academy'
 import { BoardArrows } from './BoardArrows'
 import { boardRoutes, pinLeft } from './boardRoutes'
+import { describeTurn, type MatchDisplay } from './turnDisplay'
 import './board-visuals.css'
+import './turn-display.css'
 
 interface Props {
   title: string
@@ -23,6 +36,7 @@ interface Props {
   children?: ReactNode
   actions?: ReactNode
   toolbar?: ReactNode
+  match?: MatchDisplay
   footer?: ReactNode
   flip?: boolean
   setup?: string
@@ -362,6 +376,25 @@ export function Stage(props: Props) {
     rival = turn === 'w' ? 'b' : 'w'
   const checker =
     !frozen && !setup && shown.isCheck() ? shown.findPiece({ type: 'k', color: shown.turn() })[0] : ''
+  const { match } = props
+  const earlier = cursor !== moves.length
+  const display = useMemo(
+    () => describeTurn(shown, { frozen, setup: !!setup, drawing, earlier, replay: showing, match }),
+    [
+      shown,
+      frozen,
+      setup,
+      drawing,
+      earlier,
+      showing,
+      match?.game.result,
+      match?.game.mode,
+      match?.game.side,
+      match?.running,
+    ],
+  )
+  const StatusIcon =
+    display.state === 'setup' ? SlidersHorizontal : display.state === 'frozen' ? EyeOff : Flag
   const pins = assist && !watching ? (answering ? qa.pins : props.pins) : undefined
   const mood = watching ? 'ready' : trail?.mood || 'ready'
   const routes = boardRoutes(
@@ -400,6 +433,93 @@ export function Stage(props: Props) {
             <div className="row">{props.actions}</div>
           </header>
           {props.toolbar}
+          <div className="tools board-controls">
+            <div
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              className="turn-display"
+              data-state={display.state}
+              data-turn={display.side}
+            >
+              {display.side ? (
+                <img key={display.side} src={'./' + display.side + 'p.svg'} alt="" draggable={false} />
+              ) : (
+                <StatusIcon aria-hidden="true" />
+              )}
+              <span className="turn-message">
+                <span className="turn-label">{display.label}</span>
+                {display.detail && <span className="turn-detail">{display.detail}</span>}
+              </span>
+            </div>
+            <div className="row">
+              {assist &&
+                last &&
+                !answering &&
+                (p.page === 'coach' || ((studyRoom || p.page === 'review') && !props.inlineAsk)) && (
+                  <button
+                    onClick={() => {
+                      clear()
+                      watch(watching ? 'idle' : 'before')
+                    }}
+                    title="Watch last move"
+                    aria-label="Watch last move"
+                    aria-pressed={watching}
+                  >
+                    <PlayCircle />
+                    <span>{watching ? 'Stop' : 'Watch'}</span>
+                  </button>
+                )}
+              <button
+                title="Flip board"
+                aria-label="Flip board"
+                aria-pressed={reversed}
+                onClick={() => {
+                  clear()
+                  reverse(!reversed)
+                }}
+              >
+                <ArrowLeftRight />
+                <span>Flip</span>
+              </button>
+              {assist && (
+                <button
+                  title="Show opponent attacks"
+                  aria-label="Show opponent attacks"
+                  aria-pressed={attacks}
+                  onClick={() => attack(!attacks)}
+                >
+                  <Crosshair />
+                  <span>Attacks</span>
+                </button>
+              )}
+              {canDraw && (
+                <button
+                  title="Draw an arrow"
+                  aria-label="Draw an arrow"
+                  aria-pressed={pen}
+                  onClick={() => {
+                    clear()
+                    togglePen(!pen)
+                  }}
+                >
+                  <MoveUpRight />
+                  <span>Draw</span>
+                </button>
+              )}
+              {canMove && (
+                <button
+                  title="Type a move"
+                  aria-label="Type a move"
+                  aria-pressed={san}
+                  onClick={() => notation(!san)}
+                >
+                  <Keyboard />
+                  <span>Keyboard</span>
+                </button>
+              )}
+            </div>
+          </div>
           <div className="boardWrap">
             <div
               className={
@@ -679,92 +799,6 @@ export function Stage(props: Props) {
               style={{ left: ghost.x, top: ghost.y, width: ghost.width }}
             />
           )}
-          <div className="tools">
-            <strong>
-              <i className={turn} />
-              {drawing
-                ? 'Drag an arrow'
-                : watching
-                  ? showing === 'before'
-                    ? 'Before'
-                    : 'After'
-                  : setup
-                    ? 'Set up'
-                    : !frozen && board.isCheckmate()
-                      ? 'Checkmate'
-                      : !frozen && board.isStalemate()
-                        ? 'Stalemate'
-                        : (turn === 'w' ? 'White' : 'Black') +
-                          (board.isCheck() && !frozen ? ' in check' : ' to move')}
-            </strong>
-            <div className="row">
-              {assist &&
-                last &&
-                !answering &&
-                (p.page === 'coach' || ((studyRoom || p.page === 'review') && !props.inlineAsk)) && (
-                  <button
-                    onClick={() => {
-                      clear()
-                      watch(watching ? 'idle' : 'before')
-                    }}
-                    title="Watch last move"
-                    aria-label="Watch last move"
-                    aria-pressed={watching}
-                  >
-                    <PlayCircle />
-                    <span>{watching ? 'Stop' : 'Watch'}</span>
-                  </button>
-                )}
-              <button
-                title="Flip board"
-                aria-label="Flip board"
-                aria-pressed={reversed}
-                onClick={() => {
-                  clear()
-                  reverse(!reversed)
-                }}
-              >
-                <ArrowLeftRight />
-                <span>Flip</span>
-              </button>
-              {assist && (
-                <button
-                  title="Show opponent attacks"
-                  aria-label="Show opponent attacks"
-                  aria-pressed={attacks}
-                  onClick={() => attack(!attacks)}
-                >
-                  <Crosshair />
-                  <span>Attacks</span>
-                </button>
-              )}
-              {canDraw && (
-                <button
-                  title="Draw an arrow"
-                  aria-label="Draw an arrow"
-                  aria-pressed={pen}
-                  onClick={() => {
-                    clear()
-                    togglePen(!pen)
-                  }}
-                >
-                  <MoveUpRight />
-                  <span>Draw</span>
-                </button>
-              )}
-              {canMove && (
-                <button
-                  title="Type a move"
-                  aria-label="Type a move"
-                  aria-pressed={san}
-                  onClick={() => notation(!san)}
-                >
-                  <Keyboard />
-                  <span>Keyboard</span>
-                </button>
-              )}
-            </div>
-          </div>
           {san && canMove && (
             <form
               className="row san"

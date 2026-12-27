@@ -35,9 +35,13 @@ flowchart LR
 
 [SyncController](../src/useSync.ts) waits for local saves, coalesces updates, retries temporary failures and checks for new progress on launch, visibility changes and focus. The [progress model](../src/syncProgress.ts) selects training fields and validates incoming positions. Each lesson has its own edit time. Unchanged boards retain that time, so reopening an old device cannot by itself move the student backwards. Separate attempts are deduplicated. A new connection merges with the remote checkpoint before opening Learn.
 
+[The game archive](../src/gameArchive.ts) selects finished games, replays their legal moves from the starting position and merges them by ID. It keeps the latest 100 that fit in 500 KB, with a limit of 2,048 plies per game. [Game handoff](../src/gameHandoff.ts) reserves space for training and recent analysis first, targeting 2.9 MB before encryption. The receiving device keeps older local games and any game in progress. Study notes, imported files and preferences stay local.
+
 [The transport](../src/syncTransport.ts) encrypts the record before transmission. [The service](../sync-service/api/sync.mjs) uses conditional writes. When two devices save against the same version, the second pulls, merges and retries. Only the local profile is required for play. [Configuration and privacy](sync.md)
 
 ## Board display
+
+[The turn indicator](../src/turnDisplay.ts) reads the visible board, including during replay. It shows whose move it is and flags check or the result. In a frozen **Think Ahead** exercise it hides the predicted side until the board is revealed.
 
 [BoardLine](../src/boardLine.ts) reuses a game’s unchanged prefix when a move is added, undone or replaced. The display can start from the last matching position. The game rules still use the full history to evaluate repetition. [History](../src/MoveHistory.tsx) mounts its move list and notation explainer on demand. Review starts with the list open.
 
@@ -104,7 +108,7 @@ This flow describes a guided lesson. Other modes reuse the board with different 
 
 - [Training](../src/Training.tsx) checks the lesson step and accepted alternatives. [Teaching plans](../src/teachPlan.ts) supply questions and explanations. [Move choices](../src/round.ts) and the [three-stage replay](../src/lessonFilm.ts) use the position on the board. A legal move outside an exercise can still be a good chess move.
 - [Practice](../src/Practice.tsx) starts each puzzle **after** the opponent’s setup move. [Academy](../src/academy.ts) combines course data, filters puzzles and schedules the latest attempt for each ID. A hint, miss or reveal changes eligibility for independent credit. Keep IDs stable across content updates.
-- [Challenge room](../src/Arena.tsx) draws from [challenge decks](../src/arenaBank.ts), including retries saved in Review. It tracks clean solves and practice separately. [Calculation](../src/Lab.tsx) can hold the displayed position still while the learner enters a line.
+- [Challenge room](../src/Arena.tsx) draws from [challenge decks](../src/arenaBank.ts), including retries saved in Review. It tracks clean solves and practice separately. [Think Ahead](../src/Lab.tsx) can hold the displayed position still while the learner enters a line.
 - [Play](../src/Games.tsx) uses [match rules](../src/match.ts) for clocks, repetition, results and local two-player games. Competitive mode limits assistance until the result. [Review](../src/Review.tsx) keeps branches and annotations through the [notation module](../src/notation.ts).
 
 See [Training content](../CONTENT.md) for the pack format and [design notes](../RESEARCH.md) for the rationale.
@@ -148,7 +152,7 @@ The principal variation is the sequence the engine expects after its preferred m
 
 [Pattern checks](../src/patternFacts.ts) inspect the legal moves in the two engine lines. [Personal practice](../src/personalPlan.ts) counts a topic once per game, ranks recent topics and matches an unseen puzzle and a lesson. The local cache keeps up to three annotated turns for each of the last 12 games. [Retry](../src/PatternRetry.tsx) uses the full move history to check alternative solutions.
 
-Optional progress sync includes up to 40 game observations and 120 retry results with identifiers and timestamps. These let both devices deduplicate evidence. The ranking window uses the latest 12 observations. The automatic local position cache and full games are excluded. Puzzles deliberately saved from Review still use the existing saved-puzzle sync.
+Optional sync includes up to 40 game observations and 120 retry results with identifiers and timestamps. These let both devices deduplicate evidence. The ranking window uses the latest 12 observations. For the latest 12 finished games with moves, the app also shares up to three analysed turns per game. It checks the side, move index and both engine lines against the game before rebuilding each retry. Missing analysis can be recomputed locally. Positions saved with **Save to Puzzles** sync independently.
 
 ## Saving and sharing
 

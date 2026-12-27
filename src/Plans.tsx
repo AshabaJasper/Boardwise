@@ -122,7 +122,7 @@ export default function Plans({ exit }: { exit: () => void }) {
   return (
     <Stage
       title="Compare two plans"
-      subtitle={name + ' · Quiet calculation'}
+      subtitle={name + ' · Quiet plans'}
       fen={fen}
       moves={line}
       cursor={cursor}

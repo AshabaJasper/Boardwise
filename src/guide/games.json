@@ -38,10 +38,10 @@
       "title": "Make your first move",
       "text": "Tap the pawn on e2. The dots show its moves. Tap e4 to move two squares towards the centre.",
       "rect": [
-        49.98,
-        8.45,
-        11.38,
-        20.2
+        50.13,
+        8.67,
+        11.18,
+        19.86
       ]
     },
     {
@@ -230,7 +230,7 @@
       "text": "When White is checkmated, tap a square beside the king. Here the rook on h4 guards h7.",
       "rect": [
         84.59,
-        22.34,
+        22.29,
         10.59,
         18.8
       ]
@@ -276,7 +276,7 @@
       "text": "The white rook guards row 7. Of the three choices, only 3 on h8 keeps the black king safe.",
       "rect": [
         72.76,
-        8.81,
+        8.76,
         11.34,
         20.12
       ]

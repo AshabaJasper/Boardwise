@@ -8,6 +8,13 @@ export default async function board({ page, open, click, button, shot }) {
     square('b2'),
     { width: 498, x: 0.32, y: 0.5 },
   )
+  await shot(
+    'board-turn',
+    'Whose move is it?',
+    'Look above the board for White to move or Black to move. Flipping the board only changes your view.',
+    page.locator('.turn-display'),
+    { width: 630, x: 0.22, y: 0.2 },
+  )
   await square('e2').click()
   await shot(
     'board-move',
@@ -30,7 +37,7 @@ export default async function board({ page, open, click, button, shot }) {
     'Draw a plan in Review',
     'Right-drag on a computer. On a phone, tap Draw and drag. Repeat to erase. Turn Draw off to move.',
     button('Draw an arrow'),
-    { width: 706, x: 0.74, y: 0.94 },
+    { width: 706, x: 0.74, y: 0.16 },
   )
   await open('review')
   await click('Type a move')
@@ -48,7 +55,7 @@ export default async function board({ page, open, click, button, shot }) {
     'Watch the last move',
     'Watch replays the last move in Review. The turn label tells you who plays next.',
     button('Watch last move'),
-    { width: 690, x: 0.38, y: 0.92 },
+    { width: 690, x: 0.38, y: 0.16 },
   )
   await click('Flip board')
   await shot(
@@ -56,7 +63,7 @@ export default async function board({ page, open, click, button, shot }) {
     'See the other side',
     'Flip puts the other colour at the bottom. The squares keep their names. Flip again to switch back.',
     button('Flip board'),
-    { width: 678, x: 0.5, y: 0.91 },
+    { width: 678, x: 0.5, y: 0.16 },
   )
   await click('Show opponent attacks')
   await shot(
@@ -64,6 +71,6 @@ export default async function board({ page, open, click, button, shot }) {
     'Check for danger',
     'Attacks marks squares the other side controls. Try it before moving your king.',
     button('Show opponent attacks'),
-    { width: 708, x: 0.62, y: 0.92 },
+    { width: 708, x: 0.62, y: 0.16 },
   )
 }

@@ -768,7 +768,7 @@
       },
       {
         "title": "Légal’s Trap",
-        "intro": "Try a three-move calculation. Scan checks, captures and threats (CCT), then imagine the opponent taking your queen.",
+        "intro": "Picture three moves. Scan checks, captures and threats (CCT), then imagine the opponent taking your queen.",
         "fen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
         "steps": [
           {
@@ -807,7 +807,7 @@
             "auto": false
           }
         ],
-        "takeaway": "Before a sacrifice, test what happens if your opponent refuses it. A trap is only one branch of the calculation.",
+        "takeaway": "Before a sacrifice, test what happens if your opponent refuses it. They may have a way out of the trap.",
         "id": "c05-l06"
       }
     ]
@@ -2026,7 +2026,7 @@
     ]
   },
   {
-    "name": "Calculation",
+    "name": "Think Ahead",
     "lessons": [
       {
         "title": "Leave one way out",

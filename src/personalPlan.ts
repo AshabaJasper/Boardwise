@@ -5,13 +5,13 @@ import { mergeMemory, type OwlMemory } from './owlMemory'
 import { fitsPattern, patternFor, patterns, type PatternKey } from './patternFacts'
 import { reviewTurns } from './reviewCoach'
 
-// One local retry per topic in a game, even if several moves were similar.
+// One Today retry per topic in a game, even if several moves were similar.
 type Point = { topic: PatternKey; finding: Finding; rep?: string }
-type Cache = { id: string; points: Point[] }[]
+export type GameCache = { id: string; points: Point[]; moments?: Finding[] }[]
 type History = {
   games: Game[]
   owlMemory?: OwlMemory
-  owlCache?: Cache
+  owlCache?: GameCache
   attempts: Attempt[]
 }
 export type Retry = Point & { game: Game }
@@ -40,16 +40,20 @@ export function rememberGame(p: History, game: Game, report: Finding[]) {
   const games = localGames(p.games)
   if (!games.includes(game) || p.owlCache?.some((c) => c.id === game.id)) return {}
   const points: Point[] = []
-  for (const finding of reviewTurns(report).sort((a, b) => b.significance - a.significance)) {
-    if (finding.side !== game.side || game.moves[finding.i] !== finding.move) continue
-    if (replay(game.fen, game.moves, finding.i).board.fen() !== finding.fen) continue
+  const moments = reviewTurns(report).filter(
+    (f) =>
+      f.side === game.side &&
+      game.moves[f.i] === f.move &&
+      replay(game.fen, game.moves, f.i).board.fen() === f.fen,
+  )
+  for (const finding of [...moments].sort((a, b) => b.significance - a.significance)) {
     const topic = patternFor(finding)
     if (topic && !points.some((pt) => pt.topic === topic)) points.push({ topic, finding })
   }
   const observation = { id: game.id, at: game.at, topics: points.map((pt) => pt.topic) }
   const owlCache = [
     ...(p.owlCache ?? []).filter((c) => games.some((g) => g.id === c.id)),
-    { id: game.id, points },
+    { id: game.id, points, moments },
   ]
   return { owlCache, owlMemory: mergeMemory(p.owlMemory, { games: [observation], reps: [] }) }
 }

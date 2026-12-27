@@ -2,7 +2,7 @@
 
 Can you stop a queen with a single pawn? You’ll do it twice in this tour. First you’ll spot the danger as Black. Then you’ll try to save White in a game that ended in just four turns.
 
-[Live tour](#follow-the-owl) · [Progress](#read-your-progress) · [First move](#meet-your-rook) · [En passant](#catch-a-passing-pawn) · [Daily practice](#choose-a-short-session) · [Puzzles](#choose-a-puzzle) · [Beat the trap](#beat-the-trap) · [Calculation](#think-one-reply-ahead) · [Play](#play-a-game) · [Review](#retry-the-turn) · [Settings](#set-your-pace)
+[Live tour](#follow-the-owl) · [Progress](#read-your-progress) · [First move](#meet-your-rook) · [En passant](#catch-a-passing-pawn) · [Daily practice](#choose-a-short-session) · [Puzzles](#choose-a-puzzle) · [Beat the trap](#beat-the-trap) · [Think Ahead](#think-one-reply-ahead) · [Play](#play-a-game) · [Review](#retry-the-turn) · [Settings](#set-your-pace)
 
 ## Follow the owl
 
@@ -31,7 +31,7 @@ A gold mark means the owl spotted that mistake in one game. Even three missed ch
 
 Two different solo solves complete that focus. With hints, you can practise first and come back for a solo solve later. Another topic moves up after six games without that mistake. If the pattern comes back, the goal starts afresh.
 
-Paired devices share the skill and your results. Retry the exact move on the device where you played. The quick engine check can miss deeper tactics.
+[Paired devices](phone.md#review-a-game-on-your-phone) share recent finished games, the owl’s findings and your retry results. You can play on your laptop and retry the same turn on your phone. The quick engine check can miss deeper tactics.
 
 ## Read your progress
 
@@ -162,7 +162,7 @@ Next, try mixed positions in **Puzzles** without a theme to tell you what to loo
 
 ## Think one reply ahead
 
-Calculation is a way to test a plan in your head. Try three questions before touching a piece.
+Think Ahead is a way to test a plan in your head. Try three questions before touching a piece.
 
 1. **What can I do?** In the first example, move the knight to f7. The knight attacks the king and the queen.
 2. **What can they do?** Black has to save the king. Try to find the only safe square.
@@ -192,6 +192,8 @@ The bishop uncovered the rook on h1. White is now in **check**, which means the 
 
 Select **Computer**. Try **Easy** for a first game or **Hard** when you want to test your defence. The six levels keep separate records. **Grandmaster** is an unrated, time-limited challenge against Stockfish at maximum skill.
 
+Look above the board for **White to move** or **Black to move**. **You** means it’s your turn. If you see **In check**, get your king out of danger. When you step back through History, the label follows the position on screen.
+
 Choose **Starting position → Italian Game** to practise after both players bring their bishops out. What needs to move before you can castle? **Shuffle start** offers a different position and objective.
 
 ![The Italian Game from Black’s side with Grandmaster selected and a goal above the board.](screenshots/opening-start.png)
@@ -216,7 +218,9 @@ Here White moved the f-pawn to f3 and the g-pawn to g4. Look along **h4 → g3 �
 
 ## Retry the turn
 
-Choose **Review game** when the game ends, or open a saved game and choose **Review with owl**. Pick White or Black. A quick, local Stockfish search looks for up to three turning points for that side. If you haven't played a game yet, try **? → Review → Live tour**.
+Choose **Review game** when the game ends. On a [paired phone](phone.md#review-a-game-on-your-phone), open **More → Review** and tap **Review last game**. For a different game, choose **Files → Finished games**, pick the game and tap **Review with owl**.
+
+Pick White or Black. The owl walks you through up to three turning points for that side. If you haven't played a game yet, try **? → Review → Live tour**.
 
 | 1 · Spot the move | 2 · See the reply | 3 · Follow the attack | 4 · Try again |
 | --- | --- | --- | --- |

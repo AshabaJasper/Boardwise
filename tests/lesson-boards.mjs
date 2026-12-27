@@ -54,7 +54,7 @@ try {
   }
   assert.equal(failures.length, 0, failures.join('\n'))
   console.log(
-    puzzles ? 'Rendered Puzzles and Calculation in Chromium' : 'Rendered the full course in Chromium',
+    puzzles ? 'Rendered Puzzles and Think Ahead in Chromium' : 'Rendered the full course in Chromium',
     total,
   )
 } finally {

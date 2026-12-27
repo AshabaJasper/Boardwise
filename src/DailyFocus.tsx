@@ -176,7 +176,7 @@ export function useDailyFocus() {
             Each gold mark is one game where I spotted this. Solve two different exercises without hints to
             complete it.
           </p>
-          {!retry && <p>Your exact move is on the device where you played. Try a fresh puzzle here.</p>}
+          {!retry && <p>Sync both devices to bring over recent games, or try a fresh puzzle here.</p>}
           {focus.retries.length > 1 && (
             <div className="row">
               {focus.retries.map((r) => (

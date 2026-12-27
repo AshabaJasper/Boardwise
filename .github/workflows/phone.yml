@@ -18,6 +18,7 @@ name: Boardwise on phones
       - 'tests/live-tours.mjs'
       - 'tests/review-coach.mjs'
       - 'tests/today-coach.mjs'
+      - 'tests/game-sync.mjs'
       - 'tests/guide.test.ts'
       - 'tests/lesson-boards.*'
       - 'tests/puzzle-boards.tsx'
@@ -53,7 +54,7 @@ jobs:
       - run: npx playwright install chromium webkit
       - name: Check every lesson on a rendered board
         run: npm run test:lessons
-      - name: Check Puzzles and Calculation on rendered boards
+      - name: Check Puzzles and Think Ahead on rendered boards
         run: npm run test:puzzles
       - name: Play in Chromium and WebKit with a fresh profile
         run: |
@@ -66,6 +67,7 @@ jobs:
           npm run test:tours
           npm run test:review
           npm run test:today
+          npm run test:gamesync
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: phone-dist

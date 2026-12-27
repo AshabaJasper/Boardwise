@@ -122,7 +122,7 @@ function summary(p: any) {
   return { tries, reviews, drill, table, weakness, repeats }
 }
 function Daily() {
-  const { p, set, go, review } = useDesk()
+  const { p, set, go } = useDesk()
   const [now, time] = useState(Date.now)
   useEffect(() => {
     const t = setInterval(() => time(Date.now()), 15000)
@@ -204,7 +204,15 @@ function Daily() {
           <Play />
           {p.game && !p.game.result ? 'Resume a game' : 'Play'}
         </button>
-        <button onClick={() => (game ? review(game.fen, game.moves, 0) : go('review'))}>
+        <button
+          onClick={() =>
+            game
+              ? go('review', {
+                  reviewStart: { gameId: game.id, fen: game.fen, moves: game.moves, cursor: 0, guided: true },
+                })
+              : go('review')
+          }
+        >
           <History />
           {game ? 'Review last game' : 'Open Review'}
         </button>
@@ -714,7 +722,7 @@ function Progress() {
               <dl>
                 {[
                   ['1 · 3 · 5', 'Try three puzzles on ' + target + '.'],
-                  ['2 · 4', 'Compare two moves in Calculation.'],
+                  ['2 · 4', 'Compare two moves in Think Ahead.'],
                   ['6', 'Catch up on due reviews in Today.'],
                   ['7', 'Play a slow game and review one move.'],
                 ].map(([days, action]) => (
@@ -755,7 +763,7 @@ function Progress() {
             </section>
             <section className="pr-card progress-calc">
               <h2>
-                <Layers /> Calculation
+                <Layers /> Think Ahead
               </h2>
               {scores.length ? (
                 <>
@@ -780,7 +788,7 @@ function Progress() {
                 <p>Predict a sequence before moving. See how far you get without a hint.</p>
               )}
               <button onClick={() => go('lab')}>
-                {scores.length ? 'Practise calculation' : 'Try your first prediction'} <ArrowRight />
+                {scores.length ? 'Practise in Think Ahead' : 'Try your first prediction'} <ArrowRight />
               </button>
             </section>
           </div>
@@ -988,7 +996,7 @@ function Preferences() {
                 <dt>Draw</dt>
                 <dd>
                   {phone
-                    ? 'Tap Draw an arrow below the board and drag between two squares. Draw the same arrow again to erase it.'
+                    ? 'Tap Draw an arrow above the board and drag between two squares. Draw the same arrow again to erase it.'
                     : 'Drag with the right mouse button to draw an arrow. Repeat to erase it.'}
                 </dd>
               </dl>
@@ -1109,7 +1117,10 @@ function Preferences() {
             )}
             <details>
               <summary>Where are my games saved?</summary>
-              <p>Games stay on this device. To export a game, open Review and choose Files.</p>
+              <p>
+                Recent finished games sync between paired devices. Live games stay here. Export a game from
+                Review → Files.
+              </p>
               {phone ? (
                 <small>
                   Clearing site data can erase your local games and unlink this device. Save a backup first.

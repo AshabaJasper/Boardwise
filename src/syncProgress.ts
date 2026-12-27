@@ -1,4 +1,5 @@
 import { accepted, chapters, lessons, puzzleById, replay, type Attempt, type Puzzle } from './academy'
+import { applyHandoff, captureHandoff, mergeHandoff, readHandoff, type Handoff } from './gameHandoff'
 import { deck } from './arenaBank'
 import { memoryGames, memoryReps, mergeMemory, type OwlMemory } from './owlMemory'
 import { patterns, type PatternKey } from './patternFacts'
@@ -6,14 +7,14 @@ import { puzzleSets } from './puzzleMix'
 import { recall } from './recall'
 import escape from '../content/kh7.json'
 
-// Deliberately separate from a backup. The wire format has no settings, game,
+// Deliberately separate from a backup. The wire format has no settings, live game,
 // review, name, coach conversations, free-text plan, navigation, timer or device credentials.
 type Row = Record<string, any>
 type Edit<T> = { at: number; value: T }
 type Board = Edit<Row>
 type Mark = 'tried' | 'practice' | 'clean'
 type Badge = { at: number; independent: boolean }
-export interface Progress {
+export interface Progress extends Handoff {
   version: 1
   started: number
   done: Record<string, Badge>
@@ -89,7 +90,7 @@ function puzzle(id: string, retries: Puzzle[] = []) {
   return item
 }
 
-// Only explicit "Save and retry mistake" positions travel between devices.
+// Explicitly saved puzzles are independent of game history.
 // Strip everything except the position, the suggested moves and the retry ID.
 function retry(v: Row, previous?: Puzzle): Puzzle {
   const { id, fen } = object(v)
@@ -304,8 +305,7 @@ function retriesById(entries: Puzzle[]) {
   return [...set.values()].sort((a, b) => (a.id < b.id ? -1 : 1))
 }
 
-// Only anonymous observations travel. Never copy a game, position, move,
-// opponent, or free text from the local review into this part of the save.
+// This part contains only topic observations. Game handoff is validated separately.
 const topicKeys = Object.keys(patterns) as PatternKey[]
 function readMemory(value: unknown): OwlMemory | undefined {
   if (value === undefined) return
@@ -393,14 +393,17 @@ export function parseProgress(raw: unknown): Progress {
     return entry
   })
   check(!active || Object.hasOwn(lessons, active.value))
-  return {
-    ...core,
-    active,
-    lessons,
-    puzzles: data.puzzles === null ? null : readEdit(data.puzzles, (v) => puzzles(v, core.retries)),
-    calculation: data.calculation === null ? null : readEdit(data.calculation, calculation),
-    study: data.study === null ? null : readEdit(data.study, study),
-  }
+  return readHandoff(
+    {
+      ...core,
+      active,
+      lessons,
+      puzzles: data.puzzles === null ? null : readEdit(data.puzzles, (v) => puzzles(v, core.retries)),
+      calculation: data.calculation === null ? null : readEdit(data.calculation, calculation),
+      study: data.study === null ? null : readEdit(data.study, study),
+    },
+    data,
+  )
 }
 
 // An unchanged board never updates its clock on launch, a settings change, or
@@ -428,14 +431,17 @@ export function captureProgress(profile: any, previous?: Progress, now = Date.no
     entries[value.id] = current
     active = edit(value.id, previous?.active, now, current !== prior)
   }
-  return {
-    ...core,
-    active,
-    lessons: mapRows(entries, (_, id) => entries[id]),
-    puzzles: train.puzzles ? edit(puzzles(train.puzzles, core.retries), previous?.puzzles, now) : null,
-    calculation: train.lab ? edit(calculation(train.lab), previous?.calculation, now) : null,
-    study: train.study ? edit(study(train.study), previous?.study, now) : null,
-  }
+  return captureHandoff(
+    {
+      ...core,
+      active,
+      lessons: mapRows(entries, (_, id) => entries[id]),
+      puzzles: train.puzzles ? edit(puzzles(train.puzzles, core.retries), previous?.puzzles, now) : null,
+      calculation: train.lab ? edit(calculation(train.lab), previous?.calculation, now) : null,
+      study: train.study ? edit(study(train.study), previous?.study, now) : null,
+    },
+    profile,
+  )
 }
 
 function latest<T>(a: Edit<T>, b: Edit<T>): Edit<T>
@@ -451,25 +457,29 @@ function union<T>(a: Record<string, T>, b: Record<string, T>, both: (x: T, y: T)
   )
 }
 export function mergeProgress(a: Progress, b: Progress): Progress {
-  return {
-    version: 1,
-    started: Math.min(a.started, b.started),
-    done: union(a.done, b.done, (x, y) => ({
-      at: Math.max(x.at, y.at),
-      independent: x.independent || y.independent,
-    })),
-    attempts: history([...a.attempts, ...b.attempts]),
-    lab: history([...a.lab, ...b.lab]),
-    retries: retriesById([...a.retries, ...b.retries]),
-    marks: union(a.marks, b.marks, (x, y) => (ranks.indexOf(x) > ranks.indexOf(y) ? x : y)),
-    solvedAt: union(a.solvedAt, b.solvedAt, Math.max),
-    ...memoryPatch(a.owlMemory, b.owlMemory),
-    active: latest(a.active, b.active),
-    lessons: union(a.lessons, b.lessons, (x, y) => latest(x, y)),
-    puzzles: latest(a.puzzles, b.puzzles),
-    calculation: latest(a.calculation, b.calculation),
-    study: latest(a.study, b.study),
-  }
+  return mergeHandoff(
+    {
+      version: 1 as const,
+      started: Math.min(a.started, b.started),
+      done: union(a.done, b.done, (x, y) => ({
+        at: Math.max(x.at, y.at),
+        independent: x.independent || y.independent,
+      })),
+      attempts: history([...a.attempts, ...b.attempts]),
+      lab: history([...a.lab, ...b.lab]),
+      retries: retriesById([...a.retries, ...b.retries]),
+      marks: union(a.marks, b.marks, (x, y) => (ranks.indexOf(x) > ranks.indexOf(y) ? x : y)),
+      solvedAt: union(a.solvedAt, b.solvedAt, Math.max),
+      ...memoryPatch(a.owlMemory, b.owlMemory),
+      active: latest(a.active, b.active),
+      lessons: union(a.lessons, b.lessons, (x, y) => latest(x, y)),
+      puzzles: latest(a.puzzles, b.puzzles),
+      calculation: latest(a.calculation, b.calculation),
+      study: latest(a.study, b.study),
+    },
+    a,
+    b,
+  )
 }
 
 // Preserve local references on equal data. This also prevents a sync poll
@@ -515,6 +525,7 @@ export function applyProgress(profile: any, merged: Progress): any {
   })
   const { started, done, attempts, lab, retries } = merged
   const parent = patch(profile, {
+    ...applyHandoff(profile, merged),
     started,
     done,
     attempts,

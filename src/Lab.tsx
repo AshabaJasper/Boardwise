@@ -327,7 +327,7 @@ function Drills() {
     )
   return (
     <Stage
-      title="Calculation lab"
+      title="Think Ahead"
       subtitle="Think one reply ahead"
       fen={x.fen}
       key={x.id + mode}

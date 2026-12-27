@@ -70,8 +70,8 @@ try {
   await click('Skip intro')
   await ready('.quick-start')
 
-  await click('Calculation')
-  await see('What is calculation?')
+  await click('Think Ahead')
+  await see('What will they play next?')
   const currentTurn = () => page.locator('.calc-line [aria-current="step"]').getAttribute('data-turn')
   assert.equal(await currentTurn(), 'you')
   assert.equal(await page.locator('.calc-line img').count(), 0)
@@ -103,7 +103,7 @@ try {
   assert.equal(await page.locator('.calc-line .filled').count(), 3)
   await at('d8').locator('img[src$="wn.svg"]').waitFor()
   await click('Replay')
-  await see('What is calculation?')
+  await see('What will they play next?')
   for (const square of ['f7', 'g8', 'd8']) await at(square).click()
   await click('Another example')
   for (const square of ['b8', 'e8', 'e8']) await at(square).click()
@@ -156,7 +156,7 @@ try {
   assert.equal(await details.evaluate((el) => el.open), false)
   assert.deepEqual((await saved()).train.lab.moves, line.slice(0, 2))
   await click('Learn')
-  await click('Calculation')
+  await click('Think Ahead')
   await see('What changed?')
   await click('New drill')
   assert.notEqual((await saved()).train.lab.id, state.id)
@@ -273,7 +273,7 @@ try {
   await arrows()
   assert.deepEqual(errors, [])
   console.log(
-    'PASS Three illustrated Calculation examples, alternate mates in all three modes, comparison columns, frozen cues, repeat, flipped board, manual guided reveal, preservation, fresh drill and small windows.',
+    'PASS Three illustrated Think Ahead examples, alternate mates in all three modes, comparison columns, frozen cues, repeat, flipped board, manual guided reveal, preservation, fresh drill and small windows.',
   )
 } catch (e) {
   console.log(errors, (await page.locator('body').innerText()).slice(-920))

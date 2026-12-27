@@ -172,7 +172,7 @@
     {
       "image": "progress-predict",
       "title": "See how far you predicted",
-      "text": "Calculation counts your correct decisions before a hint or miss. Here, that’s 3 out of 4.",
+      "text": "Think Ahead counts your correct decisions before a hint or miss. Here, that’s 3 out of 4.",
       "rect": [
         82.38,
         46.18,

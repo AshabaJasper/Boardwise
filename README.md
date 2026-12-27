@@ -117,7 +117,7 @@ Open **?** in the top bar or press **?** on your keyboard. On a phone, tap **Gui
 
 - Choose **Live tour** to try it yourself. Follow the owl’s gold arrow and tap the real control or square. The owl waits for you. These practice moves stay out of your scores and saved games.
 - Prefer pictures? Tap the gold outline or **Next** to follow a walkthrough. Tap outside the outline to enlarge the picture.
-- Search for a control or a chess term like **clock**, **Rd7** or **arrow**. Try **Board basics** for the icons under the board.
+- Search for a control or a chess term like **clock**, **Rd7** or **arrow**. Try **Board basics** for the icons above the board.
 - Close with **×** or **Esc**. You keep your place and your unaided score. A live game pauses until you choose **Resume game**.
 
 ![In a Learn tour, the owl points at d7 and waits for you to move the rook.](docs/screenshots/live-tour.png)
@@ -132,15 +132,15 @@ Open **Progress** and switch between **7 days** and **28 days**. Green marks ind
 
 ## Learn to see the reply
 
-Imagine your move, their reply and your next move. That’s **Calculation**. What can White take once Black’s king moves?
+In **Think Ahead**, choose a move, predict the reply and plan your next move. What can White take once Black’s king moves?
 
 | Predict a reply | Find the escape squares |
 | --- | --- |
 | ![A knight forks the king and queen.](docs/screenshots/calculation-reply.png) | ![In the Challenge room, tap the king’s neighbours to see what covers them.](docs/screenshots/why-mate-a8b8.png) |
 
-On a phone, open **More → Calculation**. Start with two decisions and try **Guided**. Green is your move and blue is their reply. The solid tile shows whose turn it is. Wait to tap **Show reply** until you have a guess.
+On a phone, open **More → Think Ahead**. Start with two decisions and try **Guided**. Green is your move and blue is their reply. The solid tile shows whose turn it is. Wait to tap **Show reply** until you have a guess.
 
-**Found a different move?** Boardwise checks your idea locally. If it works, play on from your position. In Puzzles, tap **Why this move worked** to see what changed. In Calculation, tap a move under **Yours** or **Training** to compare the two positions. [How alternatives are checked](CONTENT.md#other-solutions)
+**Found a different move?** Boardwise checks your idea locally. If it works, play on from your position. In Puzzles, tap **Why this move worked** to see what changed. In Think Ahead, tap a move under **Yours** or **Training** to compare the two positions. [How alternatives are checked](CONTENT.md#other-solutions)
 
 ## Train for the game you actually play
 
@@ -148,7 +148,7 @@ On a phone, open **More → Calculation**. Start with two decisions and try **Gu
 | --- | --- | --- |
 | “I missed the threat.” | **Challenge room** | Find the square under attack, defend it and watch the reply your move allowed. |
 | “I keep giving away pieces.” | **Puzzles** | Work through 6,000 positions from the Lichess puzzle database. Missed positions come back for review. |
-| “I can see my move, but what comes next?” | **Calculation** | Predict both sides. Freeze the board to practise visualising up to ten of your own decisions. |
+| “I can see my move, but what comes next?” | **Think Ahead** | Predict both sides. Freeze the board to practise visualising up to ten of your own decisions. |
 | “How did my king get trapped?” | **King’s escape** | Compare three endings from the same position and test the king’s exits. |
 | “Can I play a whole game?” | **Play** | Face a local opponent or take turns on one device. Competitive games lock coaching until the result. |
 | “Where did it go wrong?” | **Review** | Follow the owl’s arrows, retry a turn and save a puzzle. You can also import a PGN and analyse a line. |
@@ -170,6 +170,8 @@ Choose **Easy**, **Casual**, **Club**, **Hard**, **Expert** or **Grandmaster**. 
 | [![Nine overlapping puzzle sets, including defence and forks.](docs/screenshots/puzzle-sets-dark.png)](docs/screenshots/puzzle-sets-dark.png) | [![Six computer opponents and optional starting positions.](docs/screenshots/computer-opponents.png)](docs/screenshots/computer-opponents.png) |
 
 Start on a full board, or use **Shuffle start** for one of 12 openings, three tactical positions and three endings. Each one has a goal you can try as either colour.
+
+Look above the board for **White to move** or **Black to move**. In History, the label follows the position you’re viewing, even if you flip the board.
 
 ```mermaid
 flowchart LR
@@ -198,17 +200,24 @@ Choose one file from [the latest release](https://github.com/AshabaJasper/Boardw
 
 Find the rook, take the black pawn and choose **Learn the basics**. Use **Settings → Replay introduction** to try again. Turn on **Move first** to skip the opening question.
 
-### Continue a lesson on another device
+### Continue a lesson or review a game on your phone
 
-With a [private sync service](docs/sync.md), open **Settings → Sync progress → Enable sync** on your laptop. Choose **Pair a phone** and scan the QR code. Tap **Connect** on the phone. Already using the Home Screen app? Enter the pairing code in **More → Settings → Link this device** there.
+Update both devices to **1.14.0 or later**. Already paired? Finished games will sync automatically.
+
+To pair for the first time, you’ll need a [private sync service](docs/sync.md). On your laptop, open **Settings → Sync progress → Enable sync**. Choose **Pair a phone** and scan the QR code. Tap **Connect** on the phone. For the Home Screen app, enter the pairing code in **More → Settings → Link this device** instead.
 
 ![Sync progress in Settings](docs/screenshots/sync.png)
 
-Answer a question on your laptop, then open **Learn** on your phone. You can finish the move there. Boardwise checks again when you return to the app and sends offline edits after you reconnect. [Pairing, data and privacy](docs/phone.md#continue-a-lesson-on-your-phone)
+Wait for **Synced** on your laptop, then open Boardwise on your phone.
+
+- **Learn** takes you back to the question or move you were working on.
+- **More → Review → Review last game** opens your latest game. For another game, choose **Files → Finished games**, pick the game and tap **Review with owl**. Choose **Try again** to replay a turning point.
+
+Paired devices share up to 100 recent finished games (500 KB) and up to three analysed turns per game for the latest 12. Older games stay in your local history. [Pairing, limits and offline play](docs/phone.md#continue-a-lesson-on-your-phone)
 
 ### Saves and privacy
 
-Sync is optional. This repository contains the service code. The private pairing key belongs to its owner. Public downloads work offline without pairing, and you can [host your own service](docs/sync.md). Paired devices share the owl’s skill topics and retry results. Games, automatic retry boards, notes and preferences stay on each device.
+Sync is optional. Public downloads work offline, and you can [host your own service](docs/sync.md). Keep your pairing key private. Paired devices share learning progress, the owl’s skill topics, retry results and recent finished games. Live games, private notes, imported studies and preferences stay on each device.
 
 On desktop, games, lessons and notes live in a local `boardwise.sqlite` file. **Settings → Where are my games saved?** shows the exact path. Use **Settings → Save backup** before moving computers. Use **Preview backup** to check a copy before restoring it. **Clear learning data** asks for confirmation and resets the profile. It leaves separately exported files in place.
 
@@ -233,9 +242,10 @@ Development uses a separate profile. The first build downloads tools and depende
 | `npm run typecheck` | Check the TypeScript project. |
 | `npm test` | Validate the course, run the Stockfish smoke test and exercise the chess and storage logic. |
 | `npm run test:lessons` | Render every lesson in Chromium and check the pieces, answer numbers, hints, arrow endpoints, replays and quiz feedback. Run `npx playwright install chromium` once first. |
-| `npm run test:puzzles` | Check the rendered board, owl, move arrows and highlights for every puzzle in Puzzles and Calculation, including alternate checkmates. Uses the same Chromium install. |
+| `npm run test:puzzles` | Check the rendered board, owl, move arrows and highlights for every puzzle in Puzzles and Think Ahead, including alternate checkmates. Uses the same Chromium install. |
 | `npm run phone:build` | Build the installable app with its offline cache list in `phone-dist/`. |
 | `npm run phone:preview` | Preview it locally at `http://127.0.0.1:4178/Boardwise/?offline=1`. |
+| `npm run test:gamesync` | Play a timed game in Chromium, reopen the same turns in WebKit and send a solo retry back. Uses the local preview and an isolated test relay. |
 | `npm run test:today` | Check automatic coaching across two games, assisted and solo retries, lesson selection and a defensive puzzle in offline WebKit with the phone preview running. |
 | `npm run test:review` | Check offline game review, arrows, alternate solutions and puzzle saving in Chromium and WebKit with the phone preview running. |
 | `npm run test:tours` | Follow all 90 owl prompts offline in Chromium and WebKit with the phone preview running. Check the target, resulting action and saved profile. |
